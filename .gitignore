@@ -1,0 +1,26 @@
+
+# Private broker keys and generated certificate requests/serials
+mosquitto/certs/*.key
+mosquitto/certs/*.csr
+mosquitto/certs/*.srl
+
+# Local credentials and environment files
+.env
+.env.*
+!.env.example
+**/arduino_secrets.h
+**/wifi_secrets.h
+**/credentials.local.h
+
+# Python-generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Arduino/PlatformIO build outputs
+.pio/
+build/
+*.elf
+*.bin
