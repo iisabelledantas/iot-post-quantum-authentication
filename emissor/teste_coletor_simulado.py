@@ -36,6 +36,7 @@ from coletor import STATUS_CONFIRMADO, STATUS_TIMEOUT, ColetorResultados
 from matriz_validacao import CENARIO_LEGITIMO, montar_matriz
 
 CAMINHO_CSV = Path(__file__).parent / "dados" / "matriz_resultados_simulado.csv"
+RODADA_ID = "simulada-001"
 
 
 def main() -> None:
@@ -46,7 +47,7 @@ def main() -> None:
 
     print("1) Registrando envio dos 12 casos...")
     for caso in casos:
-        coletor.registrar_envio(caso)
+        coletor.registrar_envio(caso, RODADA_ID)
     assert len(coletor.pendentes()) == 12, "todos os 12 deveriam estar pendentes após o envio"
     print("   OK: 12 envios registrados, 12 pendentes.\n")
 
@@ -55,7 +56,8 @@ def main() -> None:
     for caso in casos:
         if caso.cenario == CENARIO_LEGITIMO:
             coletor.registrar_confirmacao(
-                caso.mecanismo, caso.cenario, resultado_observado="aceito"
+                RODADA_ID, caso.mecanismo, caso.cenario, caso.device_id,
+                caso.sequencia, resultado_observado="aceito"
             )
             confirmados += 1
     assert confirmados == 3, f"esperado 3 confirmações, obtido {confirmados}"
@@ -65,7 +67,8 @@ def main() -> None:
     timeouts = 0
     for caso in casos:
         if caso.cenario != CENARIO_LEGITIMO:
-            coletor.registrar_timeout(caso.mecanismo, caso.cenario)
+            coletor.registrar_timeout(RODADA_ID, caso.mecanismo, caso.cenario,
+                                      caso.device_id, caso.sequencia)
             timeouts += 1
     assert timeouts == 9, f"esperado 9 timeouts, obtido {timeouts}"
     print(f"   OK: {timeouts} timeouts registrados.\n")
@@ -75,6 +78,8 @@ def main() -> None:
     print("4) Conferindo as linhas acumuladas antes de salvar...")
     linhas = coletor.linhas()
     assert len(linhas) == 12, f"esperado 12 linhas, obtido {len(linhas)}"
+    assert {linha["rodada_id"] for linha in linhas} == {RODADA_ID}
+    assert len({linha["caso_id"] for linha in linhas}) == 12
     n_confirmado = sum(1 for linha in linhas if linha["resultado_observado"] == "aceito")
     n_timeout = sum(1 for linha in linhas if linha["resultado_observado"] == "sem_resposta")
     assert n_confirmado == 3, f"esperado 3 linhas com resultado 'aceito', obtido {n_confirmado}"
@@ -92,6 +97,19 @@ def main() -> None:
     conteudo = CAMINHO_CSV.read_text(encoding="utf-8").strip().splitlines()
     assert len(conteudo) == 13, f"esperado 1 cabeçalho + 12 linhas (13 no total), obtido {len(conteudo)}"
     print(f"   OK: CSV criado com {len(conteudo) - 1} linhas de dados + cabeçalho.\n")
+
+    print("6) Conferindo rodadas com a mesma sequência/dispositivo...")
+    repetido = casos[0]
+    probe = ColetorResultados()
+    probe.registrar_envio(repetido, "rodada-A")
+    probe.registrar_envio(repetido, "rodada-B")
+    probe.registrar_confirmacao("rodada-A", repetido.mecanismo, repetido.cenario,
+                                repetido.device_id, repetido.sequencia, "aceito")
+    probe.registrar_timeout("rodada-B", repetido.mecanismo, repetido.cenario,
+                            repetido.device_id, repetido.sequencia)
+    assert {r["rodada_id"] for r in probe.linhas()} == {"rodada-A", "rodada-B"}
+    assert sorted(r["resultado_observado"] for r in probe.linhas()) == ["aceito", "sem_resposta"]
+    print("   OK: confirmação e timeout ficaram associados à rodada correta.\n")
 
     print("Teste do coletor (simulado) concluído com sucesso: 12/12 casos.")
 

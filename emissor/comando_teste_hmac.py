@@ -22,36 +22,30 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from matriz_validacao import CENARIO_LEGITIMO, montar_matriz
-from protocolo import topico_comandos
+from matriz_firmware_hmac import montar_casos_hmac
 
 PASTA_DADOS = Path(__file__).parent / "dados"
-CAMINHO_ENVELOPE = PASTA_DADOS / "comando_teste_hmac.bin"
+CAMINHO_COMANDO = PASTA_DADOS / "comando_teste_hmac.json"
 
 
 def main() -> None:
-    casos = montar_matriz()
-    caso_hmac_legitimo = next(
-        c for c in casos if c.mecanismo == "hmac" and c.cenario == CENARIO_LEGITIMO
-    )
+    caso_hmac_legitimo = montar_casos_hmac(sequencia_inicial=1)[0]
 
     PASTA_DADOS.mkdir(parents=True, exist_ok=True)
-    CAMINHO_ENVELOPE.write_bytes(caso_hmac_legitimo.envelope)
-
-    topico = topico_comandos(caso_hmac_legitimo.device_id)
+    CAMINHO_COMANDO.write_bytes(caso_hmac_legitimo.payload)
 
     print("Comando de teste HMAC-SHA-256 gerado.\n")
     print(f"  device_id  = {caso_hmac_legitimo.device_id}")
     print(f"  operacao   = ligar (0x01)")
     print(f"  sequencia  = {caso_hmac_legitimo.sequencia}")
-    print(f"  envelope   = {caso_hmac_legitimo.envelope.hex()}")
-    print(f"  tamanho    = {len(caso_hmac_legitimo.envelope)} bytes (9 payload + 32 HMAC)")
-    print(f"  salvo em   = {CAMINHO_ENVELOPE}")
+    print(f"  JSON       = {caso_hmac_legitimo.payload.decode('ascii')}")
+    print(f"  tamanho    = {len(caso_hmac_legitimo.payload)} bytes")
+    print(f"  salvo em   = {CAMINHO_COMANDO}")
     print()
     print("Resultado esperado no verificador do firmware: ACEITO (assinatura válida).")
     print()
     print("Comando pronto para a Larissa publicar (com o broker Mosquitto local rodando):\n")
-    print(f"  mosquitto_pub -h 127.0.0.1 -t {topico} -f {CAMINHO_ENVELOPE}")
+    print("  python emissor/teste_mqtt_tls.py ligar 1 --host IP_DO_PC")
     print()
     print("Para conferir a confirmação publicada pela placa em paralelo, em outro terminal:\n")
     print(f"  mosquitto_sub -h 127.0.0.1 -t status/{caso_hmac_legitimo.device_id}")

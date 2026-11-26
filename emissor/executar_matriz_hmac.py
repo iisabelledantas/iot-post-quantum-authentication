@@ -22,6 +22,7 @@ import json
 import queue
 import ssl
 import sys
+import uuid
 from pathlib import Path
 
 import paho.mqtt.client as mqtt
@@ -71,6 +72,7 @@ def executar(host: str, port: int, sequencia_inicial: int, timeout: float, csv_s
     cliente.loop_start()
 
     coletor = ColetorResultados()
+    rodada_id = uuid.uuid4().hex
     casos = montar_casos_hmac(sequencia_inicial)
     divergencias = 0
     try:
@@ -78,16 +80,24 @@ def executar(host: str, port: int, sequencia_inicial: int, timeout: float, csv_s
             caso = _como_caso_teste(c)
             while not respostas.empty():  # descarta sobras de rodadas anteriores
                 respostas.get_nowait()
-            coletor.registrar_envio(caso)
+            coletor.registrar_envio(caso, rodada_id)
             cliente.publish(TOPICO_COMANDOS, c.payload, qos=0)
             try:
                 r = respostas.get(timeout=timeout)
+                seq_resposta = int(r.get("seq", -1))
+                if seq_resposta != c.sequencia:
+                    coletor.registrar_timeout(rodada_id, "hmac", c.cenario, 1, c.sequencia)
+                    obs = ("sem_resposta", "sequencia_resposta_incorreta")
+                    divergencias += 1
+                    print(f"DIVERGE hmac/{c.cenario}: resposta seq={seq_resposta}, esperava {c.sequencia}")
+                    continue
                 coletor.registrar_confirmacao(
-                    "hmac", c.cenario, r.get("resultado", "?"), r.get("detalhe")
+                    rodada_id, "hmac", c.cenario, 1, seq_resposta,
+                    r.get("resultado", "?"), r.get("detalhe")
                 )
                 obs = (r.get("resultado"), r.get("detalhe"))
             except queue.Empty:
-                coletor.registrar_timeout("hmac", c.cenario)
+                coletor.registrar_timeout(rodada_id, "hmac", c.cenario, 1, c.sequencia)
                 obs = ("sem_resposta", "timeout")
             esp = (c.resultado_esperado, c.detalhe_esperado)
             ok = obs == esp

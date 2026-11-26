@@ -36,6 +36,8 @@ from pathlib import Path
 from matriz_validacao import CasoTeste
 
 CAMPOS_CSV = [
+    "rodada_id",
+    "caso_id",
     "mecanismo",
     "cenario",
     "device_id",
@@ -58,6 +60,7 @@ STATUS_TIMEOUT = "timeout"
 @dataclass
 class _RegistroInterno:
     caso: CasoTeste
+    rodada_id: str
     enviado_em: float  # time.time(), epoch segundos
     status: str = STATUS_PENDENTE
     confirmado_em: float | None = None
@@ -85,24 +88,32 @@ class ColetorResultados:
     # "replay" reusa DE PROPÓSITO a mesma sequência do cenário "legitimo"
     # (é o que define um replay), então sequencia sozinha não identifica um
     # caso único da matriz -- (mecanismo, cenario) identifica.
-    _registros: dict[tuple[str, str], _RegistroInterno] = field(default_factory=dict)
+    _registros: dict[tuple[str, str, int, int, str], _RegistroInterno] = field(default_factory=dict)
 
-    def registrar_envio(self, caso: CasoTeste) -> None:
+    @staticmethod
+    def _chave(rodada_id: str, caso: CasoTeste) -> tuple[str, str, int, int, str]:
+        if not rodada_id:
+            raise ValueError("rodada_id não pode ser vazio")
+        # caso_id distingue o replay do legítimo, que reutiliza device/seq.
+        return (rodada_id, caso.mecanismo, caso.device_id, caso.sequencia, caso.identificador)
+
+    def registrar_envio(self, caso: CasoTeste, rodada_id: str) -> None:
         """Marca o instante em que o envelope deste caso foi publicado."""
-        chave = (caso.mecanismo, caso.cenario)
+        chave = self._chave(rodada_id, caso)
         if chave in self._registros:
             raise ValueError(
                 f"envio já registrado para {caso.identificador}; "
                 "cada (mecanismo, cenario) da matriz deve ser enviado uma única vez"
             )
-        self._registros[chave] = _RegistroInterno(caso=caso, enviado_em=time.time())
+        self._registros[chave] = _RegistroInterno(caso=caso, rodada_id=rodada_id, enviado_em=time.time())
 
-    def _buscar_pendente(self, mecanismo: str, cenario: str) -> _RegistroInterno:
-        chave = (mecanismo, cenario)
+    def _buscar_pendente(self, rodada_id: str, mecanismo: str, cenario: str,
+                         device_id: int, sequencia: int) -> _RegistroInterno:
+        chave = (rodada_id, mecanismo, device_id, sequencia, f"{mecanismo}/{cenario}")
         if chave not in self._registros:
             raise KeyError(
-                f"nenhum envio registrado para mecanismo={mecanismo!r} cenario={cenario!r} "
-                "-- chame registrar_envio primeiro"
+                f"nenhum envio para rodada={rodada_id!r}, device_id={device_id}, "
+                f"sequencia={sequencia}, caso={mecanismo}/{cenario}"
             )
         registro = self._registros[chave]
         if registro.status != STATUS_PENDENTE:
@@ -113,7 +124,8 @@ class ColetorResultados:
         return registro
 
     def registrar_confirmacao(
-        self, mecanismo: str, cenario: str, resultado_observado: str, motivo_observado: str | None = None
+        self, rodada_id: str, mecanismo: str, cenario: str, device_id: int,
+        sequencia: int, resultado_observado: str, motivo_observado: str | None = None
     ) -> None:
         """Marca que uma Confirmacao chegou para este (mecanismo, cenario).
 
@@ -122,15 +134,16 @@ class ColetorResultados:
         CasoTeste; divergência é exatamente o que a conferência manual do
         CSV serve para detectar.
         """
-        registro = self._buscar_pendente(mecanismo, cenario)
+        registro = self._buscar_pendente(rodada_id, mecanismo, cenario, device_id, sequencia)
         registro.confirmado_em = time.time()
         registro.status = STATUS_CONFIRMADO
         registro.resultado_observado = resultado_observado
         registro.motivo_observado = motivo_observado
 
-    def registrar_timeout(self, mecanismo: str, cenario: str) -> None:
+    def registrar_timeout(self, rodada_id: str, mecanismo: str, cenario: str,
+                          device_id: int, sequencia: int) -> None:
         """Marca que o prazo se esgotou sem nenhuma confirmação chegar."""
-        registro = self._buscar_pendente(mecanismo, cenario)
+        registro = self._buscar_pendente(rodada_id, mecanismo, cenario, device_id, sequencia)
         registro.status = STATUS_TIMEOUT
         registro.resultado_observado = "sem_resposta"
         registro.motivo_observado = "timeout_aguardando_confirmacao"
@@ -145,6 +158,8 @@ class ColetorResultados:
                 latencia_ms = round((registro.confirmado_em - registro.enviado_em) * 1000, 3)
             linhas.append(
                 {
+                    "rodada_id": registro.rodada_id,
+                    "caso_id": caso.identificador,
                     "mecanismo": caso.mecanismo,
                     "cenario": caso.cenario,
                     "device_id": caso.device_id,
