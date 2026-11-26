@@ -21,7 +21,10 @@ Atualize o contador somente depois de autenticidade e sequência serem aceitas.
 Casos adulterados/chave não autorizada devem ser rejeitados sem mudar LED ou
 contador; replay deve ser rejeitado pela sequência.
 
-O teste PC `python emissor/teste_coletor_simulado.py` valida o registro e a
-correlação com eventos simulados. Ele não prova a resposta do ESP32. Para
+O teste PC `python emissor/matriz_validacao.py` monta os casos a partir dos
+vetores versionados em `emissor/dados/exemplos_autenticados.json`; portanto,
+não precisa de chaves privadas locais nem executa `gerar_chaves.py`. O teste
+`python emissor/teste_coletor_simulado.py` valida o registro e a correlação
+com eventos simulados. Ele não prova a resposta do ESP32. Para
 Ed25519 e ML-DSA-44 ainda é necessário teste embarcado após integrar os
 verificadores; HMAC já possui evidência ponta a ponta separada.

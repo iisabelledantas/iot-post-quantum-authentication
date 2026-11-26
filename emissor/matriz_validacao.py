@@ -41,14 +41,15 @@ em uma placa real.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from pathlib import Path
 
 from gerar_chaves import gerar_par_ed25519, gerar_par_mldsa44, gerar_segredo_hmac
-from mecanismos import MECANISMOS, autenticar
-from protocolo import Comando, OPERACAO_DESLIGAR, OPERACAO_LIGAR, empacotar_envelope
+from mecanismos import MECANISMOS
+from protocolo import Comando, empacotar_envelope
 
-PASTA_CHAVES_PADRAO = Path(__file__).parent / "keys"
+EXEMPLOS_PADRAO = Path(__file__).parent / "dados" / "exemplos_autenticados.json"
 
 # --- Cenários -------------------------------------------------------------
 
@@ -70,9 +71,6 @@ MOTIVO_ASSINATURA_INVALIDA = "assinatura_invalida"
 MOTIVO_REPLAY_NAO_IMPLEMENTADO = (
     "replay_nao_detectado: firmware ainda nao verifica numero de sequencia"
 )
-
-DEVICE_ID_TESTE = 1
-
 
 @dataclass(frozen=True)
 class CasoTeste:
@@ -116,28 +114,49 @@ def _flip_um_byte(dados: bytes, indice: int = 0) -> bytes:
 
 
 def montar_matriz(
-    pasta_chaves: Path = PASTA_CHAVES_PADRAO, device_id: int = DEVICE_ID_TESTE
+    exemplos_path: Path = EXEMPLOS_PADRAO,
 ) -> list[CasoTeste]:
-    """Monta as 12 combinações (3 mecanismos × 4 cenários), nessa ordem."""
+    """Monta 12 casos usando os vetores versionados, sem chaves privadas locais.
+
+    O primeiro vetor é o comando legítimo; o segundo fornece o caso adulterado
+    (a assinatura/MAC versionado é preservado e o payload muda); o terceiro
+    fornece o payload para a assinatura com chave não autorizada. Assim, rodar
+    a matriz não exige regenerar chaves nem arquivos ignorados em `keys/`.
+    """
+    dados = json.loads(exemplos_path.read_text(encoding="utf-8"))
+    exemplos = dados["exemplos"]
+    if len(exemplos) < 3:
+        raise ValueError(f"{exemplos_path} precisa conter ao menos 3 exemplos")
+
+    def exemplo(mecanismo: str, indice: int) -> tuple[Comando, bytes, bytes]:
+        registro = exemplos[indice]
+        comando_json = registro["comando"]
+        comando = Comando(
+            device_id=comando_json["device_id"],
+            operacao=comando_json["operacao"],
+            sequencia=comando_json["sequencia"],
+        )
+        payload = bytes.fromhex(registro["payload_hex"])
+        if payload != comando.empacotar():
+            raise ValueError(f"payload_hex inconsistente no exemplo {indice + 1}")
+        nomes = {"hmac": "hmac_sha256", "ed25519": "ed25519", "mldsa44": "mldsa44"}
+        bloco = registro[nomes[mecanismo]]
+        campo_assinatura = "mac_hex" if mecanismo == "hmac" else "assinatura_hex"
+        return comando, payload, bytes.fromhex(bloco[campo_assinatura])
+
     casos: list[CasoTeste] = []
-    sequencia = 1000  # intervalo reservado para a matriz de validação, longe
-    # das sequências usadas pelos testes de ponta a ponta/autenticação
 
     for nome_mecanismo in ("hmac", "ed25519", "mldsa44"):
         mecanismo = MECANISMOS[nome_mecanismo]
 
         # 1) legitimo --------------------------------------------------
-        seq_legitimo = sequencia
-        sequencia += 1
-        comando_legitimo = Comando(
-            device_id=device_id, operacao=OPERACAO_LIGAR, sequencia=seq_legitimo
-        )
-        assinatura_legitima = autenticar(nome_mecanismo, pasta_chaves, comando_legitimo.empacotar())
-        envelope_legitimo = empacotar_envelope(comando_legitimo, assinatura_legitima)
+        comando_legitimo, payload_legitimo, assinatura_legitima = exemplo(nome_mecanismo, 0)
+        seq_legitimo = comando_legitimo.sequencia
+        envelope_legitimo = payload_legitimo + assinatura_legitima
         caso_legitimo = CasoTeste(
             mecanismo=nome_mecanismo,
             cenario=CENARIO_LEGITIMO,
-            device_id=device_id,
+            device_id=comando_legitimo.device_id,
             sequencia=seq_legitimo,
             envelope=envelope_legitimo,
             resultado_esperado=RESULTADO_ACEITO,
@@ -148,22 +167,15 @@ def montar_matriz(
         # 2) adulterado --------------------------------------------------
         # payload próprio (sequência diferente), assinado corretamente e
         # depois alterado -- a assinatura deixa de corresponder ao payload.
-        seq_adulterado = sequencia
-        sequencia += 1
-        comando_adulterado = Comando(
-            device_id=device_id, operacao=OPERACAO_LIGAR, sequencia=seq_adulterado
-        )
-        assinatura_adulterada = autenticar(
-            nome_mecanismo, pasta_chaves, comando_adulterado.empacotar()
-        )
-        payload_original = comando_adulterado.empacotar()
+        comando_adulterado, payload_original, assinatura_adulterada = exemplo(nome_mecanismo, 1)
+        seq_adulterado = comando_adulterado.sequencia
         payload_alterado = _flip_um_byte(payload_original, indice=0)  # mexe no device_id
         envelope_adulterado = payload_alterado + assinatura_adulterada
         casos.append(
             CasoTeste(
                 mecanismo=nome_mecanismo,
                 cenario=CENARIO_ADULTERADO,
-                device_id=device_id,
+                device_id=comando_adulterado.device_id,
                 sequencia=seq_adulterado,
                 envelope=envelope_adulterado,
                 resultado_esperado=RESULTADO_REJEITADO,
@@ -172,19 +184,16 @@ def montar_matriz(
         )
 
         # 3) chave_nao_autorizada ----------------------------------------
-        seq_chave_errada = sequencia
-        sequencia += 1
-        comando_chave_errada = Comando(
-            device_id=device_id, operacao=OPERACAO_LIGAR, sequencia=seq_chave_errada
-        )
+        comando_chave_errada, payload_chave_errada, _ = exemplo(nome_mecanismo, 2)
+        seq_chave_errada = comando_chave_errada.sequencia
         chave_errada = _gerar_chave_nao_autorizada(nome_mecanismo)
-        assinatura_chave_errada = mecanismo.assinar(chave_errada, comando_chave_errada.empacotar())
+        assinatura_chave_errada = mecanismo.assinar(chave_errada, payload_chave_errada)
         envelope_chave_errada = empacotar_envelope(comando_chave_errada, assinatura_chave_errada)
         casos.append(
             CasoTeste(
                 mecanismo=nome_mecanismo,
                 cenario=CENARIO_CHAVE_NAO_AUTORIZADA,
-                device_id=device_id,
+                device_id=comando_chave_errada.device_id,
                 sequencia=seq_chave_errada,
                 envelope=envelope_chave_errada,
                 resultado_esperado=RESULTADO_REJEITADO,
@@ -198,7 +207,7 @@ def montar_matriz(
             CasoTeste(
                 mecanismo=nome_mecanismo,
                 cenario=CENARIO_REPLAY,
-                device_id=device_id,
+                device_id=comando_legitimo.device_id,
                 sequencia=seq_legitimo,
                 envelope=envelope_legitimo,
                 resultado_esperado=RESULTADO_ACEITO_PENDENTE_ANTIRREPLAY,
