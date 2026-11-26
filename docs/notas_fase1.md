@@ -66,6 +66,16 @@ próprio artigo sobre viabilidade na plataforma escolhida).
 - [x] Reconexão após queda do broker verificada
 - Observações: 50 comandos alternados (`ligar`/`desligar`, seq 1–50) receberam `aceito`. Payload de 128 bytes aceito (seq 51); 129 bytes rejeitado como `formato-invalido` sem avançar a sequência. Após reiniciar o contêiner Mosquitto, o ESP32 reconectou e confirmou `ligar` seq 52.
 
+## Tarefa 4 — autenticação antes do GPIO
+
+- [x] Exemplos válidos e payloads adulterados verificados fora do MQTT com HMAC-SHA-256
+- [x] Exemplos válidos e payloads adulterados verificados fora do MQTT com Ed25519
+- [x] ML-DSA-44: 3/3 exemplos válidos aceitos e 3/3 payloads adulterados rejeitados (`dilithium-py` 1.5.1)
+- [x] Firmware valida HMAC-SHA-256 antes de atualizar a sequência e o GPIO
+- [x] Firmware publica rejeição para HMAC inválido
+- [x] Teste físico ponta a ponta autenticado e captura serial/MQTT
+- Observações: `ligar 1` aceito; MAC adulterado na sequência 2 rejeitado como `autenticacao-invalida`; `desligar 2` aceito. Usuário confirmou a transição física do LED. Evidência em `docs/evidencia_primeiro_e2e.md`.
+
 ## Decisão ao final da Fase 1
 
 Com base no que foi observado acima, marque a decisão tomada para a
