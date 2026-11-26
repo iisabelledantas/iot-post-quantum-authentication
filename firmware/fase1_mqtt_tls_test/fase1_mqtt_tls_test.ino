@@ -8,8 +8,21 @@
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
+#include <psa/crypto.h>
 
 #include "tls_ca.h"
+#include "auth_keys.h"
+
+// O sketch compila com exatamente um autenticador. HMAC-SHA-256 usa a API PSA
+// Crypto do Arduino-ESP32 4.x (ESP-IDF 6); o spike fase1_spike_hmac registra o
+// mesmo algoritmo via mbedTLS nas versões anteriores do core.
+#define MECANISMO_HMAC_SHA256 1
+#ifndef MECANISMO_AUTH
+#define MECANISMO_AUTH MECANISMO_HMAC_SHA256
+#endif
+#if MECANISMO_AUTH != MECANISMO_HMAC_SHA256
+#error "Este sketch suporta apenas MECANISMO_HMAC_SHA256 nesta build"
+#endif
 
 const char *WIFI_SSID = "SUA_REDE_2_4_GHZ";
 const char *WIFI_SENHA = "SUA_SENHA_AQUI";
@@ -27,11 +40,64 @@ WiFiClientSecure tlsClient;
 PubSubClient mqtt(tlsClient);
 bool hora_sincronizada = false;
 uint32_t ultimaSequencia = 0;
+bool cryptoPronto = false;
 
 struct Comando {
   bool ligar;
   uint32_t sequencia;
+  char macHex[65];
 };
+
+int valorHex(char caractere) {
+  if (caractere >= '0' && caractere <= '9') return caractere - '0';
+  if (caractere >= 'a' && caractere <= 'f') return caractere - 'a' + 10;
+  if (caractere >= 'A' && caractere <= 'F') return caractere - 'A' + 10;
+  return -1;
+}
+
+bool decodificarMac(const char *hex, uint8_t mac[32]) {
+  if (strlen(hex) != 64) return false;
+  for (size_t i = 0; i < 32; i++) {
+    const int alto = valorHex(hex[i * 2]);
+    const int baixo = valorHex(hex[i * 2 + 1]);
+    if (alto < 0 || baixo < 0) return false;
+    mac[i] = static_cast<uint8_t>((alto << 4) | baixo);
+  }
+  return true;
+}
+
+bool verificarAutenticador(const Comando &comando) {
+  uint8_t recebido[32];
+  if (!decodificarMac(comando.macHex, recebido)) return false;
+
+  // Formato canônico compartilhado com emissor/protocolo.py: >IBI.
+  const uint8_t operacao = comando.ligar ? 0x01 : 0x00;
+  uint8_t canonico[9] = {
+      0, 0, 0, 1, operacao,
+      static_cast<uint8_t>(comando.sequencia >> 24),
+      static_cast<uint8_t>(comando.sequencia >> 16),
+      static_cast<uint8_t>(comando.sequencia >> 8),
+      static_cast<uint8_t>(comando.sequencia)};
+  if (!cryptoPronto) return false;
+
+  psa_key_attributes_t atributos = PSA_KEY_ATTRIBUTES_INIT;
+  psa_set_key_type(&atributos, PSA_KEY_TYPE_HMAC);
+  psa_set_key_bits(&atributos, sizeof(HMAC_SEGREDO) * 8);
+  psa_set_key_usage_flags(&atributos, PSA_KEY_USAGE_VERIFY_MESSAGE);
+  psa_set_key_algorithm(&atributos, PSA_ALG_HMAC(PSA_ALG_SHA_256));
+
+  psa_key_id_t chaveId = 0;
+  psa_status_t status = psa_import_key(
+      &atributos, HMAC_SEGREDO, sizeof(HMAC_SEGREDO), &chaveId);
+  psa_reset_key_attributes(&atributos);
+  if (status != PSA_SUCCESS) return false;
+
+  status = psa_mac_verify(chaveId, PSA_ALG_HMAC(PSA_ALG_SHA_256),
+                          canonico, sizeof(canonico), recebido,
+                          sizeof(recebido));
+  psa_destroy_key(chaveId);
+  return status == PSA_SUCCESS;
+}
 
 void ignorarEspacos(const byte *payload, size_t tamanho, size_t &posicao) {
   while (posicao < tamanho &&
@@ -101,6 +167,7 @@ bool analisarComando(const byte *payload, size_t tamanho, Comando &comando) {
   size_t posicao = 0;
   bool encontrouAcao = false;
   bool encontrouSequencia = false;
+  bool encontrouMac = false;
   ignorarEspacos(payload, tamanho, posicao);
   if (posicao >= tamanho || payload[posicao++] != '{') {
     return false;
@@ -137,6 +204,13 @@ bool analisarComando(const byte *payload, size_t tamanho, Comando &comando) {
         return false;
       }
       encontrouSequencia = true;
+    } else if (strcmp(chave, "mac") == 0 && !encontrouMac) {
+      if (!lerStringJson(payload, tamanho, posicao, comando.macHex,
+                         sizeof(comando.macHex)) ||
+          strlen(comando.macHex) != 64) {
+        return false;
+      }
+      encontrouMac = true;
     } else {
       return false;
     }
@@ -155,7 +229,7 @@ bool analisarComando(const byte *payload, size_t tamanho, Comando &comando) {
   }
 
   ignorarEspacos(payload, tamanho, posicao);
-  return encontrouAcao && encontrouSequencia && posicao == tamanho;
+  return encontrouAcao && encontrouSequencia && encontrouMac && posicao == tamanho;
 }
 
 void publicarResultado(const char *resultado, const char *detalhe,
@@ -185,6 +259,12 @@ void callback_mqtt(char *topico, byte *payload, unsigned int tamanho) {
   if (!analisarComando(payload, tamanho, comando)) {
     Serial.println(F("[mqtt] comando malformado; rejeitado"));
     publicarResultado("rejeitado", "formato-invalido", 0);
+    return;
+  }
+
+  if (!verificarAutenticador(comando)) {
+    Serial.println(F("[auth] autenticador HMAC invalido; comando rejeitado"));
+    publicarResultado("rejeitado", "autenticacao-invalida", comando.sequencia);
     return;
   }
 
@@ -304,6 +384,10 @@ void setup() {
 
   pinMode(LED_PIN, OUTPUT);
   digitalWrite(LED_PIN, LOW);
+  cryptoPronto = psa_crypto_init() == PSA_SUCCESS;
+  if (!cryptoPronto) {
+    Serial.println(F("[auth] falha ao inicializar PSA Crypto"));
+  }
   tlsClient.setCACert(BROKER_CA_CERT);
   mqtt.setServer(MQTT_HOST, MQTT_PORT);
   mqtt.setCallback(callback_mqtt);
