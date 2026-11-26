@@ -22,7 +22,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from matriz_firmware_hmac import montar_casos_hmac
+from matriz_firmware_hmac import DEVICE_ID_FIRMWARE, montar_casos_hmac
 
 PASTA_DADOS = Path(__file__).parent / "dados"
 CAMINHO_COMANDO = PASTA_DADOS / "comando_teste_hmac.json"
@@ -35,7 +35,7 @@ def main() -> None:
     CAMINHO_COMANDO.write_bytes(caso_hmac_legitimo.payload)
 
     print("Comando de teste HMAC-SHA-256 gerado.\n")
-    print(f"  device_id  = {caso_hmac_legitimo.device_id}")
+    print(f"  device_id  = {DEVICE_ID_FIRMWARE}")
     print(f"  operacao   = ligar (0x01)")
     print(f"  sequencia  = {caso_hmac_legitimo.sequencia}")
     print(f"  JSON       = {caso_hmac_legitimo.payload.decode('ascii')}")
@@ -47,8 +47,7 @@ def main() -> None:
     print("Comando pronto para a Larissa publicar (com o broker Mosquitto local rodando):\n")
     print("  python emissor/teste_mqtt_tls.py ligar 1 --host IP_DO_PC")
     print()
-    print("Para conferir a confirmação publicada pela placa em paralelo, em outro terminal:\n")
-    print(f"  mosquitto_sub -h 127.0.0.1 -t status/{caso_hmac_legitimo.device_id}")
+    print("O cliente acima aguarda e confere a confirmação MQTT/TLS do ESP32.")
 
 
 if __name__ == "__main__":
