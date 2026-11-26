@@ -1,13 +1,31 @@
+"""
+gerar_exemplos.py — Produz exemplos autenticados sobre os mesmos 9 bytes.
+
+Critério de conclusão: "Produzir exemplos de HMAC, Ed25519 e ML-DSA-44
+sobre os mesmos bytes." Este script:
+
+  1. Monta alguns comandos de exemplo (protocolo.py).
+  2. Para cada um, calcula o HMAC-SHA-256, a assinatura Ed25519 e a
+     assinatura ML-DSA-44 — os TRÊS sobre exatamente os mesmos 9 bytes do
+     payload canônico (Fase 5 do roteiro: "os campos autenticados são
+     idênticos nos três mecanismos").
+  3. Salva tudo em `dados/exemplos_autenticados.json`, para a Larissa usar
+     como vetor de teste cruzado quando implementar os três verificadores
+     no firmware (ela assina/autentica em Python aqui, confere se o
+     ESP32 aceita a mesma assinatura/MAC sobre os mesmos bytes).
+
+Depende de `keys/` já existir (rode `gerar_chaves.py` primeiro).
+
+Uso:
+    python3 gerar_exemplos.py
+"""
+
 from __future__ import annotations
 
-import hashlib
-import hmac
 import json
 from pathlib import Path
 
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from dilithium_py.ml_dsa import ML_DSA_44
-
+from mecanismos import MECANISMOS, carregar_chave_privada
 from protocolo import Comando, NOMES_OPERACAO, OPERACAO_DESLIGAR, OPERACAO_LIGAR
 
 PASTA_CHAVES = Path(__file__).parent / "keys"
@@ -32,17 +50,19 @@ def carregar_chaves() -> dict:
     }
 
 
+# As funcoes de assinatura em si agora vivem em mecanismos.py (reaproveitado
+# tambem pelo emissor_autenticado.py), para nao ter duas copias da logica
+# criptografica que possam divergir uma da outra com o tempo.
 def assinar_hmac(segredo: bytes, payload: bytes) -> bytes:
-    return hmac.new(segredo, payload, hashlib.sha256).digest()
+    return MECANISMOS["hmac"].assinar(segredo, payload)
 
 
 def assinar_ed25519(chave_privada_bytes: bytes, payload: bytes) -> bytes:
-    sk = Ed25519PrivateKey.from_private_bytes(chave_privada_bytes)
-    return sk.sign(payload)
+    return MECANISMOS["ed25519"].assinar(chave_privada_bytes, payload)
 
 
 def assinar_mldsa44(chave_privada_bytes: bytes, payload: bytes) -> bytes:
-    return ML_DSA_44.sign(chave_privada_bytes, payload)
+    return MECANISMOS["mldsa44"].assinar(chave_privada_bytes, payload)
 
 
 def main() -> None:

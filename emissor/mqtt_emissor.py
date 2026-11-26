@@ -1,3 +1,24 @@
+"""
+mqtt_emissor.py — Publica um comando no broker e aguarda a confirmação.
+
+Implementa o lado do emissor da Fase 2 do roteiro: publica em
+`comandos/<device_id>`, assina no tópico `status/<device_id>` e mede o
+tempo decorrido entre o publish e a confirmação (ou o timeout).
+
+Esta versão ainda NÃO assina/autentica o comando (isso é só o "formato dos
+comandos" — a autenticação entra no próximo bloco, com HMAC/Ed25519/
+ML-DSA-44 anexados ao payload). O ESP32 real também ainda não existe nesta
+tarefa, então use `dispositivo_simulado.py` (nesta mesma pasta) para testar
+o fluxo completo de publish + confirmação sem hardware.
+
+Uso:
+    python3 mqtt_emissor.py --device-id 1 --operacao ligar --sequencia 1
+    python3 mqtt_emissor.py --device-id 1 --operacao desligar --sequencia 2 --host 127.0.0.1
+
+Pré-requisito: broker MQTT rodando localmente (ver mosquitto/mosquitto_fase1.conf
+do repositório da Fase 1) e a lib `paho-mqtt` instalada (`pip install paho-mqtt`).
+"""
+
 from __future__ import annotations
 
 import argparse
@@ -73,14 +94,23 @@ class EmissorMQTT:
         self.client.loop_stop()
         self.client.disconnect()
 
-    def publicar_e_aguardar(self, comando: Comando) -> tuple[Confirmacao | None, float]:
-        """Publica o comando e aguarda a confirmação. Retorna (confirmacao_ou_None, latencia_s)."""
+    def publicar_e_aguardar(
+        self, comando: Comando, payload_bytes: bytes | None = None
+    ) -> tuple[Confirmacao | None, float]:
+        """Publica o comando e aguarda a confirmação. Retorna (confirmacao_ou_None, latencia_s).
+
+        `payload_bytes`, quando informado, é o que de fato vai no MQTT (por
+        exemplo, o envelope payload+assinatura montado pelo
+        `emissor_autenticado.py`). O default (`None`) continua publicando
+        só os 9 bytes do comando, sem autenticação — o comportamento desta
+        tarefa anterior (bloco 2).
+        """
         self._evento_confirmacao.clear()
         self._confirmacao_recebida = None
         self._sequencia_esperada = comando.sequencia
 
         topico = topico_comandos(comando.device_id)
-        payload = comando.empacotar()
+        payload = payload_bytes if payload_bytes is not None else comando.empacotar()
 
         t0 = time.perf_counter()
         info = self.client.publish(topico, payload, qos=0)

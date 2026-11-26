@@ -43,7 +43,20 @@ class DispositivoSimulado:
 
     def _ao_receber_comando(self, client, userdata, msg):
         try:
-            comando = Comando.desempacotar(msg.payload)
+            # desempacotar_prefixo: a partir da tarefa "Adicionar autenticacao
+            # ao emissor", a mensagem pode vir maior que 9 bytes (payload +
+            # assinatura/MAC do mecanismo escolhido). Este dispositivo
+            # simulado NAO verifica autenticidade (isso é Fase 4/5 do
+            # firmware real, responsabilidade da Larissa) — só decodifica o
+            # comando em si, ignorando os bytes extras, para continuar
+            # servindo de teste de publicação+confirmação independente do
+            # mecanismo usado.
+            comando = Comando.desempacotar_prefixo(msg.payload)
+            if len(msg.payload) > 9:
+                print(
+                    f"[dispositivo-simulado] (ignorando {len(msg.payload) - 9} bytes de "
+                    f"assinatura/MAC — este simulador nao verifica autenticidade)"
+                )
         except Exception as exc:  # noqa: BLE001
             print(f"[dispositivo-simulado] payload malformado, ignorando: {exc}")
             return

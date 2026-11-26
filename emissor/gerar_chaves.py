@@ -1,3 +1,42 @@
+"""
+gerar_chaves.py — Gera as chaves de teste para os três mecanismos.
+
+Critério de conclusão da tarefa: "Entregar segredo HMAC e chaves públicas
+para a placa." Este script gera:
+
+  - HMAC-SHA-256: um segredo simétrico de 32 bytes (o mesmo segredo vai
+    para o emissor e para o ESP32 — por isso ele é "entregue" à placa, não
+    só gerado aqui).
+  - Ed25519: um par de chaves. A chave PRIVADA fica só no emissor (nunca
+    vai para o ESP32); a chave PÚBLICA é o que a placa recebe.
+  - ML-DSA-44: idem — chave privada só no emissor, pública para o ESP32.
+
+Bibliotecas usadas (ambas escolhidas por serem implementações de
+referência independentes da que roda no ESP32 — importante para a
+validação cruzada: se emissor e placa usam implementações diferentes e
+ainda assim concordam, isso é evidência mais forte de que o protocolo está
+certo, não só que os dois lados têm o mesmo bug):
+  - Ed25519: `cryptography` (pyca/cryptography), biblioteca madura e
+    amplamente auditada.
+  - ML-DSA-44: `dilithium-py` (GiacomoPope/dilithium-py), implementação em
+    Python puro da FIPS 204 — tamanhos conferidos nesta mesma tarefa:
+    chave pública 1.312 bytes, chave privada 2.560 bytes, assinatura 2.420
+    bytes, batendo com o que já foi validado no ESP32 (fase1_spike_mldsa).
+
+As chaves são salvas em `keys/` (arquivos binários) e também reunidas em
+`keys/chaves_para_placa.h`, um cabeçalho C pronto para colar no firmware
+(Fase 4 do roteiro — provisionamento de chaves "hardcoded", decisão já
+registrada como limitação consciente de escopo).
+
+*** ATENCAO DE SEGURANCA (so para o escopo deste experimento) ***
+Estas chaves sao de TESTE, geradas para o experimento academico. Nao as
+reaproveite fora deste projeto, e nao commite keys/ num repositorio
+publico se puder evitar (adicione ao .gitignore).
+
+Uso:
+    python3 gerar_chaves.py
+"""
+
 from __future__ import annotations
 
 import os
