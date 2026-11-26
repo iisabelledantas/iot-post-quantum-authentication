@@ -178,18 +178,53 @@ Abra `firmware/fase1_mqtt_tls_test/fase1_mqtt_tls_test.ino`, selecione
 Monitor Serial em 115200 baud. Aguarde as mensagens de Wi-Fi conectado,
 horário sincronizado e MQTT/TLS conectado.
 
+Esta build seleciona um único autenticador por compilação. O padrão é
+`MECANISMO_HMAC_SHA256` (HMAC-SHA-256; a build ESP32 4.x usa PSA Crypto, e o
+spike valida o mesmo algoritmo via mbedTLS). A placa verifica
+o MAC do payload canônico `device_id(4) || operação(1) || sequência(4)` antes
+de tocar no GPIO; somente depois publica `aceito`. Um MAC incorreto gera
+`rejeitado/autenticacao-invalida` e não avança a sequência. O sketch não ativa
+Ed25519 ou ML-DSA no ESP32: cada uma precisa de uma build e implementação de
+verificação próprias para a placa.
+
+Antes do teste MQTT, rode os vetores autenticados fora do broker, uma build
+por mecanismo (cada execução cobre exemplos válidos e payloads adulterados):
+
+```powershell
+python -m pip install -r emissor\requirements.txt
+python emissor\verificar_exemplos.py --mecanismo hmac-sha256
+python emissor\verificar_exemplos.py --mecanismo ed25519
+python emissor\verificar_exemplos.py --mecanismo ml-dsa-44
+```
+
+O terceiro comando usa `dilithium-py`, já declarado em
+`emissor/requirements.txt`. Gere as chaves e exemplos antes de executar os
+vetores:
+
+```powershell
+python emissor\gerar_chaves.py
+python emissor\gerar_exemplos.py
+```
+
+`gerar_chaves.py` também atualiza `firmware/fase1_mqtt_tls_test/auth_keys.h`,
+incluído pelo sketch sem copiar arquivos manualmente. Esses materiais são
+chaves e vetores de teste; gere chaves próprias antes de qualquer uso fora do
+experimento.
+
 Com o cliente de teste Python, execute os comandos na raiz do repositório
 (PowerShell). Comece com a sequência 1 depois de reiniciar o ESP32:
 
 ```powershell
 python emissor\teste_mqtt_tls.py ligar 1 --host IP_DO_PC
 python emissor\teste_mqtt_tls.py desligar 2 --host IP_DO_PC
+python emissor\teste_mqtt_tls.py mac-invalido 3 --host IP_DO_PC
 ```
 
-O LED deve ligar e apagar; cada execução deve terminar com `TESTE PASSOU`
-após receber a confirmação no tópico `status/esp32-teste`. A sequência
-precisa avançar de um em um. Para verificar a rejeição de comando malformado,
-use `python emissor\teste_mqtt_tls.py malformado 3 --host IP_DO_PC`.
+O LED deve ligar e apagar; comandos válidos terminam com `TESTE PASSOU` após
+receber a confirmação no tópico `status/esp32-teste`. O caso `mac-invalido`
+deve ser rejeitado, sem alterar o LED nem avançar a sequência. Para verificar
+a rejeição de comando malformado, use
+`python emissor\teste_mqtt_tls.py malformado 3 --host IP_DO_PC`.
 
 #### Repetir os testes de aceitação da tarefa
 

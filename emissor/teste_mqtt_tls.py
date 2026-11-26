@@ -3,6 +3,7 @@ import json
 import os
 import socket
 import ssl
+import struct
 import time
 from pathlib import Path
 
@@ -11,6 +12,15 @@ ROOT = Path(__file__).resolve().parent.parent
 CA_FILE = ROOT / "mosquitto" / "certs" / "ca.crt"
 COMMAND_TOPIC = b"comandos/esp32-teste"
 STATUS_TOPIC = b"status/esp32-teste"
+
+
+def hmac_do_comando(acao, sequencia):
+    # Mesmo formato canônico >IBI usado por emissor/protocolo.py.
+    operacao = 1 if acao == "ligar" else 0
+    canonico = struct.pack(">IBI", 1, operacao, sequencia)
+    from autenticacao import assinar_hmac
+
+    return assinar_hmac(canonico).hex()
 
 
 def encode_remaining_length(length):
@@ -99,7 +109,7 @@ def run_test(host, port, action, sequence):
             expected_result = "rejeitado"
         elif action in ("limite-128", "exceder-128"):
             payload = json.dumps(
-                {"acao": "ligar", "seq": sequence},
+                {"acao": "ligar", "seq": sequence, "mac": hmac_do_comando("ligar", sequence)},
                 separators=(",", ":"),
             ).encode("ascii")
             target_size = 128 if action == "limite-128" else 129
@@ -110,11 +120,20 @@ def run_test(host, port, action, sequence):
             payload += b" " * (target_size - len(payload))
             expected_result = "aceito" if action == "limite-128" else "rejeitado"
         else:
+            if action == "mac-invalido":
+                acao = "ligar"
+                mac_bytes = bytearray.fromhex(hmac_do_comando(acao, sequence))
+                mac_bytes[0] ^= 0x01
+                mac = mac_bytes.hex()
+                expected_result = "rejeitado"
+            else:
+                acao = action
+                mac = hmac_do_comando(acao, sequence)
+                expected_result = "aceito"
             payload = json.dumps(
-                {"acao": action, "seq": sequence},
+                {"acao": acao, "seq": sequence, "mac": mac},
                 separators=(",", ":"),
             ).encode("ascii")
-            expected_result = "aceito"
 
         publish_body = encode_string(COMMAND_TOPIC.decode("ascii")) + payload
         send_packet(connection, 0x30, publish_body)
@@ -170,6 +189,7 @@ def main():
             "ligar",
             "desligar",
             "malformado",
+            "mac-invalido",
             "limite-128",
             "exceder-128",
         ),

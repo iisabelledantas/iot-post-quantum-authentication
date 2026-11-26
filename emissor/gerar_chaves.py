@@ -9,6 +9,10 @@ from cryptography.hazmat.primitives import serialization
 from dilithium_py.ml_dsa import ML_DSA_44
 
 PASTA_CHAVES = Path(__file__).parent / "keys"
+ARQUIVO_CHAVE_FIRMWARE = (
+    Path(__file__).resolve().parent.parent
+    / "firmware" / "fase1_mqtt_tls_test" / "auth_keys.h"
+)
 
 
 def gerar_segredo_hmac() -> bytes:
@@ -42,11 +46,10 @@ def gerar_par_mldsa44() -> tuple[bytes, bytes]:
 
 
 def _para_array_c(nome: str, dados: bytes) -> str:
-    valores = ", ".join(f"0x{b:02X}" for b in dados)
-    linhas = []
-    # quebra em linhas de ~12 valores para nao ficar uma linha gigante
-    partes = [valores[i:i + 12 * 6] for i in range(0, len(valores), 12 * 6)]
-    corpo = ",\n  ".join(partes)
+    # Quebra por byte para não cortar um literal no meio e gerar vírgulas duplas.
+    valores = [f"0x{b:02X}" for b in dados]
+    linhas = [", ".join(valores[i:i + 12]) for i in range(0, len(valores), 12)]
+    corpo = ",\n  ".join(linhas)
     return f"const uint8_t {nome}[{len(dados)}] = {{\n  {corpo}\n}};\n"
 
 
@@ -84,6 +87,13 @@ def main() -> None:
     )
     (PASTA_CHAVES / "chaves_para_placa.h").write_text(cabecalho, encoding="utf-8")
 
+    cabecalho_firmware = (
+        "// GERADO POR emissor/gerar_chaves.py — chave de teste HMAC para o ESP32.\n"
+        "#pragma once\n#include <stdint.h>\n\n"
+        f"{_para_array_c('HMAC_SEGREDO', hmac_segredo)}"
+    )
+    ARQUIVO_CHAVE_FIRMWARE.write_text(cabecalho_firmware, encoding="utf-8")
+
     print(f"Chaves geradas em: {PASTA_CHAVES}/")
     print(f"  hmac_segredo.bin          ({len(hmac_segredo)} bytes)  -> vai para o emissor E para a placa")
     print(f"  ed25519_privada.bin       ({len(ed25519_sk)} bytes)   -> fica SO no emissor")
@@ -91,6 +101,7 @@ def main() -> None:
     print(f"  mldsa44_privada.bin       ({len(mldsa_sk)} bytes)  -> fica SO no emissor")
     print(f"  mldsa44_publica.bin       ({len(mldsa_pk)} bytes)   -> vai para a placa")
     print(f"  chaves_para_placa.h                   -> colar no firmware (Fase 4)")
+    print(f"  {ARQUIVO_CHAVE_FIRMWARE} -> chave HMAC do sketch MQTT/TLS")
 
 
 if __name__ == "__main__":
