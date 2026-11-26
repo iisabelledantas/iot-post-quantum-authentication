@@ -12,14 +12,11 @@
 
 #include "tls_ca.h"
 #include "auth_keys.h"
+#include "limites_mensagem.h"
 
 // O sketch compila com exatamente um autenticador. HMAC-SHA-256 usa a API PSA
 // Crypto do Arduino-ESP32 4.x (ESP-IDF 6); o spike fase1_spike_hmac registra o
 // mesmo algoritmo via mbedTLS nas versões anteriores do core.
-#define MECANISMO_HMAC_SHA256 1
-#ifndef MECANISMO_AUTH
-#define MECANISMO_AUTH MECANISMO_HMAC_SHA256
-#endif
 #if MECANISMO_AUTH != MECANISMO_HMAC_SHA256
 #error "Este sketch suporta apenas MECANISMO_HMAC_SHA256 nesta build"
 #endif
@@ -33,8 +30,8 @@ const time_t CERTIFICADO_VALIDO_DESDE = 1795616362;
 const char *TOPICO_COMANDOS = "comandos/esp32-teste";
 const char *TOPICO_STATUS = "status/esp32-teste";
 const uint8_t LED_PIN = 26;
-const size_t TAMANHO_MAX_COMANDO = 128;
-const size_t TAMANHO_BUFFER_MQTT = 256;
+// TAMANHO_MAX_COMANDO e TAMANHO_BUFFER_MQTT vêm de limites_mensagem.h
+// (dimensionados por mecanismo; HMAC = 128 B / 256 B, como já validado).
 
 WiFiClientSecure tlsClient;
 PubSubClient mqtt(tlsClient);
@@ -45,7 +42,7 @@ bool cryptoPronto = false;
 struct Comando {
   bool ligar;
   uint32_t sequencia;
-  char macHex[65];
+  char macHex[MAC_HEX_CHARS + 1];
 };
 
 int valorHex(char caractere) {
@@ -55,9 +52,9 @@ int valorHex(char caractere) {
   return -1;
 }
 
-bool decodificarMac(const char *hex, uint8_t mac[32]) {
-  if (strlen(hex) != 64) return false;
-  for (size_t i = 0; i < 32; i++) {
+bool decodificarMac(const char *hex, uint8_t mac[AUTENTICADOR_BYTES]) {
+  if (strlen(hex) != MAC_HEX_CHARS) return false;
+  for (size_t i = 0; i < AUTENTICADOR_BYTES; i++) {
     const int alto = valorHex(hex[i * 2]);
     const int baixo = valorHex(hex[i * 2 + 1]);
     if (alto < 0 || baixo < 0) return false;
@@ -67,7 +64,7 @@ bool decodificarMac(const char *hex, uint8_t mac[32]) {
 }
 
 bool verificarAutenticador(const Comando &comando) {
-  uint8_t recebido[32];
+  uint8_t recebido[AUTENTICADOR_BYTES];
   if (!decodificarMac(comando.macHex, recebido)) return false;
 
   // Formato canônico compartilhado com emissor/protocolo.py: >IBI.
@@ -207,7 +204,7 @@ bool analisarComando(const byte *payload, size_t tamanho, Comando &comando) {
     } else if (strcmp(chave, "mac") == 0 && !encontrouMac) {
       if (!lerStringJson(payload, tamanho, posicao, comando.macHex,
                          sizeof(comando.macHex)) ||
-          strlen(comando.macHex) != 64) {
+          strlen(comando.macHex) != MAC_HEX_CHARS) {
         return false;
       }
       encontrouMac = true;
@@ -251,7 +248,8 @@ void callback_mqtt(char *topico, byte *payload, unsigned int tamanho) {
     return;
   }
 
-  Comando comando;
+  // static: com ML-DSA o hex tem ~4,8 KB e não deve ficar na pilha.
+  static Comando comando;
   Serial.print(F("[mqtt] comando recebido ("));
   Serial.print(tamanho);
   Serial.println(F(" bytes)"));
