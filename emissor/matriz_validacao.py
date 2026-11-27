@@ -1,6 +1,20 @@
 """
 matriz_validacao.py — Matriz de validação: 12 combinações (3 mecanismos × 4 cenários).
 
+ATUALIZAÇÃO (Fase 6): este módulo é o artefato da Fase 4 ("preparar a matriz
+e o coletor com registros SIMULADOS") e monta um envelope binário que o
+firmware real não lê -- mantido por histórico, não por ser a fonte de
+verdade atual. A nota abaixo sobre o replay ficou desatualizada: o
+anti-replay JÁ FOI implementado no firmware (Fase 6,
+`esp32_autenticador_mqtt.ino`), então `RESULTADO_ACEITO_PENDENTE_ANTIRREPLAY`
+não reflete mais o comportamento real da placa para esse cenário. A matriz
+ATUAL, no formato JSON que o firmware de fato recebe e já considerando o
+anti-replay, está em `matriz_ataques.py`
+(offline: `teste_matriz_ataques.py`; contra hardware real:
+`executar_matriz_ataques.py`) -- use esses para a Fase 6, não este arquivo.
+`dados/matriz_resultados_simulado.csv`, gerado a partir daqui, também está
+desatualizado pelo mesmo motivo.
+
 Critério de conclusão da tarefa ("Preparar a matriz de validação e o
 coletor"): "Montar as 12 combinações e testar registros simulados de envio,
 confirmação e timeout. Fornecer um comando para o teste HMAC."

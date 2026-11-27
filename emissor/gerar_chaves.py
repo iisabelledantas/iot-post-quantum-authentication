@@ -21,7 +21,7 @@ certo, não só que os dois lados têm o mesmo bug):
   - ML-DSA-44: `dilithium-py` (GiacomoPope/dilithium-py), implementação em
     Python puro da FIPS 204 — tamanhos conferidos nesta mesma tarefa:
     chave pública 1.312 bytes, chave privada 2.560 bytes, assinatura 2.420
-    bytes, batendo com o que já foi validado no ESP32 (fase1_spike_mldsa).
+    bytes, batendo com o que já foi validado no ESP32 (spike_mldsa).
 
 As chaves são salvas em `keys/` (arquivos binários) e também reunidas em
 `keys/chaves_para_placa.h`, um cabeçalho C pronto para colar no firmware
@@ -50,7 +50,7 @@ from dilithium_py.ml_dsa import ML_DSA_44
 PASTA_CHAVES = Path(__file__).parent / "keys"
 ARQUIVO_CHAVE_FIRMWARE = (
     Path(__file__).resolve().parent.parent
-    / "firmware" / "fase1_mqtt_tls_test" / "auth_keys.h"
+    / "firmware" / "esp32_autenticador_mqtt" / "auth_keys.h"
 )
 
 

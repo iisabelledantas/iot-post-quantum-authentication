@@ -1,0 +1,249 @@
+"""
+executar_rodada_metricas.py — Fase 7: roda N comandos legítimos contra o
+ESP32 real, mede a latência de confirmação no PC e agrega as métricas que o
+firmware publica por comando (tempo de verificação, heap mínimo, pico de
+pilha, tamanho da mensagem).
+
+Pré-requisito: a placa precisa estar gravada com o MECANISMO_AUTH pedido e
+RECÉM-REINICIADA (ela espera sequência > 0). Reinicie a placa entre rodadas
+de mecanismos diferentes -- esp_get_minimum_free_heap_size() reflete o heap
+mínimo desde o boot, então só assim o heap mínimo medido isola o custo do
+mecanismo desta rodada (ver roteiro da Fase 7, "possíveis dificuldades").
+
+Uso:
+    python3 executar_rodada_metricas.py hmac --host <IP> --repeticoes 50
+    python3 executar_rodada_metricas.py ed25519 --host <IP> --repeticoes 50 --intervalo-ms 500
+    python3 executar_rodada_metricas.py mldsa44 --host <IP> --repeticoes 20
+
+Formato de registro (uma linha por comando, CSV):
+    mecanismo, sequencia, tamanho_msg, tempo_verificacao_us, heap_min,
+    pilha_pico, latencia_ms, resultado, motivo
+
+- `tamanho_msg`, `tempo_verificacao_us`, `heap_min`, `pilha_pico` vêm do
+  tópico `metricas/esp32-teste`, publicado pelo ESP32 (ver
+  `firmware/esp32_autenticador_mqtt/esp32_autenticador_mqtt.ino`).
+- `latencia_ms` é medida aqui no PC: do instante do publish do comando até a
+  confirmação correspondente (mesmo `seq`) chegar em `status/esp32-teste`,
+  com timeout configurável contado como "sem resposta".
+
+Ao final, imprime e grava em um segundo CSV (agregado) a mediana, o
+percentil 95 e a proporção de comandos sem resposta da rodada -- exatamente
+os três números que o roteiro da Fase 7 pede como entregável do emissor.
+
+Este script só mede o que o roteiro pede medir; não afirma nada sobre a
+ordem de grandeza esperada (HMAC mais rápido, Ed25519 intermediário,
+ML-DSA-44 mais lento) -- isso é o que os números medidos devem, ou não,
+confirmar, e cabe à análise da Fase 9, não a este script.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import queue
+import ssl
+import statistics
+import time
+import uuid
+from pathlib import Path
+
+import paho.mqtt.client as mqtt
+
+from matriz_ataques import canonico
+from mecanismos import MECANISMOS, carregar_chave_privada
+
+ROOT = Path(__file__).resolve().parent.parent
+CA_FILE = ROOT / "mosquitto" / "certs" / "ca.crt"
+PASTA_CHAVES = Path(__file__).parent / "keys"
+TOPICO_COMANDOS = "comandos/esp32-teste"
+TOPICO_STATUS = "status/esp32-teste"
+TOPICO_METRICAS = "metricas/esp32-teste"
+
+CAMPOS_CSV = [
+    "rodada_id", "mecanismo", "sequencia", "tamanho_msg",
+    "tempo_verificacao_us", "heap_min", "pilha_pico",
+    "latencia_ms", "resultado", "motivo",
+]
+
+
+def _payload_legitimo(nome_mecanismo: str, sequencia: int) -> bytes:
+    mecanismo = MECANISMOS[nome_mecanismo]
+    chave = carregar_chave_privada(PASTA_CHAVES, mecanismo)
+    acao = "ligar" if sequencia % 2 else "desligar"
+    payload_canon = canonico(acao, sequencia)
+    mac = mecanismo.assinar(chave, payload_canon)
+    return json.dumps(
+        {"acao": acao, "seq": sequencia, "mac": mac.hex()}, separators=(",", ":")
+    ).encode("ascii")
+
+
+def executar(
+    nome_mecanismo: str, host: str, port: int, sequencia_inicial: int,
+    repeticoes: int, intervalo_ms: float, timeout: float, csv_saida: Path,
+) -> list[dict]:
+    status_fila: "queue.Queue[dict]" = queue.Queue()
+    metricas_fila: "queue.Queue[dict]" = queue.Queue()
+
+    def ao_conectar(client, userdata, flags, rc, props):
+        if rc != 0:
+            raise RuntimeError(f"falha ao conectar: {rc}")
+        client.subscribe(TOPICO_STATUS)
+        client.subscribe(TOPICO_METRICAS)
+
+    def ao_mensagem(client, userdata, msg):
+        try:
+            dados = json.loads(msg.payload.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            return
+        if msg.topic == TOPICO_STATUS:
+            status_fila.put(dados)
+        elif msg.topic == TOPICO_METRICAS:
+            metricas_fila.put(dados)
+
+    cliente = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"rodada-{nome_mecanismo}")
+    cliente.tls_set(ca_certs=str(CA_FILE), tls_version=ssl.PROTOCOL_TLS_CLIENT)
+    cliente.on_connect = ao_conectar
+    cliente.on_message = ao_mensagem
+    cliente.connect(host, port, keepalive=30)
+    cliente.loop_start()
+
+    rodada_id = uuid.uuid4().hex
+    linhas: list[dict] = []
+    try:
+        for i in range(repeticoes):
+            sequencia = sequencia_inicial + i
+            payload = _payload_legitimo(nome_mecanismo, sequencia)
+            while not status_fila.empty():
+                status_fila.get_nowait()
+            while not metricas_fila.empty():
+                metricas_fila.get_nowait()
+
+            enviado_em = time.monotonic()
+            cliente.publish(TOPICO_COMANDOS, payload, qos=0)
+
+            status = None
+            metricas = None
+            prazo = time.monotonic() + timeout
+            while time.monotonic() < prazo and (status is None or metricas is None):
+                restante = prazo - time.monotonic()
+                if restante <= 0:
+                    break
+                try:
+                    if status is None:
+                        r = status_fila.get(timeout=min(restante, 0.2))
+                        if int(r.get("seq", -1)) == sequencia:
+                            status = r
+                except queue.Empty:
+                    pass
+                try:
+                    if metricas is None:
+                        m = metricas_fila.get(timeout=min(restante, 0.2))
+                        if int(m.get("seq", -1)) == sequencia:
+                            metricas = m
+                except queue.Empty:
+                    pass
+            latencia_ms = None
+            if status is not None:
+                latencia_ms = round((time.monotonic() - enviado_em) * 1000, 3)
+
+            linha = {
+                "rodada_id": rodada_id,
+                "mecanismo": nome_mecanismo,
+                "sequencia": sequencia,
+                "tamanho_msg": metricas.get("tamanho_msg") if metricas else len(payload),
+                "tempo_verificacao_us": metricas.get("tempo_verificacao_us") if metricas else None,
+                "heap_min": metricas.get("heap_min") if metricas else None,
+                "pilha_pico": metricas.get("pilha_pico") if metricas else None,
+                "latencia_ms": latencia_ms,
+                "resultado": status.get("resultado") if status else "sem_resposta",
+                "motivo": status.get("detalhe") if status else "timeout_aguardando_confirmacao",
+            }
+            linhas.append(linha)
+            print(
+                f"seq={sequencia:<5} resultado={linha['resultado']:<10} "
+                f"latencia_ms={linha['latencia_ms']} "
+                f"tempo_verificacao_us={linha['tempo_verificacao_us']} "
+                f"heap_min={linha['heap_min']} pilha_pico={linha['pilha_pico']}"
+            )
+            if intervalo_ms > 0 and i < repeticoes - 1:
+                time.sleep(intervalo_ms / 1000)
+    finally:
+        cliente.loop_stop()
+        cliente.disconnect()
+
+    csv_saida.parent.mkdir(parents=True, exist_ok=True)
+    with csv_saida.open("w", newline="", encoding="utf-8") as arquivo:
+        escritor = csv.DictWriter(arquivo, fieldnames=CAMPOS_CSV)
+        escritor.writeheader()
+        for linha in linhas:
+            escritor.writerow(linha)
+
+    return linhas
+
+
+def agregar(linhas: list[dict]) -> dict:
+    latencias = [l["latencia_ms"] for l in linhas if l["latencia_ms"] is not None]
+    sem_resposta = sum(1 for l in linhas if l["resultado"] == "sem_resposta")
+    agregados = {
+        "total": len(linhas),
+        "sem_resposta": sem_resposta,
+        "proporcao_sem_resposta": round(sem_resposta / len(linhas), 4) if linhas else None,
+        "mediana_latencia_ms": round(statistics.median(latencias), 3) if latencias else None,
+        "p95_latencia_ms": (
+            round(statistics.quantiles(latencias, n=100)[94], 3)
+            if len(latencias) >= 2 else (latencias[0] if latencias else None)
+        ),
+    }
+    return agregados
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(
+        description="Fase 7: roda N comandos legítimos contra o ESP32 real e agrega latência/métricas por rodada."
+    )
+    ap.add_argument("mecanismo", choices=("hmac", "ed25519", "mldsa44"))
+    ap.add_argument("--host", required=True)
+    ap.add_argument("--port", type=int, default=8883)
+    ap.add_argument("--sequencia-inicial", type=int, default=1)
+    ap.add_argument("--repeticoes", type=int, default=50)
+    ap.add_argument("--intervalo-ms", type=float, default=1000.0,
+                     help="Pausa entre comandos. Use um valor baixo para testar acumulo de espera (Fase 8).")
+    ap.add_argument("--timeout", type=float, default=8.0)
+    ap.add_argument("--csv", type=Path, default=None)
+    a = ap.parse_args()
+
+    if not CA_FILE.is_file():
+        ap.error(f"Certificado CA não encontrado: {CA_FILE}")
+
+    csv_saida = a.csv or (
+        Path(__file__).parent / "dados" / f"metricas_{a.mecanismo}_{int(time.time())}.csv"
+    )
+    linhas = executar(
+        a.mecanismo, a.host, a.port, a.sequencia_inicial, a.repeticoes,
+        a.intervalo_ms, a.timeout, csv_saida,
+    )
+    agregados = agregar(linhas)
+    print(f"\nCSV por comando: {csv_saida}")
+    print(
+        f"Rodada ({a.mecanismo}, {agregados['total']} comandos): "
+        f"mediana={agregados['mediana_latencia_ms']} ms  "
+        f"p95={agregados['p95_latencia_ms']} ms  "
+        f"sem_resposta={agregados['sem_resposta']}/{agregados['total']} "
+        f"({agregados['proporcao_sem_resposta']})"
+    )
+
+    csv_agregado = csv_saida.parent / "metricas_agregadas.csv"
+    novo = not csv_agregado.exists()
+    with csv_agregado.open("a", newline="", encoding="utf-8") as arquivo:
+        campos = ["rodada_csv", "mecanismo", "total", "sem_resposta",
+                  "proporcao_sem_resposta", "mediana_latencia_ms", "p95_latencia_ms"]
+        escritor = csv.DictWriter(arquivo, fieldnames=campos)
+        if novo:
+            escritor.writeheader()
+        escritor.writerow({"rodada_csv": csv_saida.name, "mecanismo": a.mecanismo, **agregados})
+    print(f"Agregado também anexado em: {csv_agregado}")
+
+
+if __name__ == "__main__":
+    main()

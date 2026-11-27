@@ -1,3 +1,0 @@
-paho-mqtt>=2.1
-cryptography>=42.0
-dilithium-py>=1.5

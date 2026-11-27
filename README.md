@@ -1,261 +1,131 @@
-# Projeto PQC em IoT — ESP32 / MQTT / HMAC · Ed25519 · ML-DSA-44
+# Autenticação de comandos MQTT no ESP32: HMAC-SHA-256 × Ed25519 × ML-DSA-44
 
-Repositório experimental do artigo *"Custo da autenticação pós-quântica em
-dispositivos IoT restritos"*. Este README cobre o estado da **Fase 1
-(Preparação do ambiente)**; as pastas das fases seguintes existem apenas
-como esqueleto e serão preenchidas progressivamente.
+Bancada experimental que compara três mecanismos de autenticação de comandos em um ESP32 que recebe comandos via MQTT sobre TLS.
 
-## Estrutura do repositório
+## 1. Visão geral
 
-```
-projeto-pqc-iot/
-├── firmware/                    Código que roda no ESP32 (Arduino/arduino-esp32)
-│   ├── common/                  Código compartilhado entre sketches (ex.: métricas)
-│   │   └── metrics_helper.h
-│   ├── fase1_hello_led/         Sketch 1: valida toolchain + GPIO + serial
-│   │   └── fase1_hello_led.ino
-│   ├── fase1_spike_hmac/        Sketch 2: spike de viabilidade — HMAC-SHA-256 (mbedtls)
-│   │   └── fase1_spike_hmac.ino
-│   ├── fase1_spike_ed25519/     Sketch 3: spike de viabilidade — Ed25519 (libsodium)
-│   │   └── fase1_spike_ed25519.ino
-│   ├── fase1_spike_mldsa/       Sketch 4: spike de viabilidade — ML-DSA-44
-│   │   └── fase1_spike_mldsa.ino
-│   ├── fase1_mqtt_smoke_test/   Sketch 5: publish/subscribe de teste, sem TLS, sem autenticação
-│   │   └── fase1_mqtt_smoke_test.ino
-│   └── fase1_mqtt_tls_test/     Controle do LED por MQTT/TLS na porta 8883
-│       ├── fase1_mqtt_tls_test.ino
-│       └── tls_ca.h
-├── emissor/                     Cliente Python para os testes MQTT/TLS
-│   └── teste_mqtt_tls.py         Publica comandos e confere as respostas do ESP32
-├── experimentos/                (Fase 7+) scripts de coleta/análise — vazio por enquanto
-├── mosquitto/
-│   ├── mosquitto_fase1.conf     Config mínima do broker local para o smoke test (sem TLS)
-│   ├── mosquitto_tls.conf       Config do broker local para o teste TLS
-│   └── certs/                   Certificados públicos e extensão SAN do servidor
-├── docs/
-│   └── notas_fase1.md           Modelo para registrar os resultados do spike (preencher você)
-└── README.md                    Este arquivo
+O TLS protege o canal até o broker, mas não impede que qualquer cliente conectado publique comandos. Aqui, cada comando leva um MAC ou uma assinatura, e o ESP32 só o executa se o autenticador for válido e a sequência for maior que a última aceita (anti-replay).
+
+| Mecanismo | Tipo | Autenticador | Chave na placa |
+|---|---|---|---|
+| HMAC-SHA-256 | Simétrico | 32 B | Segredo de 32 B |
+| Ed25519 | Assinatura clássica | 64 B | Pública, 32 B |
+| ML-DSA-44 | Assinatura pós-quântica | 2420 B | Pública, 1312 B |
+
+Métricas medidas:
+
+- **No ESP32:** tempo de verificação, heap mínimo, pico de pilha e tamanho da mensagem.
+- **No emissor:** latência (mediana e p95) e proporção de comandos sem resposta.
+
+## 2. Arquitetura
+
+```mermaid
+flowchart LR
+    E[Emissor Python] -- comandos/esp32-teste --> B[Mosquitto TLS :8883]
+    B --> M[ESP32]
+    M --> V{Autenticador válido?}
+    V -- não --> R[Rejeita]
+    V -- sim --> S{seq > última?}
+    S -- não --> R
+    S -- sim --> G[GPIO 26]
+    G --> C[Publica status e métricas]
+    R --> C
+    C -- status/ e metricas/esp32-teste --> B --> E
 ```
 
-Cada fase seguinte (2 a 9) ganha sua própria pasta/sketch dentro de
-`firmware/`, `emissor/` e `experimentos/` conforme o roteiro de
-implementação. Esta entrega cobre **apenas a Fase 1**.
+| Componente | Pasta | Função |
+|---|---|---|
+| Emissor | [emissor/](emissor/) | Gera as chaves, assina e publica comandos, executa os experimentos e grava os CSVs. |
+| Broker | [mosquitto/](mosquitto/) | Mosquitto com TLS 1.2 e CA própria. |
+| Firmware | [firmware/esp32_autenticador_mqtt/](firmware/esp32_autenticador_mqtt/) | Verifica o comando, aplica o anti-replay, aciona o GPIO e publica o status e as métricas. |
 
-## O que cada sketch da Fase 1 faz
+Cada build do firmware contém um único mecanismo, definido por `MECANISMO_AUTH`.
 
-| Sketch | Objetivo | Depende de |
-| --- | --- | --- |
-| `fase1_hello_led` | Confirma que a toolchain Arduino/arduino-esp32 está correta: pisca o LED e imprime na serial | Nenhuma lib externa |
-| `fase1_spike_hmac` | Spike de viabilidade do HMAC-SHA-256 via mbedtls (já embutido no core) | mbedtls (core) |
-| `fase1_spike_ed25519` | Spike de viabilidade do Ed25519 via libsodium | Biblioteca `libsodium` — **precisa ser instalada/validada manualmente**, ver nota abaixo |
-| `fase1_spike_mldsa` | Spike de viabilidade do ML-DSA-44 | Biblioteca candidata `mldsa-esp32` (ou PQClean como plano B) — **API não confirmada, ver nota abaixo** |
-| `fase1_mqtt_smoke_test` | Confirma que o ESP32 publica/recebe no Mosquitto local, sem TLS e sem autenticação de aplicação (isso vem nas Fases 2 e 5) | `PubSubClient` + Mosquitto rodando |
-| `fase1_mqtt_tls_test` | Controla o LED no GPIO 26 por MQTT/TLS, validando o certificado do broker | `PubSubClient`, `WiFiClientSecure` + Mosquitto com TLS |
+## 3. Tecnologias
 
-## ⚠️ Notas importantes antes de compilar
+- **Emissor:** Python 3 com `paho-mqtt`, `cryptography` (Ed25519) e `dilithium-py` (ML-DSA-44).
+- **Firmware:** core Arduino-ESP32 4.x (PSA Crypto para HMAC), PubSubClient, Monocypher (Ed25519, já incluído na pasta do sketch) e a biblioteca Arduino `mldsa`.
+- **Broker:** Eclipse Mosquitto e OpenSSL.
 
-1. **Pino do LED**: `fase1_hello_led` usa GPIO2 por padrão. O teste
-   `fase1_mqtt_tls_test` usa GPIO26 conforme a montagem atual. Ajuste cada
-   sketch ao pino real do LED utilizado.
+## 4. Pré-requisitos
 
-2. **Ed25519 (libsodium)**: o port oficial do libsodium para ESP-IDF é
-   distribuído como *componente gerenciado* (`idf.py add-dependency
-   "espressif/libsodium"`), não como biblioteca comum do Arduino Library
-   Manager. Isso provavelmente exige migrar o projeto para o modelo
-   "Arduino como componente do ESP-IDF" (ou usar PlatformIO com os
-   frameworks `espidf` + `arduino` combinados). O sketch
-   `fase1_spike_ed25519.ino` foi escrito contra a API pública do libsodium
-   (`crypto_sign_keypair`, `crypto_sign_detached`,
-   `crypto_sign_verify_detached`), que é estável e documentada, mas **o
-   processo de build/link ainda precisa ser configurado por você** — é
-   exatamente o que este spike deve validar. Se esse arranjo não funcionar
-   de primeira, a alternativa é compilar as fontes de referência do
-   Ed25519 do PQClean ou do Monocypher diretamente dentro do sketch, sem
-   depender do component manager.
+- Python 3 (validado com a versão 3.12).
+- Mosquitto, nativo ou via Docker.
+- Arduino IDE ou `arduino-cli` com o core esp32 4.x e as bibliotecas `PubSubClient` e `mldsa`.
+- ESP32 com um LED no GPIO 26.
+- Wi-Fi de 2,4 GHz com acesso à internet (o ESP32 precisa de NTP para validar o certificado).
 
-3. **ML-DSA-44 — isto é um spike, não uma integração pronta**: eu não
-   consegui confirmar, nesta pesquisa, o nome exato das funções expostas
-   pela biblioteca Arduino `mldsa-esp32` (`NeuraiProject/mldsa-esp32`) —
-   apenas que ela existe, lista arquitetura `esp32` e promete
-   keygen/sign/verify para ML-DSA-44/65/87. **Não invento essa API.** O
-   sketch `fase1_spike_mldsa.ino` está escrito com comentários `// TODO`
-   exatamente nos pontos em que você precisa abrir o cabeçalho real da
-   biblioteca (depois de instalá-la) e substituir pelos nomes de função
-   corretos. Se a biblioteca não existir mais, não compilar, ou os nomes
-   forem muito diferentes, o `README` dentro da própria pasta
-   (`fase1_spike_mldsa/NOTAS.md`) explica o plano B com PQClean.
+## 5. Execução
 
-4. **Mosquitto**: suba o broker local apontando para o arquivo de
-   configuração deste repositório:
+**Broker:**
+
+```bash
+docker run --rm -p 8883:8883 -v "$PWD/mosquitto:/mosquitto/config" \
+  eclipse-mosquitto mosquitto -c /mosquitto/config/mosquitto_tls.conf
+```
+
+**ESP32:** ligue a placa e aguarde a mensagem `conectado.` no monitor serial.
+
+**Emissor:** passe sempre `--host <IP do broker>`.
+
+```bash
+# 1 comando legítimo
+python3 testar_verificador_mqtt.py {hmac|ed25519|mldsa44} {ligar|desligar} <seq> --host <IP>
+
+# Matriz de ataques (legítimo, adulterado, chave não autorizada, replay)
+python3 executar_matriz_ataques.py {hmac|ed25519|mldsa44} --host <IP>
+
+# Rodada de métricas
+python3 executar_rodada_metricas.py {hmac|ed25519|mldsa44} --host <IP> --repeticoes 50
+
+# Experimento de acúmulo (intervalo padrão: 3000 ms isolado, 50 ms sequência)
+python3 executar_experimento_acumulo.py {hmac|ed25519|mldsa44} {isolado|sequencia} --host <IP>
+```
+
+Os resultados vão para `emissor/dados/`. Antes de cada rodada:
+
+- o mecanismo passado ao script deve ser o mesmo gravado na placa;
+- reinicie a placa, porque a última sequência aceita fica só na RAM. Como alternativa, use `--sequencia-inicial`.
+
+## 6. Fluxo
+
+1. O emissor monta o payload canônico de 9 bytes: `>IBI` = `device_id` (1), operação (`1` = ligar, `0` = desligar) e sequência.
+2. Calcula o MAC ou a assinatura sobre esse payload e publica em `comandos/esp32-teste`:
+   ```json
+   {"acao":"ligar","seq":1,"mac":"<hex>"}
    ```
-   mosquitto -c mosquitto/mosquitto_fase1.conf -v
+3. O ESP32 valida o JSON (`formato-invalido`), depois o autenticador (`autenticacao-invalida`), depois a sequência (`sequencia-invalida` se `seq` ≤ última aceita).
+4. Se tudo for válido, aciona o GPIO 26 e publica em `status/esp32-teste`:
+   ```json
+   {"resultado":"aceito","detalhe":"ligar","seq":1}
    ```
-   Essa configuração é **apenas para o smoke test da Fase 1** (sem TLS,
-   conexão anônima liberada). Para testar o transporte TLS antes da Fase 2,
-   use a configuração `mosquitto/mosquitto_tls.conf` e o sketch separado
-   `firmware/fase1_mqtt_tls_test`.
+5. Publica as métricas em `metricas/esp32-teste`:
+   ```json
+   {"mecanismo":"...","seq":1,"tempo_verificacao_us":0,"heap_min":0,"pilha_pico":0,"tamanho_msg":0}
+   ```
+6. O emissor associa o status e as métricas ao comando pelo `seq` e calcula a latência.
 
-## Como rodar o spike de viabilidade (ordem recomendada)
+## 7. Configurações
 
-1. Grave `fase1_hello_led` — confirme que o LED pisca e a serial imprime.
-2. Grave `fase1_spike_hmac` — deve sempre funcionar (mbedtls já vem no core).
-3. Tente `fase1_spike_ed25519` — ao primeiro erro de build, consulte a nota 2 acima.
-4. Tente `fase1_spike_mldsa` — ao primeiro erro de build, consulte `firmware/fase1_spike_mldsa/NOTAS.md`.
-5. Suba o Mosquitto e grave `fase1_mqtt_smoke_test`.
-6. Preencha `docs/notas_fase1.md` com os resultados (compilou? heap mínimo observado? vetor de teste bateu?).
+O emissor não usa variáveis de ambiente: os parâmetros vêm por linha de comando, e os caminhos de chaves e CA estão fixos no código.
 
-### Broker TLS e controle do LED pelo ESP32
+**Firmware ([esp32_autenticador_mqtt.ino](firmware/esp32_autenticador_mqtt/esp32_autenticador_mqtt.ino)):**
 
-O sketch `firmware/fase1_mqtt_tls_test` testa MQTT com TLS na porta 8883 e
-controla o LED conectado ao GPIO 26. O PC que executa o broker e o ESP32
-precisam estar na mesma rede Wi-Fi de 2,4 GHz. Hotspots e redes domésticas
-com senha compartilhada funcionam; redes universitárias com portal cativo
-ou autenticação individual podem não funcionar. O ESP32 também precisa de
-acesso a NTP (UDP/123) para validar o período do certificado.
+| Constante | Descrição |
+|---|---|
+| `WIFI_SSID`, `WIFI_SENHA` | Rede Wi-Fi. Não faça commit de valores reais. |
+| `MQTT_HOST`, `MQTT_PORT` | IP do broker (precisa estar no SAN do certificado) e porta (8883). |
+| `CERTIFICADO_VALIDO_DESDE` | Data mínima, em epoch, que o relógio precisa atingir antes da conexão TLS. |
+| `LED_PIN` | GPIO acionado (26). |
 
-#### Preparar certificados e iniciar o broker
+**Limites por mecanismo ([limites_mensagem.h](firmware/esp32_autenticador_mqtt/limites_mensagem.h)):**
 
-Os arquivos `ca.key` e `server.key` são chaves privadas e não são incluídos
-no Git (`.gitignore` ignora `mosquitto/certs/*.key`). Ao clonar o projeto,
-gere uma CA e um certificado de servidor próprios com OpenSSL. No PowerShell,
-na raiz do repositório, obtenha primeiro o IPv4 do PC com `ipconfig`. Edite
-`mosquitto/certs/server.ext` e ajuste o `subjectAltName` para incluir o
-endereço atual do PC; o IP usado pelo ESP32 deve estar no SAN:
+| `MECANISMO_AUTH` | Tamanho máximo do comando | Buffer MQTT |
+|---|---|---|
+| HMAC (1, padrão) | 128 B | 256 B |
+| Ed25519 (2) | 192 B | 320 B |
+| ML-DSA-44 (3) | 4904 B | 5032 B |
 
-```ini
-subjectAltName=DNS:localhost,IP:127.0.0.1,IP:IP_DO_PC
-```
+**Broker:** porta 8883, TLS 1.2 e `allow_anonymous true`. A autorização é feita pelo MAC ou pela assinatura do comando, não pelo broker.
 
-Gere uma CA e o certificado do servidor:
-
-```powershell
-openssl genrsa -out mosquitto/certs/ca.key 2048
-openssl req -x509 -new -key mosquitto/certs/ca.key -sha256 -days 3650 `
-  -subj "/CN=CA-Laboratorio" `
-  -addext "basicConstraints=critical,CA:TRUE" `
-  -addext "keyUsage=critical,keyCertSign,cRLSign" `
-  -out mosquitto/certs/ca.crt
-openssl genrsa -out mosquitto/certs/server.key 2048
-openssl req -new -key mosquitto/certs/server.key `
-  -subj "/CN=localhost" -out mosquitto/certs/server.csr
-openssl x509 -req -in mosquitto/certs/server.csr `
-  -CA mosquitto/certs/ca.crt -CAkey mosquitto/certs/ca.key `
-  -CAcreateserial -out mosquitto/certs/server.crt -days 365 -sha256 `
-  -extfile mosquitto/certs/server.ext
-```
-
-Copie o conteúdo PEM de `mosquitto/certs/ca.crt` para `BROKER_CA_CERT` em
-`firmware/fase1_mqtt_tls_test/tls_ca.h`. No sketch
-`fase1_mqtt_tls_test.ino`, ajuste `WIFI_SSID`, `WIFI_SENHA` e `MQTT_HOST`
-para sua rede e para o IPv4 do PC. Não compartilhe nem versione a senha do
-Wi-Fi ou os arquivos `.key`. Atualize também `CERTIFICADO_VALIDO_DESDE` com
-o timestamp Unix de início de validade do novo `server.crt`. Obtenha esse
-valor no PowerShell:
-
-```powershell
-$cert = New-Object System.Security.Cryptography.X509Certificates.X509Certificate2((Resolve-Path .\mosquitto\certs\server.crt).Path)
-([DateTimeOffset]$cert.NotBefore.ToUniversalTime()).ToUnixTimeSeconds()
-```
-
-Com Docker Desktop ativo, inicie o broker no PowerShell:
-
-```powershell
-$mosquittoConfig = (Resolve-Path .\mosquitto).Path
-docker run -d --name pqc-mosquitto-tls -p 8883:8883 `
-  --mount "type=bind,source=$mosquittoConfig,target=/mosquitto/config,readonly" `
-  eclipse-mosquitto:2 mosquitto -c /mosquitto/config/mosquitto_tls.conf
-```
-
-Se já existir um contêiner chamado `pqc-mosquitto-tls`, use
-`docker start pqc-mosquitto-tls` em vez de criá-lo novamente. Confirme a
-porta com `Test-NetConnection IP_DO_PC -Port 8883`.
-
-#### Gravar e controlar o LED
-
-No Arduino IDE, instale o pacote de placas ESP32 e a biblioteca PubSubClient.
-Abra `firmware/fase1_mqtt_tls_test/fase1_mqtt_tls_test.ino`, selecione
-**ESP32 Dev Module** e a porta serial correta, compile e carregue. Abra o
-Monitor Serial em 115200 baud. Aguarde as mensagens de Wi-Fi conectado,
-horário sincronizado e MQTT/TLS conectado.
-
-Esta build seleciona um único autenticador por compilação. O padrão é
-`MECANISMO_HMAC_SHA256` (HMAC-SHA-256; a build ESP32 4.x usa PSA Crypto, e o
-spike valida o mesmo algoritmo via mbedTLS). A placa verifica
-o MAC do payload canônico `device_id(4) || operação(1) || sequência(4)` antes
-de tocar no GPIO; somente depois publica `aceito`. Um MAC incorreto gera
-`rejeitado/autenticacao-invalida` e não avança a sequência. O sketch não ativa
-Ed25519 ou ML-DSA no ESP32: cada uma precisa de uma build e implementação de
-verificação próprias para a placa.
-
-Antes do teste MQTT, rode os vetores autenticados fora do broker, uma build
-por mecanismo (cada execução cobre exemplos válidos e payloads adulterados):
-
-```powershell
-python -m pip install -r emissor\requirements.txt
-python emissor\verificar_exemplos.py --mecanismo hmac-sha256
-python emissor\verificar_exemplos.py --mecanismo ed25519
-python emissor\verificar_exemplos.py --mecanismo ml-dsa-44
-```
-
-O terceiro comando usa `dilithium-py`, já declarado em
-`emissor/requirements.txt`. Gere as chaves e exemplos antes de executar os
-vetores:
-
-```powershell
-python emissor\gerar_chaves.py
-python emissor\gerar_exemplos.py
-```
-
-`gerar_chaves.py` também atualiza `firmware/fase1_mqtt_tls_test/auth_keys.h`,
-incluído pelo sketch sem copiar arquivos manualmente. Esses materiais são
-chaves e vetores de teste; gere chaves próprias antes de qualquer uso fora do
-experimento.
-
-Com o cliente de teste Python, execute os comandos na raiz do repositório
-(PowerShell). Comece com a sequência 1 depois de reiniciar o ESP32:
-
-```powershell
-python emissor\teste_mqtt_tls.py ligar 1 --host IP_DO_PC
-python emissor\teste_mqtt_tls.py desligar 2 --host IP_DO_PC
-python emissor\teste_mqtt_tls.py mac-invalido 3 --host IP_DO_PC
-```
-
-O LED deve ligar e apagar; comandos válidos terminam com `TESTE PASSOU` após
-receber a confirmação no tópico `status/esp32-teste`. O caso `mac-invalido`
-deve ser rejeitado, sem alterar o LED nem avançar a sequência. Para verificar
-a rejeição de comando malformado, use
-`python emissor\teste_mqtt_tls.py malformado 3 --host IP_DO_PC`.
-
-#### Repetir os testes de aceitação da tarefa
-
-Depois de reiniciar o ESP32 (sequência volta a 1), execute 50 comandos
-consecutivos e valide que todos retornam `TESTE PASSOU`:
-
-```powershell
-for ($seq = 1; $seq -le 50; $seq++) {
-    if (($seq % 2) -eq 1) { $acao = "ligar" } else { $acao = "desligar" }
-    python emissor\teste_mqtt_tls.py $acao $seq --host IP_DO_PC
-    if ($LASTEXITCODE -ne 0) { throw "Falhou na sequência $seq" }
-}
-```
-
-Teste o limite de payload (128 bytes aceitos; 129 rejeitados):
-
-```powershell
-python emissor\teste_mqtt_tls.py limite-128 51 --host IP_DO_PC
-python emissor\teste_mqtt_tls.py exceder-128 52 --host IP_DO_PC
-```
-
-Para verificar reconexão, reinicie o broker com
-`docker restart pqc-mosquitto-tls`, aguarde o Monitor Serial mostrar a
-reconexão e envie o próximo comando válido:
-
-```powershell
-python emissor\teste_mqtt_tls.py ligar 52 --host IP_DO_PC
-```
-
-O IP do PC pode mudar quando se troca de rede ou reconecta ao hotspot. Se
-mudar, atualize `MQTT_HOST`, o SAN em `server.ext`, regenere `server.crt`,
-atualize `CERTIFICADO_VALIDO_DESDE` e reinicie o broker. A CA permanece a
-mesma se ela não for regenerada. Registre os resultados em
-`docs/notas_fase1.md`.
+**Segurança:** as chaves em `emissor/keys/` e `mosquitto/certs/` são apenas de teste. O `.gitignore` já exclui `*.key`, `*.bin` e os arquivos de segredos.
