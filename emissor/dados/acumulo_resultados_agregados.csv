@@ -1,0 +1,8 @@
+rodada_id,mecanismo,cenario,intervalo_ms,repeticoes,sem_resposta,proporcao_sem_resposta,mediana_latencia_ms,p95_latencia_ms,mediana_primeiro_terco_ms,mediana_ultimo_terco_ms
+4ad95cb0c4f04a85be33f683af3c4d92,hmac,isolado,3000.0,200,0,0.0,114.387,324.282,129.31,104.65
+5427b353d3084ecfb516dfa4c1190b36,hmac,sequencia,50.0,200,200,1.0,,,,
+2fd104394c80451695e74809d6b80723,hmac,sequencia,50.0,200,0,0.0,41.218,250.949,41.923,41.001
+77be13e1e49b48379f6a3abcb8903e34,ed25519,isolado,3000.0,200,0,0.0,107.686,320.6,120.673,116.289
+14c4e1de83634e6293b41199cfd4c9f7,ed25519,sequencia,50.0,200,0,0.0,108.828,349.273,250.95,46.11
+7bd5ff9981b74d30ac698be8e4c0d0ff,mldsa44,isolado,3000.0,200,0,0.0,129.764,295.735,129.897,126.688
+017e4bd47347478c8f2a8936022f7e9b,mldsa44,sequencia,50.0,150,0,0.0,958.65,1846.178,310.581,1614.661
