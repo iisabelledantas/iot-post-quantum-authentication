@@ -42,7 +42,9 @@ def _ler_array_c(nome: str, texto: str) -> bytes:
 def _para_array_c(nome: str, dados: bytes) -> str:
     valores = ", ".join(f"0x{b:02X}" for b in dados)
     partes = [valores[i : i + 12 * 6] for i in range(0, len(valores), 12 * 6)]
-    corpo = ",\n  ".join(partes)
+    # Cada pedaço de 72 caracteres já termina em ", " (12 valores de 6
+    # caracteres); juntar com ",\n" gerava ", ," (C inválido).
+    corpo = "\n  ".join(partes)
     return f"const uint8_t {nome}[{len(dados)}] = {{\n  {corpo}\n}};\n"
 
 
@@ -55,6 +57,25 @@ def main() -> None:
     assert len(hmac_segredo) == 32
     assert len(ed25519_pk) == 32
     assert len(mldsa44_pk) == 1312
+
+    # Falcon-512 e XMSS (etapa 4) são opcionais: só entram em auth_keys.h se
+    # gerar_chaves_falcon_xmss.py já os colocou em chaves_para_placa.h. Sem
+    # eles, a build desses mecanismos falha na compilação (símbolo ausente).
+    opcionais = ""
+    for macro, nome, tamanho, comentario in (
+        ("MECANISMO_FALCON512", "FALCON512_CHAVE_PUBLICA", 897,
+         "Falcon-512 — chave publica (a privada fica so no emissor)"),
+        ("MECANISMO_XMSS", "XMSS_CHAVE_PUBLICA", 68,
+         "XMSS-SHA2_10_256 — chave publica com OID (a privada e o indice ficam so no emissor)"),
+    ):
+        try:
+            pk = _ler_array_c(nome, texto)
+        except ValueError:
+            continue
+        assert len(pk) == tamanho, f"{nome}: {len(pk)} B, esperado {tamanho}"
+        opcionais += (f"\n#if MECANISMO_AUTH == {macro}\n// {comentario}\n"
+                      f"{_para_array_c(nome, pk)}#endif\n")
+        print(f"  {nome:<24} {len(pk)} bytes")
 
     conteudo = (
         "// auth_keys.h — GERADO AUTOMATICAMENTE por gerar_auth_keys_firmware.py\n"
@@ -82,6 +103,7 @@ def main() -> None:
         "// ML-DSA-44 — chave publica (a privada fica so no emissor)\n"
         f"{_para_array_c('MLDSA44_CHAVE_PUBLICA', mldsa44_pk)}"
         "#endif\n"
+        f"{opcionais}"
     )
     CABECALHO_FIRMWARE.write_text(conteudo, encoding="utf-8")
     print(f"Gerado: {CABECALHO_FIRMWARE}")

@@ -1,6 +1,8 @@
-# Autenticação de comandos MQTT no ESP32: HMAC-SHA-256 × Ed25519 × ML-DSA-44
+# Autenticação de comandos MQTT no ESP32: HMAC-SHA-256 × Ed25519 × ML-DSA-44 × Falcon-512 × XMSS
 
-Bancada experimental que compara três mecanismos de autenticação de comandos em um ESP32 que recebe comandos via MQTT sobre TLS.
+Bancada experimental que compara mecanismos de autenticação de comandos em um ESP32 que recebe comandos via MQTT sobre TLS.
+
+> Falcon-512 e XMSS foram integrados na análise de viabilidade (relatórios em [docs/](docs/), etapas 1 a 4). Os dois passaram na matriz de ataques na placa. A coleta de desempenho comparável deles ainda não foi feita, e a validação do novo escopo pelo professor está pendente.
 
 ## 1. Visão geral
 
@@ -11,6 +13,10 @@ O TLS protege o canal até o broker, mas não impede que qualquer cliente conect
 | HMAC-SHA-256 | Simétrico | 32 B | Segredo de 32 B |
 | Ed25519 | Assinatura clássica | 64 B | Pública, 32 B |
 | ML-DSA-44 | Assinatura pós-quântica | 2420 B | Pública, 1312 B |
+| Falcon-512 | Assinatura pós-quântica (formato *padded*) | 666 B | Pública, 897 B |
+| XMSS-SHA2_10_256 | Assinatura pós-quântica baseada em hash, **com estado** | 2500 B | Pública, 68 B (64 + 4 de OID) |
+
+O XMSS exige que o emissor nunca reutilize um índice de assinatura; veja [Estado do XMSS](#estado-do-xmss).
 
 Métricas medidas:
 
@@ -43,15 +49,16 @@ Cada build do firmware contém um único mecanismo, definido por `MECANISMO_AUTH
 
 ## 3. Tecnologias
 
-- **Emissor:** Python 3 com `paho-mqtt`, `cryptography` (Ed25519) e `dilithium-py` (ML-DSA-44).
-- **Firmware:** core Arduino-ESP32 4.x (PSA Crypto para HMAC), PubSubClient, Monocypher (Ed25519, já incluído na pasta do sketch) e a biblioteca Arduino `mldsa`.
+- **Emissor:** Python 3 com `paho-mqtt`, `cryptography` (Ed25519) e `dilithium-py` (ML-DSA-44). Falcon-512 e XMSS usam as implementações de referência em C de [terceiros/](terceiros/) via `ctypes` ([emissor/refs_c/](emissor/refs_c/)), o mesmo código que o ESP32 verifica.
+- **Firmware:** core Arduino-ESP32 (PSA Crypto para HMAC), PubSubClient, Monocypher (Ed25519, já incluído na pasta do sketch), a biblioteca Arduino `mldsa` e as referências Falcon/XMSS em `src/` do sketch.
 - **Broker:** Eclipse Mosquitto e OpenSSL.
 
 ## 4. Pré-requisitos
 
 - Python 3 (validado com a versão 3.12).
+- Para Falcon-512/XMSS no emissor: `gcc` e os headers do OpenSSL (`libssl-dev`), usados por `emissor/refs_c/build_libs_host.sh`.
 - Mosquitto, nativo ou via Docker.
-- Arduino IDE ou `arduino-cli` com o core esp32 4.x e as bibliotecas `PubSubClient` e `mldsa`.
+- Arduino IDE ou `arduino-cli` com o core esp32 e as bibliotecas `PubSubClient` e `mldsa`. As cinco builds foram compiladas e testadas na placa com o core **3.3.11** (dez/2026); versões anteriores deste README citavam 4.x.
 - ESP32 com um LED no GPIO 26.
 - Wi-Fi de 2,4 GHz com acesso à internet (o ESP32 precisa de NTP para validar o certificado).
 
@@ -64,16 +71,32 @@ docker run --rm -p 8883:8883 -v "$PWD/mosquitto:/mosquitto/config" \
   eclipse-mosquitto mosquitto -c /mosquitto/config/mosquitto_tls.conf
 ```
 
-**ESP32:** ligue a placa e aguarde a mensagem `conectado.` no monitor serial.
+O container precisa ler `mosquitto/certs/server.key`: dentro dele o mosquitto roda como uid 1883. Com a chave em modo `640`, dê leitura só a esse usuário (`setfacl -m u:1883:r mosquitto/certs/server.key`). Sem isso o broker encerra com "Unable to load server key file".
 
-**Emissor:** passe sempre `--host <IP do broker>`.
+**ESP32:** ligue a placa e aguarde a mensagem `conectado.` no monitor serial. Para gravar outro mecanismo sem editar arquivos:
+
+```bash
+arduino-cli compile --fqbn esp32:esp32:esp32 \
+  --build-property "compiler.cpp.extra_flags=-DMECANISMO_AUTH=4" \
+  --build-property "compiler.c.extra_flags=-DMECANISMO_AUTH=4" \
+  firmware/esp32_autenticador_mqtt        # 4 = Falcon-512, 5 = XMSS
+```
+
+Para capturar a serial fora de um terminal (o `arduino-cli monitor` não registra nada nesse caso), use `python3 firmware/capturar_serial.py /dev/ttyUSB0 <segundos>`. Ele reinicia a placa e grava tudo a partir do boot.
+
+**Emissor:** passe sempre `--host <IP do broker>`. Para Falcon-512/XMSS, uma vez:
+
+```bash
+emissor/refs_c/build_libs_host.sh            # compila as referências C para o ctypes
+cd emissor && python3 gerar_chaves_falcon_xmss.py   # chaves + auth_keys.h (não sobrescreve sem --forcar)
+```
 
 ```bash
 # 1 comando legítimo
-python3 testar_verificador_mqtt.py {hmac|ed25519|mldsa44} {ligar|desligar} <seq> --host <IP>
+python3 testar_verificador_mqtt.py {hmac|ed25519|mldsa44|falcon512|xmss} {ligar|desligar} <seq> --host <IP>
 
 # Matriz de ataques (legítimo, adulterado, chave não autorizada, replay)
-python3 executar_matriz_ataques.py {hmac|ed25519|mldsa44} --host <IP>
+python3 executar_matriz_ataques.py {hmac|ed25519|mldsa44|falcon512|xmss} --host <IP>
 
 # Rodada de métricas
 python3 executar_rodada_metricas.py {hmac|ed25519|mldsa44} --host <IP> --repeticoes 50
@@ -81,6 +104,8 @@ python3 executar_rodada_metricas.py {hmac|ed25519|mldsa44} --host <IP> --repetic
 # Experimento de acúmulo (intervalo padrão: 3000 ms isolado, 50 ms sequência)
 python3 executar_experimento_acumulo.py {hmac|ed25519|mldsa44} {isolado|sequencia} --host <IP>
 ```
+
+As rodadas de métricas e de acúmulo ainda aceitam só os três mecanismos originais; a adaptação para Falcon-512/XMSS é a próxima etapa (coleta comparável).
 
 Os resultados vão para `emissor/dados/`. Antes de cada rodada:
 
@@ -113,8 +138,8 @@ O emissor não usa variáveis de ambiente: os parâmetros vêm por linha de coma
 
 | Constante | Descrição |
 |---|---|
-| `WIFI_SSID`, `WIFI_SENHA` | Rede Wi-Fi. Não faça commit de valores reais. |
-| `MQTT_HOST`, `MQTT_PORT` | IP do broker (precisa estar no SAN do certificado) e porta (8883). |
+| `WIFI_SSID`, `WIFI_SENHA` | Rede Wi-Fi. Preencha em `wifi_secrets.h` (fora do git; modelo em [wifi_secrets.h.example](firmware/esp32_autenticador_mqtt/wifi_secrets.h.example)). Sem esse arquivo, os valores ficam vazios. |
+| `MQTT_HOST`, `MQTT_PORT` | IP do broker (precisa estar no SAN do certificado, hoje `127.0.0.1` e `172.20.10.2`), também via `wifi_secrets.h`, e porta (8883). |
 | `CERTIFICADO_VALIDO_DESDE` | Data mínima, em epoch, que o relógio precisa atingir antes da conexão TLS. |
 | `LED_PIN` | GPIO acionado (26). |
 
@@ -122,10 +147,24 @@ O emissor não usa variáveis de ambiente: os parâmetros vêm por linha de coma
 
 | `MECANISMO_AUTH` | Tamanho máximo do comando | Buffer MQTT |
 |---|---|---|
-| HMAC (1, padrão) | 128 B | 256 B |
+| HMAC (1) | 128 B | 256 B |
 | Ed25519 (2) | 192 B | 320 B |
-| ML-DSA-44 (3) | 4904 B | 5032 B |
+| ML-DSA-44 (3, padrão) | 4904 B | 5032 B |
+| Falcon-512 (4) | 1396 B | 1524 B |
+| XMSS (5) | 5064 B | 5192 B |
 
 **Broker:** porta 8883, TLS 1.2 e `allow_anonymous true`. A autorização é feita pelo MAC ou pela assinatura do comando, não pelo broker.
 
 **Segurança:** as chaves em `emissor/keys/` e `mosquitto/certs/` são apenas de teste. O `.gitignore` já exclui `*.key`, `*.bin` e os arquivos de segredos.
+
+### Estado do XMSS
+
+No XMSS, cada índice (folha da árvore) só pode assinar **uma** mensagem. Quem assina é o emissor; o ESP32 só verifica e não guarda estado. O emissor cuida disso em [emissor/estado_xmss.py](emissor/estado_xmss.py):
+
+- o próximo índice fica dentro de `emissor/keys/xmss_privada.bin` e é gravado no disco (`fsync` + troca atômica) **antes** de cada assinatura. Uma queda pode perder um índice, mas nunca o reutiliza;
+- `emissor/keys/xmss_indices_usados.log` registra cada índice reservado. Se a chave for restaurada de uma cópia antiga, a assinatura é **recusada**;
+- uma trava de arquivo impede que dois processos do emissor usem o mesmo índice;
+- só `mecanismos.autenticar()` assina com essa chave. `carregar_chave_privada()` recusa o XMSS;
+- uma chave de altura 10 rende **1023** assinaturas, não 1024: o `xmss-reference` gera assinatura inválida na última folha. Ao esgotar, gere outra com `gerar_chaves_falcon_xmss.py --somente xmss --forcar` e regrave o firmware.
+
+Não copie `xmss_privada.bin` para outra máquina nem a restaure de backup: as proteções acima são locais. O teste `python3 emissor/teste_estado_xmss.py` (chave descartável) cobre reinício, queda, `kill -9`, concorrência, rollback e esgotamento.

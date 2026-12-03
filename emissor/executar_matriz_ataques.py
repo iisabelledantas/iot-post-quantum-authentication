@@ -132,7 +132,7 @@ def executar(
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Roda a matriz de ataques (Fase 6) contra o ESP32 real, um mecanismo por vez.")
-    ap.add_argument("mecanismo", choices=("hmac", "ed25519", "mldsa44"))
+    ap.add_argument("mecanismo", choices=("hmac", "ed25519", "mldsa44", "falcon512", "xmss"))
     ap.add_argument("--host", required=True, help="IP do broker (deve estar no SAN do certificado)")
     ap.add_argument("--port", type=int, default=8883)
     ap.add_argument("--sequencia-inicial", type=int, default=1,

@@ -14,6 +14,7 @@ contra o ESP32 de verdade.
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 from autenticacao import load_c_array, verify
@@ -22,12 +23,21 @@ from matriz_ataques import CENARIOS, canonico, montar_casos
 PASTA_CHAVES = Path(__file__).parent / "keys"
 LIMITE_FIRMWARE_HMAC = 128  # TAMANHO_MAX_COMANDO (HMAC) em limites_mensagem.h
 
-NOME_VERIFY = {"hmac": "hmac-sha256", "ed25519": "ed25519", "mldsa44": "ml-dsa-44"}
+NOME_VERIFY = {"hmac": "hmac-sha256", "ed25519": "ed25519", "mldsa44": "ml-dsa-44",
+               "falcon512": "falcon-512", "xmss": "xmss-sha2_10_256"}
 CHAVE_PUBLICA = {
     "hmac": lambda: None,
     "ed25519": lambda: load_c_array("ED25519_CHAVE_PUBLICA"),
     "mldsa44": lambda: load_c_array("MLDSA44_CHAVE_PUBLICA"),
+    "falcon512": lambda: load_c_array("FALCON512_CHAVE_PUBLICA"),
+    "xmss": lambda: load_c_array("XMSS_CHAVE_PUBLICA"),
 }
+# Espelha limites_mensagem.h: JSON_SOBRECARGA_MAX + 2*AUTENTICADOR_BYTES + FOLGA_JSON.
+BYTES_AUTENTICADOR = {"hmac": 32, "ed25519": 64, "mldsa44": 2420, "falcon512": 666, "xmss": 2500}
+
+
+def limite_firmware(nome_mecanismo: str) -> int:
+    return 45 + 2 * BYTES_AUTENTICADOR[nome_mecanismo] + 19
 ESPERADO_VALIDO = {
     "legitimo": True,
     "adulterado": False,
@@ -62,6 +72,9 @@ def checar_mecanismo(nome_mecanismo: str) -> None:
     if nome_mecanismo == "hmac":
         for c in casos:
             assert len(c.payload) <= LIMITE_FIRMWARE_HMAC, (c.cenario, len(c.payload))
+    for c in casos:
+        assert len(c.payload) <= limite_firmware(nome_mecanismo), (
+            nome_mecanismo, c.cenario, len(c.payload), limite_firmware(nome_mecanismo))
 
     assert casos[3].payload == casos[0].payload, "replay deve reenviar os mesmos bytes do legitimo"
     assert casos[1].sequencia == casos[2].sequencia == casos[0].sequencia + 1
@@ -69,10 +82,18 @@ def checar_mecanismo(nome_mecanismo: str) -> None:
 
 
 def main() -> None:
-    for nome_mecanismo in ("hmac", "ed25519", "mldsa44"):
+    # Padrão: os três mecanismos originais (comportamento anterior). Para os
+    # novos: `python3 teste_matriz_ataques.py falcon512 xmss`.
+    # Atenção: cada execução com "xmss" consome 2 índices da chave XMSS.
+    pedidos = sys.argv[1:] or ["hmac", "ed25519", "mldsa44"]
+    desconhecidos = sorted(set(pedidos) - set(NOME_VERIFY))
+    if desconhecidos:
+        raise SystemExit(f"mecanismos desconhecidos: {desconhecidos}")
+    for nome_mecanismo in pedidos:
         checar_mecanismo(nome_mecanismo)
         print()
-    print("TESTE OFFLINE PASSOU (formato + validade criptográfica dos 12 casos, 3 mecanismos x 4 cenários).")
+    print(f"TESTE OFFLINE PASSOU (formato + validade criptográfica, {len(pedidos)} mecanismos x 4 cenários: "
+          f"{', '.join(pedidos)}).")
     print("Isso NÃO confirma o comportamento da placa real -- rode executar_matriz_ataques.py para isso.")
 
 

@@ -24,3 +24,9 @@ venv/
 build/
 *.elf
 *.bin
+
+# XMSS: estado local do emissor (índices usados, trava, gravação atômica).
+# A chave privada já é coberta por *.bin.
+emissor/keys/xmss_indices_usados.log
+emissor/keys/*.lock
+emissor/keys/*.tmp

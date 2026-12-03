@@ -1,0 +1,49 @@
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:4876
+ho 0 tail 12 room 4
+load:0x40078000,len:16532
+load:0x40080400,len:3500
+entry 0x400805b4
+
+=== Controle de LED por MQTT/TLS (porta 8883) ===
+Conectando ao Wi-Fi...
+Wi-Fi conectado.
+IP do ESP32: 172.20.10.6
+Sincronizando horario para validar o certificado...
+Horario sincronizado: 2026-12-03 11:35:53
+Broker: 172.20.10.2:8883
+Conectando ao broker MQTT com TLS... conectado.
+Comando: {"acao":"ligar","seq":1}
+Use sequencias crescentes a partir de 1.
+[mqtt] comando recebido (5033 bytes)
+[mqtt] LED ligado; seq=1
+[metricas] {"mecanismo":"xmss-sha2_10_256","seq":1,"tempo_verificacao_us":105288,"heap_min":112472,"pilha_pico":3616,"tamanho_msg":5033}
+[mqtt] comando recebido (5033 bytes)
+[mqtt] LED ligado; seq=2
+[metricas] {"mecanismo":"xmss-sha2_10_256","seq":2,"tempo_verificacao_us":115370,"heap_min":112472,"pilha_pico":3616,"tamanho_msg":5033}
+[mqtt] comando recebido (5036 bytes)
+[auth] autenticador invalido; comando rejeitado
+[metricas] {"mecanismo":"xmss-sha2_10_256","seq":3,"tempo_verificacao_us":107777,"heap_min":110676,"pilha_pico":3616,"tamanho_msg":5036}
+[mqtt] comando recebido (5033 bytes)
+[auth] autenticador invalido; comando rejeitado
+[metricas] {"mecanismo":"xmss-sha2_10_256","seq":3,"tempo_verificacao_us":105235,"heap_min":110676,"pilha_pico":3616,"tamanho_msg":5033}
+[mqtt] comando recebido (5033 bytes)
+[mqtt] sequencia <= ultima aceita (2); rejeitado (replay ou fora de ordem)
+[metricas] {"mecanismo":"xmss-sha2_10_256","seq":2,"tempo_verificacao_us":115383,"heap_min":108880,"pilha_pico":3616,"tamanho_msg":5033}
+[mqtt] comando recebido (5033 bytes)
+[mqtt] LED ligado; seq=4
+[metricas] {"mecanismo":"xmss-sha2_10_256","seq":4,"tempo_verificacao_us":100183,"heap_min":108880,"pilha_pico":3616,"tamanho_msg":5033}
+[mqtt] comando recebido (5036 bytes)
+[auth] autenticador invalido; comando rejeitado
+[metricas] {"mecanismo":"xmss-sha2_10_256","seq":5,"tempo_verificacao_us":105184,"heap_min":108880,"pilha_pico":3616,"tamanho_msg":5036}
+[mqtt] comando recebido (5033 bytes)
+[auth] autenticador invalido; comando rejeitado
+[metricas] {"mecanismo":"xmss-sha2_10_256","seq":5,"tempo_verificacao_us":112813,"heap_min":108880,"pilha_pico":3616,"tamanho_msg":5033}
+[mqtt] comando recebido (5033 bytes)
+[mqtt] sequencia <= ultima aceita (4); rejeitado (replay ou fora de ordem)
+[metricas] {"mecanismo":"xmss-sha2_10_256","seq":4,"tempo_verificacao_us":100133,"heap_min":108880,"pilha_pico":3616,"tamanho_msg":5033}

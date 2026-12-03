@@ -22,8 +22,11 @@
 // O sketch compila com exatamente um autenticador por vez -- troque
 // MECANISMO_AUTH em limites_mensagem.h (ou defina antes deste #include,
 // com -D MECANISMO_AUTH=... no build) para gerar a build de outro
-// mecanismo. Cada #include abaixo só entra na build que o usa, então o
-// binário de cada mecanismo não carrega as bibliotecas dos outros dois.
+// mecanismo. Cada #include abaixo só entra na build que o usa. As fontes
+// de src/falcon e src/xmss são compiladas em todas as builds (o Arduino
+// compila tudo em src/), mas o linker descarta o que não é referenciado:
+// os binários de HMAC/Ed25519/ML-DSA-44 ficaram com o mesmo tamanho de
+// antes da integração (docs/viabilidade_falcon_xmss_etapa4.md).
 #if MECANISMO_AUTH == MECANISMO_HMAC_SHA256
 // HMAC-SHA-256 usa a API PSA Crypto do Arduino-ESP32 4.x (ESP-IDF 6); o
 // spike spike_hmac registra o mesmo algoritmo via mbedTLS direto.
@@ -39,16 +42,45 @@
 // API confirmada em hardware real no spike spike_mldsa (pk=1312,
 // sk=2560, sig=2420 bytes, keygen/sign/verify OK).
 #include <MLDSA44.h>
+#elif MECANISMO_AUTH == MECANISMO_FALCON512
+// Referência de Thomas Pornin (MIT) em src/falcon, com FALCON_FPEMU em
+// config.h. Verificação confirmada em hardware (teste isolado e ponta a
+// ponta: docs/viabilidade_falcon_xmss_etapa2.md e _etapa4.md). falcon.h já
+// tem extern "C".
+#include "src/falcon/falcon.h"
+#elif MECANISMO_AUTH == MECANISMO_XMSS
+// xmss-reference (CC0) em src/xmss, SHA-2 via mbedTLS. Verificação
+// confirmada em hardware (docs/viabilidade_falcon_xmss_etapa2.md e
+// _etapa4.md). O ESP32 só VERIFICA: o índice de assinatura (estado do
+// XMSS) pertence ao emissor (emissor/estado_xmss.py).
+extern "C" {
+#include "src/xmss/xmss.h"
+}
 #else
 #error "MECANISMO_AUTH desconhecido -- ver limites_mensagem.h"
 #endif
 
 #include "auth_keys.h"
 
-// Preencha com os dados da sua rede e do seu broker antes de gravar.
-const char *WIFI_SSID = "";
-const char *WIFI_SENHA = "";
-const char *MQTT_HOST = "";  // IP do broker (precisa constar no SAN do certificado)
+// Preencha com os dados da sua rede e do seu broker antes de gravar --
+// de preferência em wifi_secrets.h (ignorado pelo git; modelo em
+// wifi_secrets.h.example), para as credenciais não irem para o repositório.
+// Sem esse arquivo, valem os valores vazios abaixo, como antes.
+#if __has_include("wifi_secrets.h")
+#include "wifi_secrets.h"
+#endif
+#ifndef SEGREDO_WIFI_SSID
+#define SEGREDO_WIFI_SSID ""
+#endif
+#ifndef SEGREDO_WIFI_SENHA
+#define SEGREDO_WIFI_SENHA ""
+#endif
+#ifndef SEGREDO_MQTT_HOST
+#define SEGREDO_MQTT_HOST ""
+#endif
+const char *WIFI_SSID = SEGREDO_WIFI_SSID;
+const char *WIFI_SENHA = SEGREDO_WIFI_SENHA;
+const char *MQTT_HOST = SEGREDO_MQTT_HOST;  // IP do broker (precisa constar no SAN do certificado)
 const uint16_t MQTT_PORT = 8883;
 const time_t CERTIFICADO_VALIDO_DESDE = 1795737600;
 
@@ -97,8 +129,8 @@ bool verificarAutenticador(const Comando &comando) {
 
   // Formato canônico compartilhado com emissor/protocolo.py e
   // emissor/autenticacao.py: >IBI (device_id=1, operacao, sequencia),
-  // IDÊNTICO nos três mecanismos -- é o mesmo bloco de código para os
-  // três, então não existe como um mecanismo acabar autenticando um
+  // IDÊNTICO em todos os mecanismos -- é o mesmo bloco de código para
+  // todos, então não existe como um mecanismo acabar autenticando um
   // campo a mais ou a menos que os outros (risco citado na Fase 5 do
   // roteiro).
   const uint8_t operacao = comando.ligar ? 0x01 : 0x00;
@@ -139,6 +171,31 @@ bool verificarAutenticador(const Comando &comando) {
 #elif MECANISMO_AUTH == MECANISMO_MLDSA44
   return MLDSA44::verify(recebido, sizeof(recebido), canonico,
                          sizeof(canonico), MLDSA44_CHAVE_PUBLICA) == 0;
+
+#elif MECANISMO_AUTH == MECANISMO_FALCON512
+  // Formato PADDED explícito: com sig_type=0 a referência infere o formato
+  // pelo cabeçalho e a assinatura fica maleável (falcon.h). Buffer de
+  // trabalho (4097 B) estático, fora da pilha do callback.
+  static uint8_t tmpFalcon[FALCON_TMPSIZE_VERIFY(9)];
+  return falcon_verify(recebido, sizeof(recebido), FALCON_SIG_PADDED,
+                       FALCON512_CHAVE_PUBLICA, sizeof(FALCON512_CHAVE_PUBLICA),
+                       canonico, sizeof(canonico),
+                       tmpFalcon, sizeof(tmpFalcon)) == 0;
+
+#elif MECANISMO_AUTH == MECANISMO_XMSS
+  // xmss_sign_open() da referência recebe a assinatura "anexada"
+  // (sig || mensagem) e devolve a mensagem num buffer do mesmo tamanho.
+  // Ambos estáticos (2509 B cada), fora da pilha do callback. A chave pública
+  // inclui o OID (68 B), de onde a referência tira os parâmetros.
+  static uint8_t xmssAnexada[AUTENTICADOR_BYTES + sizeof(canonico)];
+  static uint8_t xmssMensagem[AUTENTICADOR_BYTES + sizeof(canonico)];
+  memcpy(xmssAnexada, recebido, AUTENTICADOR_BYTES);
+  memcpy(xmssAnexada + AUTENTICADOR_BYTES, canonico, sizeof(canonico));
+  unsigned long long mlen = 0;
+  const int resultado = xmss_sign_open(xmssMensagem, &mlen, xmssAnexada,
+                                       sizeof(xmssAnexada), XMSS_CHAVE_PUBLICA);
+  return resultado == 0 && mlen == sizeof(canonico) &&
+         memcmp(xmssMensagem, canonico, sizeof(canonico)) == 0;
 #endif
 }
 
@@ -346,8 +403,9 @@ void callback_mqtt(char *topico, byte *payload, unsigned int tamanho) {
   const int64_t tempoVerificacaoUs = esp_timer_get_time() - inicio_verificacao;
 
   if (!autenticadorValido) {
-    // Mensagem genérica -- vale para os três mecanismos (HMAC/Ed25519/ML-DSA-44),
-    // selecionados em tempo de compilação por MECANISMO_AUTH.
+    // Mensagem genérica -- vale para todos os mecanismos (HMAC/Ed25519/
+    // ML-DSA-44/Falcon-512/XMSS), selecionados em tempo de compilação por
+    // MECANISMO_AUTH.
     Serial.println(F("[auth] autenticador invalido; comando rejeitado"));
     publicarResultado("rejeitado", "autenticacao-invalida", comando.sequencia);
     publicarMetricas(comando.sequencia, tempoVerificacaoUs, tamanho);
@@ -483,8 +541,8 @@ void setup() {
     Serial.println(F("[auth] falha ao inicializar PSA Crypto"));
   }
 #else
-  // Monocypher e a biblioteca mldsa não têm uma etapa de inicialização
-  // global equivalente ao PSA Crypto.
+  // Monocypher, a biblioteca mldsa e as referências Falcon/XMSS não têm
+  // uma etapa de inicialização global equivalente ao PSA Crypto.
   cryptoPronto = true;
 #endif
   tlsClient.setCACert(BROKER_CA_CERT);

@@ -6,15 +6,21 @@
 //   Ed25519      = 64 B ->  128 chars
 //   ML-DSA-44    = 2420 B -> 4840 chars (envelope > 2,4 KB: o buffer padrão
 //                            do PubSubClient, 256 B, não comporta isso)
+//   Falcon-512   = 666 B  -> 1332 chars (formato PADDED, tamanho fixo)
+//   XMSS         = 2500 B -> 5000 chars (XMSS-SHA2_10_256)
 //
-// Os três mecanismos têm verificação implementada no firmware (Fase 5),
-// selecionados em tempo de compilação por MECANISMO_AUTH.
+// Os cinco mecanismos têm verificação implementada no firmware (HMAC,
+// Ed25519 e ML-DSA-44 na Fase 5; Falcon-512 e XMSS na etapa 4 da análise
+// de viabilidade), selecionados em tempo de compilação por MECANISMO_AUTH.
 #pragma once
 #include <stddef.h>
 
 #define MECANISMO_HMAC_SHA256 1
 #define MECANISMO_ED25519 2
 #define MECANISMO_MLDSA44 3
+// Falcon-512 / XMSS: referências C em src/falcon e src/xmss.
+#define MECANISMO_FALCON512 4
+#define MECANISMO_XMSS 5
 
 #ifndef MECANISMO_AUTH
 #define MECANISMO_AUTH MECANISMO_MLDSA44
@@ -29,6 +35,12 @@ constexpr size_t AUTENTICADOR_BYTES = 64;
 #elif MECANISMO_AUTH == MECANISMO_MLDSA44
 constexpr size_t AUTENTICADOR_BYTES = 2420;
 #define MECANISMO_NOME "ml-dsa-44"
+#elif MECANISMO_AUTH == MECANISMO_FALCON512
+constexpr size_t AUTENTICADOR_BYTES = 666;
+#define MECANISMO_NOME "falcon-512"
+#elif MECANISMO_AUTH == MECANISMO_XMSS
+constexpr size_t AUTENTICADOR_BYTES = 2500;
+#define MECANISMO_NOME "xmss-sha2_10_256"
 #else
 #error "MECANISMO_AUTH desconhecido"
 #endif

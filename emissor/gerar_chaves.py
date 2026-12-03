@@ -40,8 +40,11 @@ Uso:
 from __future__ import annotations
 
 import os
+import re
 import secrets
 from pathlib import Path
+
+import gerar_auth_keys_firmware
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives import serialization
@@ -108,6 +111,19 @@ def main() -> None:
     finally:
         os.umask(antigo_umask)
 
+    # Preserva as chaves públicas Falcon-512/XMSS (geradas por
+    # gerar_chaves_falcon_xmss.py), que este script não regenera. Antes
+    # elas sumiam do cabeçalho a cada execução.
+    preservados = ""
+    cabecalho_antigo = PASTA_CHAVES / "chaves_para_placa.h"
+    if cabecalho_antigo.exists():
+        texto_antigo = cabecalho_antigo.read_text(encoding="utf-8")
+        for nome in ("FALCON512_CHAVE_PUBLICA", "XMSS_CHAVE_PUBLICA"):
+            m = re.search(rf"(// [^\n]*\n)?const uint8_t {nome}\s*\[[^\]]*\]\s*=\s*\{{.*?\}};\n",
+                          texto_antigo, re.S)
+            if m:
+                preservados += "\n" + m.group(0)
+
     cabecalho = (
         "// chaves_para_placa.h — GERADO POR gerar_chaves.py, NAO EDITAR A MAO.\n"
         "//\n"
@@ -123,15 +139,15 @@ def main() -> None:
         f"{_para_array_c('ED25519_CHAVE_PUBLICA', ed25519_pk)}\n"
         f"// ML-DSA-44 — chave publica (a privada fica so no emissor)\n"
         f"{_para_array_c('MLDSA44_CHAVE_PUBLICA', mldsa_pk)}"
+        f"{preservados}"
     )
     (PASTA_CHAVES / "chaves_para_placa.h").write_text(cabecalho, encoding="utf-8")
 
-    cabecalho_firmware = (
-        "// GERADO POR emissor/gerar_chaves.py — chave de teste HMAC para o ESP32.\n"
-        "#pragma once\n#include <stdint.h>\n\n"
-        f"{_para_array_c('HMAC_SEGREDO', hmac_segredo)}"
-    )
-    ARQUIVO_CHAVE_FIRMWARE.write_text(cabecalho_firmware, encoding="utf-8")
+    # auth_keys.h sai sempre do gerador oficial, a partir de
+    # chaves_para_placa.h, com todos os arrays protegidos por MECANISMO_AUTH.
+    # Antes este script gravava um auth_keys.h só com HMAC, o que quebrava
+    # as builds dos outros mecanismos.
+    gerar_auth_keys_firmware.main()
 
     print(f"Chaves geradas em: {PASTA_CHAVES}/")
     print(f"  hmac_segredo.bin          ({len(hmac_segredo)} bytes)  -> vai para o emissor E para a placa")
@@ -139,8 +155,10 @@ def main() -> None:
     print(f"  ed25519_publica.bin       ({len(ed25519_pk)} bytes)   -> vai para a placa")
     print(f"  mldsa44_privada.bin       ({len(mldsa_sk)} bytes)  -> fica SO no emissor")
     print(f"  mldsa44_publica.bin       ({len(mldsa_pk)} bytes)   -> vai para a placa")
-    print(f"  chaves_para_placa.h                   -> colar no firmware (Fase 4)")
-    print(f"  {ARQUIVO_CHAVE_FIRMWARE} -> chave HMAC do sketch MQTT/TLS")
+    print(f"  chaves_para_placa.h                   -> fonte de {ARQUIVO_CHAVE_FIRMWARE.name}")
+    if preservados:
+        print("  (chaves públicas Falcon-512/XMSS preservadas; elas não foram regeneradas)")
+    print("ATENÇÃO: as chaves HMAC/Ed25519/ML-DSA-44 mudaram -- regrave o firmware.")
 
 
 if __name__ == "__main__":

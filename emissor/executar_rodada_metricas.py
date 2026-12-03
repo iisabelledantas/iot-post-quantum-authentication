@@ -51,7 +51,7 @@ from pathlib import Path
 import paho.mqtt.client as mqtt
 
 from matriz_ataques import canonico
-from mecanismos import MECANISMOS, carregar_chave_privada
+from mecanismos import autenticar
 
 ROOT = Path(__file__).resolve().parent.parent
 CA_FILE = ROOT / "mosquitto" / "certs" / "ca.crt"
@@ -68,11 +68,11 @@ CAMPOS_CSV = [
 
 
 def _payload_legitimo(nome_mecanismo: str, sequencia: int) -> bytes:
-    mecanismo = MECANISMOS[nome_mecanismo]
-    chave = carregar_chave_privada(PASTA_CHAVES, mecanismo)
     acao = "ligar" if sequencia % 2 else "desligar"
     payload_canon = canonico(acao, sequencia)
-    mac = mecanismo.assinar(chave, payload_canon)
+    # autenticar(): mesmo resultado para HMAC/Ed25519/ML-DSA-44; no XMSS
+    # persiste o índice antes de assinar (nunca reutiliza).
+    mac = autenticar(nome_mecanismo, PASTA_CHAVES, payload_canon)
     return json.dumps(
         {"acao": acao, "seq": sequencia, "mac": mac.hex()}, separators=(",", ":")
     ).encode("ascii")

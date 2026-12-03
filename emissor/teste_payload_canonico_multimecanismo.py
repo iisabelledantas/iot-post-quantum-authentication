@@ -26,6 +26,7 @@ um campo a mais ou a menos que os outros".
 from __future__ import annotations
 
 import json
+import sys
 
 from autenticacao import load_c_array, verify
 from mecanismos import MECANISMOS
@@ -35,24 +36,35 @@ MECANISMO_PARA_NOME_VERIFY = {
     "hmac": "hmac-sha256",
     "ed25519": "ed25519",
     "mldsa44": "ml-dsa-44",
+    "falcon512": "falcon-512",
+    "xmss": "xmss-sha2_10_256",
 }
 
 CHAVE_PUBLICA_PARA_VERIFY = {
     "hmac": None,
     "ed25519": lambda: load_c_array("ED25519_CHAVE_PUBLICA"),
     "mldsa44": lambda: load_c_array("MLDSA44_CHAVE_PUBLICA"),
+    "falcon512": lambda: load_c_array("FALCON512_CHAVE_PUBLICA"),
+    "xmss": lambda: load_c_array("XMSS_CHAVE_PUBLICA"),
 }
 
 
 def main() -> None:
+    # Por padrão testa todos; aceita uma lista para rodar só parte deles
+    # (ex.: `python3 teste_payload_canonico_multimecanismo.py falcon512 xmss`).
+    # Atenção: cada execução com "xmss" consome um índice da chave XMSS.
+    pedidos = sys.argv[1:] or sorted(MECANISMOS)
+    desconhecidos = sorted(set(pedidos) - set(MECANISMOS))
+    if desconhecidos:
+        raise SystemExit(f"mecanismos desconhecidos: {desconhecidos}")
     acao, sequencia = "ligar", 777
 
-    # --- 1) mesmo payload canonico para os tres ---
+    # --- 1) mesmo payload canonico para todos ---
     canonico_esperado = payload_canonico(acao, sequencia)
     assert len(canonico_esperado) == 9
-    print(f"Payload canônico (9 bytes), comum aos três mecanismos: {canonico_esperado.hex()}\n")
+    print(f"Payload canônico (9 bytes), comum a todos os mecanismos: {canonico_esperado.hex()}\n")
 
-    for nome in sorted(MECANISMOS):
+    for nome in pedidos:
         payload_mqtt = montar_payload_mqtt(nome, acao, sequencia)
         comando = json.loads(payload_mqtt)
         mac = bytes.fromhex(comando["mac"])
@@ -75,7 +87,7 @@ def main() -> None:
             f"json={len(payload_mqtt):>5} bytes  legitimo=aceito  adulterado=rejeitado"
         )
 
-    print("\nTESTE PASSOU: payload canônico idêntico e assinaturas corretas nos três mecanismos.")
+    print(f"\nTESTE PASSOU: payload canônico idêntico e assinaturas corretas em {', '.join(pedidos)}.")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,9 @@
 """
 testar_verificador_mqtt.py — Envia UM comando legítimo ao ESP32 real, pelo
-MQTT/TLS, assinado com qualquer um dos três mecanismos, e confere que o
-verificador do firmware aceita e executa.
+MQTT/TLS, assinado com qualquer um dos mecanismos (HMAC, Ed25519,
+ML-DSA-44, Falcon-512, XMSS), e confere que o verificador do firmware
+aceita e executa. No XMSS, cada execução consome um índice da chave (o
+índice é persistido por estado_xmss.py antes de assinar).
 
 Esta é a generalização de `cliente_mqtt_tls_hmac.py` (que já fazia isso,
 mas só para HMAC) para os três mecanismos -- é exatamente o critério de
@@ -32,7 +34,7 @@ import struct
 import time
 from pathlib import Path
 
-from mecanismos import MECANISMOS, carregar_chave_privada
+from mecanismos import MECANISMOS, autenticar
 from cliente_mqtt_tls_hmac import (
     CA_FILE,
     COMMAND_TOPIC,
@@ -48,7 +50,7 @@ DEVICE_ID_FIRMWARE = 1  # mesmo valor fixo usado por esp32_autenticador_mqtt.ino
 
 
 def payload_canonico(acao: str, sequencia: int) -> bytes:
-    """>IBI: device_id, operacao, sequencia -- idêntico nos três mecanismos."""
+    """>IBI: device_id, operacao, sequencia -- idêntico em todos os mecanismos."""
     operacao = 1 if acao == "ligar" else 0
     return struct.pack(">IBI", DEVICE_ID_FIRMWARE, operacao, sequencia)
 
@@ -56,15 +58,9 @@ def payload_canonico(acao: str, sequencia: int) -> bytes:
 def montar_payload_mqtt(nome_mecanismo: str, acao: str, sequencia: int) -> bytes:
     if acao not in ("ligar", "desligar"):
         raise ValueError(f"acao invalida: {acao!r}")
-    mecanismo = MECANISMOS[nome_mecanismo]
-    chave_privada = carregar_chave_privada(PASTA_CHAVES, mecanismo)
     payload_canon = payload_canonico(acao, sequencia)
-    assinatura = mecanismo.assinar(chave_privada, payload_canon)
-    if len(assinatura) != mecanismo.tamanho_assinatura:
-        raise RuntimeError(
-            f"{nome_mecanismo}: assinatura com {len(assinatura)} bytes, "
-            f"esperado {mecanismo.tamanho_assinatura}"
-        )
+    # autenticar() confere o tamanho e, no XMSS, persiste o índice antes de assinar.
+    assinatura = autenticar(nome_mecanismo, PASTA_CHAVES, payload_canon)
     comando = {"acao": acao, "seq": sequencia, "mac": assinatura.hex()}
     return json.dumps(comando, separators=(",", ":")).encode("ascii")
 
