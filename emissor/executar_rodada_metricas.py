@@ -12,8 +12,8 @@ mecanismo desta rodada (ver roteiro da Fase 7, "possíveis dificuldades").
 
 Uso:
     python3 executar_rodada_metricas.py hmac --host <IP> --repeticoes 50
-    python3 executar_rodada_metricas.py ed25519 --host <IP> --repeticoes 50 --intervalo-ms 500
-    python3 executar_rodada_metricas.py mldsa44 --host <IP> --repeticoes 20
+    python3 executar_rodada_metricas.py falcon512 --host <IP> --repeticoes 50
+    python3 executar_rodada_metricas.py xmss --host <IP> --repeticoes 50
 
 Formato de registro (uma linha por comando, CSV):
     mecanismo, sequencia, tamanho_msg, tempo_verificacao_us, heap_min,
@@ -78,6 +78,31 @@ def _payload_legitimo(nome_mecanismo: str, sequencia: int) -> bytes:
     ).encode("ascii")
 
 
+def _indice_xmss() -> int | None:
+    if not (PASTA_CHAVES / "xmss_privada.bin").is_file():
+        return None
+    from estado_xmss import status
+
+    return status(PASTA_CHAVES / "xmss_privada.bin").proximo_indice
+
+
+def _registrar_consumo_xmss(rodada_id: str, inicio: int | None, fim: int | None) -> None:
+    if inicio is None or fim is None:
+        return
+    caminho = Path(__file__).parent / "dados" / "xmss_consumo_indices.csv"
+    novo = not caminho.exists()
+    with caminho.open("a", newline="", encoding="utf-8") as arquivo:
+        campos = ["rodada_id", "tipo_coleta", "cenario", "indice_inicial",
+                  "indice_final_exclusivo", "assinaturas_reservadas"]
+        escritor = csv.DictWriter(arquivo, fieldnames=campos)
+        if novo:
+            escritor.writeheader()
+        escritor.writerow({"rodada_id": rodada_id, "tipo_coleta": "metricas",
+                           "cenario": "isolado", "indice_inicial": inicio,
+                           "indice_final_exclusivo": fim,
+                           "assinaturas_reservadas": fim - inicio})
+
+
 def executar(
     nome_mecanismo: str, host: str, port: int, sequencia_inicial: int,
     repeticoes: int, intervalo_ms: float, timeout: float, csv_saida: Path,
@@ -101,6 +126,16 @@ def executar(
         elif msg.topic == TOPICO_METRICAS:
             metricas_fila.put(dados)
 
+    # XMSS recalcula a árvore na assinatura no host. Reserve os índices e
+    # pré-assine antes de iniciar os envios para preservar a cadência medida.
+    payloads_xmss = (
+        [
+            _payload_legitimo(nome_mecanismo, sequencia_inicial + i)
+            for i in range(repeticoes)
+        ]
+        if nome_mecanismo == "xmss" else None
+    )
+
     cliente = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"rodada-{nome_mecanismo}")
     cliente.tls_set(ca_certs=str(CA_FILE), tls_version=ssl.PROTOCOL_TLS_CLIENT)
     cliente.on_connect = ao_conectar
@@ -113,7 +148,10 @@ def executar(
     try:
         for i in range(repeticoes):
             sequencia = sequencia_inicial + i
-            payload = _payload_legitimo(nome_mecanismo, sequencia)
+            payload = (
+                payloads_xmss[i] if payloads_xmss is not None
+                else _payload_legitimo(nome_mecanismo, sequencia)
+            )
             while not status_fila.empty():
                 status_fila.get_nowait()
             while not metricas_fila.empty():
@@ -202,7 +240,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(
         description="Fase 7: roda N comandos legítimos contra o ESP32 real e agrega latência/métricas por rodada."
     )
-    ap.add_argument("mecanismo", choices=("hmac", "ed25519", "mldsa44"))
+    ap.add_argument("mecanismo", choices=("hmac", "ed25519", "mldsa44", "falcon512", "xmss"))
     ap.add_argument("--host", required=True)
     ap.add_argument("--port", type=int, default=8883)
     ap.add_argument("--sequencia-inicial", type=int, default=1)
@@ -219,10 +257,17 @@ def main() -> None:
     csv_saida = a.csv or (
         Path(__file__).parent / "dados" / f"metricas_{a.mecanismo}_{int(time.time())}.csv"
     )
-    linhas = executar(
-        a.mecanismo, a.host, a.port, a.sequencia_inicial, a.repeticoes,
-        a.intervalo_ms, a.timeout, csv_saida,
-    )
+    indice_xmss_inicio = _indice_xmss() if a.mecanismo == "xmss" else None
+    try:
+        linhas = executar(
+            a.mecanismo, a.host, a.port, a.sequencia_inicial, a.repeticoes,
+            a.intervalo_ms, a.timeout, csv_saida,
+        )
+    finally:
+        if a.mecanismo == "xmss":
+            _registrar_consumo_xmss(
+                csv_saida.name, indice_xmss_inicio, _indice_xmss()
+            )
     agregados = agregar(linhas)
     print(f"\nCSV por comando: {csv_saida}")
     print(

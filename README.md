@@ -2,7 +2,7 @@
 
 Bancada experimental que compara mecanismos de autenticação de comandos em um ESP32 que recebe comandos via MQTT sobre TLS.
 
-> Falcon-512 e XMSS foram integrados na análise de viabilidade (relatórios em [docs/](docs/), etapas 1 a 4). Os dois passaram na matriz de ataques na placa. A coleta de desempenho comparável deles ainda não foi feita, e a validação do novo escopo pelo professor está pendente.
+> Falcon-512 e XMSS foram integrados e medidos na etapa 5. O protocolo, os dados brutos e as limitações estão em [docs/viabilidade_falcon_xmss_etapa5.md](docs/viabilidade_falcon_xmss_etapa5.md). A validação do novo escopo pelo professor foi confirmada pela equipe em 2026-12-04.
 
 ## 1. Visão geral
 
@@ -99,18 +99,22 @@ python3 testar_verificador_mqtt.py {hmac|ed25519|mldsa44|falcon512|xmss} {ligar|
 python3 executar_matriz_ataques.py {hmac|ed25519|mldsa44|falcon512|xmss} --host <IP>
 
 # Rodada de métricas
-python3 executar_rodada_metricas.py {hmac|ed25519|mldsa44} --host <IP> --repeticoes 50
+python3 executar_rodada_metricas.py {hmac|ed25519|mldsa44|falcon512|xmss} --host <IP> --repeticoes 50
 
 # Experimento de acúmulo (intervalo padrão: 3000 ms isolado, 50 ms sequência)
-python3 executar_experimento_acumulo.py {hmac|ed25519|mldsa44} {isolado|sequencia} --host <IP>
+python3 executar_experimento_acumulo.py {hmac|ed25519|mldsa44|falcon512|xmss} {isolado|sequencia} --host <IP>
 ```
 
-As rodadas de métricas e de acúmulo ainda aceitam só os três mecanismos originais; a adaptação para Falcon-512/XMSS é a próxima etapa (coleta comparável).
+Para repetir o protocolo da Sprint 2, use 50 comandos nas métricas (intervalo
+de 1000 ms) e 200 no acúmulo (3000 ms isolado; 50 ms em sequência). Os dados
+da Sprint 2 para ML-DSA-44 em sequência têm 150 comandos; mantenha essa
+diferença explícita na comparação e não os descreva como 200.
 
 Os resultados vão para `emissor/dados/`. Antes de cada rodada:
 
 - o mecanismo passado ao script deve ser o mesmo gravado na placa;
 - reinicie a placa, porque a última sequência aceita fica só na RAM. Como alternativa, use `--sequencia-inicial`.
+- antes de coletar XMSS, confira o saldo com `python3 -c "import estado_xmss as e; print(e.status('keys/xmss_privada.bin'))"` dentro de `emissor/`. As rodadas da etapa 5 (50 métricas + 200 isolado + 200 sequência) reservam 450 assinaturas. O consumo das rodadas XMSS é registrado em `dados/xmss_consumo_indices.csv`; o diário `keys/xmss_indices_usados.log` é a fonte para auditar índices perdidos por interrupção abrupta.
 
 ## 6. Fluxo
 
@@ -139,7 +143,7 @@ O emissor não usa variáveis de ambiente: os parâmetros vêm por linha de coma
 | Constante | Descrição |
 |---|---|
 | `WIFI_SSID`, `WIFI_SENHA` | Rede Wi-Fi. Preencha em `wifi_secrets.h` (fora do git; modelo em [wifi_secrets.h.example](firmware/esp32_autenticador_mqtt/wifi_secrets.h.example)). Sem esse arquivo, os valores ficam vazios. |
-| `MQTT_HOST`, `MQTT_PORT` | IP do broker (precisa estar no SAN do certificado, hoje `127.0.0.1` e `172.20.10.2`), também via `wifi_secrets.h`, e porta (8883). |
+| `MQTT_HOST`, `MQTT_PORT` | IP do broker (precisa estar no SAN do certificado; ambiente atual `172.20.10.3`, mantendo `127.0.0.1`, `172.20.10.2` e `10.254.17.153`), também via `wifi_secrets.h`, e porta (8883). |
 | `CERTIFICADO_VALIDO_DESDE` | Data mínima, em epoch, que o relógio precisa atingir antes da conexão TLS. |
 | `LED_PIN` | GPIO acionado (26). |
 
@@ -152,6 +156,10 @@ O emissor não usa variáveis de ambiente: os parâmetros vêm por linha de coma
 | ML-DSA-44 (3, padrão) | 4904 B | 5032 B |
 | Falcon-512 (4) | 1396 B | 1524 B |
 | XMSS (5) | 5064 B | 5192 B |
+
+Falcon-512 usa assinatura PADDED de 666 B. XMSS-SHA2_10_256 usa assinatura
+com estado de 2500 B; assine somente por `mecanismos.autenticar()` para
+persistir o próximo índice antes de cada assinatura.
 
 **Broker:** porta 8883, TLS 1.2 e `allow_anonymous true`. A autorização é feita pelo MAC ou pela assinatura do comando, não pelo broker.
 

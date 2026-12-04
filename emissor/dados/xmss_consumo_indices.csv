@@ -1,0 +1,9 @@
+rodada_id,tipo_coleta,cenario,indice_inicial,indice_final_exclusivo,assinaturas_reservadas
+metricas_xmss_etapa5.csv,metricas,isolado,0,50,50
+6ad1010e353143669817963ac1dee8de,acumulo,sequencia,50,250,200
+a9eecf93a498422b8a52cc8cabc4d554,acumulo,isolado,250,450,200
+metricas_xmss_repeticao_evidencia.csv,metricas,isolado,450,500,50
+metricas_xmss_repeticao_rede_atual.csv,metricas,isolado,500,550,50
+e992bef7826a4425ae4dc423e777ffdb,acumulo,sequencia,550,750,200
+cd8da1113d794339b11c6c778449d1a8,acumulo,isolado,750,950,200
+c31b3bf8eddc417f85047287b103deb1,acumulo,sequencia,0,200,200

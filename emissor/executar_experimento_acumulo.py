@@ -36,6 +36,8 @@ Uso:
     python3 executar_experimento_acumulo.py hmac isolado --host <IP> --repeticoes 200
     python3 executar_experimento_acumulo.py hmac sequencia --host <IP> --repeticoes 150 --intervalo-ms 50
     python3 executar_experimento_acumulo.py mldsa44 sequencia --host <IP> --repeticoes 100 --intervalo-ms 10
+    python3 executar_experimento_acumulo.py falcon512 isolado --host <IP> --repeticoes 200
+    python3 executar_experimento_acumulo.py xmss sequencia --host <IP> --repeticoes 200 --intervalo-ms 50
 
 Cada rodada grava:
   - `dados/acumulo_<mecanismo>_<cenario>_<timestamp>.csv` (uma linha por comando)
@@ -62,6 +64,7 @@ from pathlib import Path
 import paho.mqtt.client as mqtt
 
 from executar_rodada_metricas import CA_FILE, TOPICO_COMANDOS, TOPICO_METRICAS, TOPICO_STATUS, _payload_legitimo
+from executar_rodada_metricas import _indice_xmss
 
 DADOS = Path(__file__).parent / "dados"
 CAMPOS_CSV = [
@@ -84,12 +87,12 @@ CAMPOS_AGREGADOS = [
 def executar(
     nome_mecanismo: str, cenario: str, host: str, port: int,
     sequencia_inicial: int, repeticoes: int, intervalo_ms: float,
-    espera_cauda_s: float,
+    espera_cauda_s: float, rodada_id: str | None = None,
 ) -> tuple[list[dict], dict]:
     sequencias = [sequencia_inicial + i for i in range(repeticoes)]
     # pré-assina TODOS os payloads antes de iniciar o calendário de publish --
-    # para ML-DSA-44 a assinatura em Python puro não é instantânea, e não
-    # queremos que o tempo de assinatura no PC vaze para o intervalo medido.
+    # especialmente importante para XMSS, que recalcula a árvore no PC, para
+    # que o tempo de assinatura não altere o intervalo entre publicações.
     payloads = {seq: _payload_legitimo(nome_mecanismo, seq) for seq in sequencias}
 
     status_por_seq: dict[int, tuple[float, dict]] = {}
@@ -123,7 +126,7 @@ def executar(
     cliente.connect(host, port, keepalive=30)
     cliente.loop_start()
 
-    rodada_id = uuid.uuid4().hex
+    rodada_id = rodada_id or uuid.uuid4().hex
     inicio_utc = datetime.now(timezone.utc).isoformat()
     publicado_em: dict[int, float] = {}
     try:
@@ -198,9 +201,24 @@ def _anexar_csv(caminho: Path, campos: list[str], linha: dict) -> None:
         escritor.writerow(linha)
 
 
+def _registrar_consumo_xmss(
+    rodada_id: str, cenario: str, inicio: int | None, fim: int | None,
+) -> None:
+    if inicio is None or fim is None:
+        return
+    _anexar_csv(
+        DADOS / "xmss_consumo_indices.csv",
+        ["rodada_id", "tipo_coleta", "cenario", "indice_inicial",
+         "indice_final_exclusivo", "assinaturas_reservadas"],
+        {"rodada_id": rodada_id, "tipo_coleta": "acumulo", "cenario": cenario,
+         "indice_inicial": inicio, "indice_final_exclusivo": fim,
+         "assinaturas_reservadas": fim - inicio},
+    )
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Fase 8: roda uma combinação mecanismo x cenário da matriz de experimentos.")
-    ap.add_argument("mecanismo", choices=("hmac", "ed25519", "mldsa44"))
+    ap.add_argument("mecanismo", choices=("hmac", "ed25519", "mldsa44", "falcon512", "xmss"))
     ap.add_argument("cenario", choices=("isolado", "sequencia"))
     ap.add_argument("--host", required=True)
     ap.add_argument("--port", type=int, default=8883)
@@ -220,10 +238,18 @@ def main() -> None:
     if intervalo_ms is None:
         intervalo_ms = 3000.0 if a.cenario == "isolado" else 50.0
 
-    linhas, condicoes = executar(
-        a.mecanismo, a.cenario, a.host, a.port, a.sequencia_inicial,
-        a.repeticoes, intervalo_ms, a.espera_cauda,
-    )
+    indice_xmss_inicio = _indice_xmss() if a.mecanismo == "xmss" else None
+    rodada_id = uuid.uuid4().hex
+    try:
+        linhas, condicoes = executar(
+            a.mecanismo, a.cenario, a.host, a.port, a.sequencia_inicial,
+            a.repeticoes, intervalo_ms, a.espera_cauda, rodada_id,
+        )
+    finally:
+        _registrar_consumo_xmss(
+            rodada_id, a.cenario, indice_xmss_inicio,
+            _indice_xmss() if a.mecanismo == "xmss" else None,
+        )
     condicoes["observacoes"] = a.observacoes
     condicoes["versao_firmware"] = ""  # preencha manualmente se for relevante
 
