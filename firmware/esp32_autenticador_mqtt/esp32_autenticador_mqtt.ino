@@ -13,6 +13,9 @@
 // que retornam palavras).
 #include "esp_timer.h"
 #include "esp_system.h"
+#include "esp_wifi.h"
+#include "esp_err.h"
+#include "sdkconfig.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
@@ -473,6 +476,42 @@ void callback_mqtt(char *topico, byte *payload, unsigned int tamanho) {
   publicarMetricas(comando.sequencia, tempoVerificacaoUs, tamanho, tempos, inicio_callback);
 }
 
+// Diagnostico de latencia: 0 = sem modem-sleep; 1 = modem-sleep minimo.
+// O valor padrao preserva a configuracao usual do ESP32; a recoleta deve
+// definir o seletor explicitamente e usar a mesma escolha nos cinco builds.
+#ifndef WIFI_PS_EXPERIMENTO
+#define WIFI_PS_EXPERIMENTO 1
+#endif
+#if WIFI_PS_EXPERIMENTO == 0
+constexpr wifi_ps_type_t MODO_WIFI_EXPERIMENTO = WIFI_PS_NONE;
+const char *NOME_WIFI_EXPERIMENTO = "none";
+#elif WIFI_PS_EXPERIMENTO == 1
+constexpr wifi_ps_type_t MODO_WIFI_EXPERIMENTO = WIFI_PS_MIN_MODEM;
+const char *NOME_WIFI_EXPERIMENTO = "min_modem";
+#else
+#error "WIFI_PS_EXPERIMENTO deve ser 0 (NONE) ou 1 (MIN_MODEM)"
+#endif
+
+// Executado depois da conexao inicial e em cada reconexao. Nao medir com
+// um modo diferente do solicitado: em caso de falha, nao iniciar MQTT.
+bool configurar_e_verificar_wifi_ps() {
+  esp_err_t erro = esp_wifi_set_ps(MODO_WIFI_EXPERIMENTO);
+  if (erro != ESP_OK) {
+    Serial.printf("[experimento] falha wifi_set_ps: %s\n", esp_err_to_name(erro));
+    return false;
+  }
+  wifi_ps_type_t modoAtual = WIFI_PS_NONE;
+  erro = esp_wifi_get_ps(&modoAtual);
+  if (erro != ESP_OK || modoAtual != MODO_WIFI_EXPERIMENTO) {
+    Serial.printf("[experimento] wifi_ps nao confirmado: rc=%s modo=%d\n",
+                  esp_err_to_name(erro), static_cast<int>(modoAtual));
+    return false;
+  }
+  Serial.printf("[experimento] wifi_ps=%s (%d)\n", NOME_WIFI_EXPERIMENTO,
+                static_cast<int>(modoAtual));
+  return true;
+}
+
 bool conectar_wifi() {
   WiFi.mode(WIFI_STA);
   WiFi.disconnect(false, false);
@@ -494,6 +533,11 @@ bool conectar_wifi() {
     Serial.print(F("\nFalha no Wi-Fi; status="));
     Serial.println(static_cast<int>(status));
     Serial.println(F("Confira credenciais, rede 2,4 GHz e tipo de autenticacao."));
+    return false;
+  }
+
+  if (!configurar_e_verificar_wifi_ps()) {
+    WiFi.disconnect(false, false);
     return false;
   }
 
@@ -563,6 +607,15 @@ void setup() {
   delay(500);
   Serial.println();
   Serial.println(F("=== Controle de LED por MQTT/TLS (porta 8883) ==="));
+  Serial.printf("[experimento] mecanismo=%s idf=%s\n", MECANISMO_NOME,
+                esp_get_idf_version());
+#if defined(CONFIG_MBEDTLS_HARDWARE_SHA) && CONFIG_MBEDTLS_HARDWARE_SHA
+  Serial.println(F("[experimento] sha_hw_config=1"));
+#else
+  Serial.println(F("[experimento] sha_hw_config=0"));
+#endif
+  // Este indicador descreve a configuracao do SDK, nao o uso efetivo do
+  // acelerador por uma biblioteca ou por cada chamada criptografica.
 
   pinMode(LED_PIN, OUTPUT);
   digitalWrite(LED_PIN, LOW);

@@ -2,6 +2,9 @@
 import argparse
 import csv
 import json
+import io
+import sys
+from contextlib import redirect_stderr
 import tempfile
 import unittest
 from pathlib import Path
@@ -11,7 +14,7 @@ import executar_rodada_metricas as met
 import executar_experimento_acumulo as acu
 import executar_matriz_ataques as mat
 from matriz_ataques import CasoFirmware
-from sessao_experimental import Inscricoes, CAMPOS_TEMPOS, registrar_ambiente
+from sessao_experimental import Inscricoes, CAMPOS_TEMPOS, registrar_ambiente, argumentos_ambiente
 
 class Cliente:
     def __init__(self,*a,**kw): self.connected=True; self.i=0
@@ -52,5 +55,35 @@ class Teste(unittest.TestCase):
         with self.assertRaises(RuntimeError): i.publicar(c,'x',b'')
     def test_ambiente(self):
         with tempfile.TemporaryDirectory() as td:
-            p=Path(td)/'a.csv'; registrar_ambiente(p,argparse.Namespace(sessao='teste'),2,5); d=json.loads(p.with_suffix('.ambiente.json').read_text()); self.assertEqual(d['indice_xmss_fim'],5); self.assertIn('dilithium-py',d['dependencias'])
+            p=Path(td)/'a.csv'; registrar_ambiente(p,argparse.Namespace(sessao='teste',wifi_ps='none',sha_hw_config='1',tipo_coleta='diagnostico'),2,5); d=json.loads(p.with_suffix('.ambiente.json').read_text()); self.assertEqual(d['indice_xmss_fim'],5); self.assertIn('dilithium-py',d['dependencias']); self.assertEqual(d['wifi_ps'],'none'); self.assertEqual(d['sha_hw_config'],'1'); self.assertEqual(d['tipo_coleta'],'diagnostico')
+    def test_argumentos_ambiente_wifi_sha(self):
+        ap=argparse.ArgumentParser()
+        argumentos_ambiente(ap)
+        base=['--sessao','s','--rede','r','--versao-firmware','f','--core-esp32','3.3.11','--bibliotecas-firmware','libs','--id-chave','k']
+        a=ap.parse_args(base+['--wifi-ps','min_modem','--sha-hw-config','0'])
+        self.assertEqual(a.wifi_ps,'min_modem'); self.assertEqual(a.sha_hw_config,'0'); self.assertEqual(a.tipo_coleta,'principal')
+        with redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                ap.parse_args(base+['--wifi-ps','invalido','--sha-hw-config','1'])
+            with self.assertRaises(SystemExit):
+                ap.parse_args(base)
+
+    def test_acumulo_separa_diagnostico(self):
+        with tempfile.TemporaryDirectory() as td:
+            raiz=Path(td); ca=raiz/'ca.pem'; ca.touch()
+            historico=raiz/'historico'; destino=raiz/'diagnostico'
+            args=['acumulo','hmac','sequencia','--host','fake','--sessao','s','--rede','r','--versao-firmware','f','--core-esp32','3.3.11','--bibliotecas-firmware','libs','--id-chave','k','--wifi-ps','none','--sha-hw-config','1','--tipo-coleta','diagnostico','--repeticoes','3','--intervalo-ms','0','--espera-cauda','0']
+            with patch.object(acu,'DADOS',historico), patch.object(acu,'CA_FILE',ca), patch.object(acu.mqtt,'Client',Cliente), patch.object(acu,'_payload_legitimo',payload):
+                with patch.object(sys,'argv',args), redirect_stderr(io.StringIO()):
+                    with self.assertRaises(SystemExit): acu.main()
+                with patch.object(sys,'argv',args+['--diretorio-saida',str(destino)]): acu.main()
+            self.assertFalse(historico.exists())
+            arquivos=list(destino.glob('acumulo_hmac_sequencia_*.csv'))
+            self.assertEqual(len(arquivos),1)
+            with arquivos[0].open() as f: self.assertEqual(len(list(csv.DictReader(f))),3)
+            dados=json.loads(arquivos[0].with_suffix('.ambiente.json').read_text())
+            self.assertEqual(dados['wifi_ps'],'none')
+            self.assertEqual(dados['tipo_coleta'],'diagnostico')
+            self.assertTrue((destino/'acumulo_resultados_agregados.csv').exists())
+
 if __name__=='__main__': unittest.main()

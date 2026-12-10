@@ -237,9 +237,13 @@ def main() -> None:
     ap.add_argument("--espera-cauda", type=float, default=60.0,
                      help="Segundos de espera após o último publish, para confirmações atrasadas chegarem.")
     ap.add_argument("--observacoes", default="", help="Rede/horário/qualquer coisa relevante para o registro de condições.")
+    ap.add_argument("--diretorio-saida", type=Path, default=DADOS,
+                    help="Diretorio dos CSVs e agregados; usar separado por sessao e tipo de coleta.")
     argumentos_ambiente(ap)
     a = ap.parse_args()
 
+    if a.tipo_coleta == "diagnostico" and a.diretorio_saida.resolve() == DADOS.resolve():
+        ap.error("Diagnostico exige --diretorio-saida separado dos dados historicos.")
     if not CA_FILE.is_file():
         ap.error(f"Certificado CA não encontrado: {CA_FILE}")
 
@@ -262,7 +266,8 @@ def main() -> None:
     condicoes["observacoes"] = a.observacoes
     condicoes["versao_firmware"] = a.versao_firmware
 
-    csv_rodada = DADOS / f"acumulo_{a.mecanismo}_{a.cenario}_{int(time.time())}.csv"
+    saida = a.diretorio_saida
+    csv_rodada = saida / f"acumulo_{a.mecanismo}_{a.cenario}_{int(time.time())}.csv"
     csv_rodada.parent.mkdir(parents=True, exist_ok=True)
     with csv_rodada.open("w", newline="", encoding="utf-8") as arquivo:
         escritor = csv.DictWriter(arquivo, fieldnames=CAMPOS_CSV)
@@ -271,14 +276,14 @@ def main() -> None:
             escritor.writerow(linha)
 
     registrar_ambiente(csv_rodada, a, indice_xmss_inicio, _indice_xmss() if a.mecanismo == "xmss" else None)
-    _anexar_csv(DADOS / "acumulo_condicoes_rodadas.csv", CAMPOS_CONDICOES, condicoes)
+    _anexar_csv(saida / "acumulo_condicoes_rodadas.csv", CAMPOS_CONDICOES, condicoes)
 
     agregados = agregar(linhas)
     agregados_linha = {
         "rodada_id": condicoes["rodada_id"], "mecanismo": a.mecanismo, "cenario": a.cenario,
         "intervalo_ms": intervalo_ms, "repeticoes": a.repeticoes, **agregados,
     }
-    _anexar_csv(DADOS / "acumulo_resultados_agregados.csv", CAMPOS_AGREGADOS, agregados_linha)
+    _anexar_csv(saida / "acumulo_resultados_agregados.csv", CAMPOS_AGREGADOS, agregados_linha)
 
     print(f"CSV por comando: {csv_rodada}")
     print(
@@ -293,8 +298,8 @@ def main() -> None:
             f"vs. mediana último terço={agregados['mediana_ultimo_terco_ms']} ms "
             f"(se o último terço for bem maior, é sinal de acúmulo de espera)"
         )
-    print(f"Condições anexadas em: {DADOS / 'acumulo_condicoes_rodadas.csv'}")
-    print(f"Agregado anexado em: {DADOS / 'acumulo_resultados_agregados.csv'}")
+    print(f"Condições anexadas em: {saida / 'acumulo_condicoes_rodadas.csv'}")
+    print(f"Agregado anexado em: {saida / 'acumulo_resultados_agregados.csv'}")
 
 
 if __name__ == "__main__":

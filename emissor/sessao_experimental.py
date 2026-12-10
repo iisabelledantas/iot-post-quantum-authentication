@@ -69,3 +69,9 @@ def argumentos_ambiente(ap):
     ap.add_argument('--core-esp32', required=True)
     ap.add_argument('--bibliotecas-firmware', required=True)
     ap.add_argument('--id-chave', required=True, help='Identificador não secreto da geração de chave')
+    ap.add_argument('--wifi-ps', required=True, choices=('none', 'min_modem'),
+                    help='Modo efetivamente confirmado no serial do ESP32')
+    ap.add_argument('--sha-hw-config', required=True, choices=('0', '1'),
+                    help='CONFIG_MBEDTLS_HARDWARE_SHA conforme serial; nao comprova uso efetivo')
+    ap.add_argument('--tipo-coleta', choices=('principal', 'diagnostico'), default='principal',
+                    help='Distingue diagnosticos da coleta principal nos metadados')
