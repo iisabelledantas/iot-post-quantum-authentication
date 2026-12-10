@@ -49,6 +49,7 @@ import uuid
 from pathlib import Path
 
 import paho.mqtt.client as mqtt
+from sessao_experimental import Inscricoes, CAMPOS_TEMPOS, registrar_ambiente, argumentos_ambiente
 
 from matriz_ataques import canonico
 from mecanismos import autenticar
@@ -64,6 +65,8 @@ CAMPOS_CSV = [
     "rodada_id", "mecanismo", "sequencia", "tamanho_msg",
     "tempo_verificacao_us", "heap_min", "pilha_pico",
     "latencia_ms", "resultado", "motivo",
+    "publicado_monotonic_s", "ack_monotonic_s", "metricas_monotonic_s", "intervalo_real_ms",
+    *CAMPOS_TEMPOS,
 ]
 
 
@@ -110,17 +113,12 @@ def executar(
     status_fila: "queue.Queue[dict]" = queue.Queue()
     metricas_fila: "queue.Queue[dict]" = queue.Queue()
 
-    def ao_conectar(client, userdata, flags, rc, props):
-        if rc != 0:
-            raise RuntimeError(f"falha ao conectar: {rc}")
-        client.subscribe(TOPICO_STATUS)
-        client.subscribe(TOPICO_METRICAS)
-
     def ao_mensagem(client, userdata, msg):
         try:
             dados = json.loads(msg.payload.decode("utf-8"))
         except (ValueError, UnicodeDecodeError):
             return
+        dados["_recebido_em"] = time.monotonic()
         if msg.topic == TOPICO_STATUS:
             status_fila.put(dados)
         elif msg.topic == TOPICO_METRICAS:
@@ -138,14 +136,16 @@ def executar(
 
     cliente = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"rodada-{nome_mecanismo}")
     cliente.tls_set(ca_certs=str(CA_FILE), tls_version=ssl.PROTOCOL_TLS_CLIENT)
-    cliente.on_connect = ao_conectar
+    inscricoes = Inscricoes(cliente, [TOPICO_STATUS, TOPICO_METRICAS])
     cliente.on_message = ao_mensagem
     cliente.connect(host, port, keepalive=30)
     cliente.loop_start()
 
     rodada_id = uuid.uuid4().hex
     linhas: list[dict] = []
+    anterior = None
     try:
+        inscricoes.aguardar()
         for i in range(repeticoes):
             sequencia = sequencia_inicial + i
             payload = (
@@ -158,7 +158,7 @@ def executar(
                 metricas_fila.get_nowait()
 
             enviado_em = time.monotonic()
-            cliente.publish(TOPICO_COMANDOS, payload, qos=0)
+            inscricoes.publicar(cliente, TOPICO_COMANDOS, payload)
 
             status = None
             metricas = None
@@ -183,7 +183,7 @@ def executar(
                     pass
             latencia_ms = None
             if status is not None:
-                latencia_ms = round((time.monotonic() - enviado_em) * 1000, 3)
+                latencia_ms = round((status["_recebido_em"] - enviado_em) * 1000, 3)
 
             linha = {
                 "rodada_id": rodada_id,
@@ -197,6 +197,12 @@ def executar(
                 "resultado": status.get("resultado") if status else "sem_resposta",
                 "motivo": status.get("detalhe") if status else "timeout_aguardando_confirmacao",
             }
+            linha.update(publicado_monotonic_s=enviado_em,
+                         ack_monotonic_s=status.get('_recebido_em') if status else None,
+                         metricas_monotonic_s=metricas.get('_recebido_em') if metricas else None,
+                         intervalo_real_ms=(enviado_em-anterior)*1000 if anterior is not None else None)
+            linha.update({k: metricas.get(k) if metricas else None for k in CAMPOS_TEMPOS})
+            anterior = enviado_em
             linhas.append(linha)
             print(
                 f"seq={sequencia:<5} resultado={linha['resultado']:<10} "
@@ -206,6 +212,8 @@ def executar(
             )
             if intervalo_ms > 0 and i < repeticoes - 1:
                 time.sleep(intervalo_ms / 1000)
+        if inscricoes.desconectado:
+            raise RuntimeError("Conexão interrompida durante a coleta")
     finally:
         cliente.loop_stop()
         cliente.disconnect()
@@ -249,6 +257,7 @@ def main() -> None:
                      help="Pausa entre comandos. Use um valor baixo para testar acumulo de espera (Fase 8).")
     ap.add_argument("--timeout", type=float, default=8.0)
     ap.add_argument("--csv", type=Path, default=None)
+    argumentos_ambiente(ap)
     a = ap.parse_args()
 
     if not CA_FILE.is_file():
@@ -268,6 +277,7 @@ def main() -> None:
             _registrar_consumo_xmss(
                 csv_saida.name, indice_xmss_inicio, _indice_xmss()
             )
+    registrar_ambiente(csv_saida, a, indice_xmss_inicio, _indice_xmss() if a.mecanismo == "xmss" else None)
     agregados = agregar(linhas)
     print(f"\nCSV por comando: {csv_saida}")
     print(

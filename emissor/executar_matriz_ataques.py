@@ -34,9 +34,11 @@ import queue
 import ssl
 import sys
 import uuid
+import time
 from pathlib import Path
 
 import paho.mqtt.client as mqtt
+from sessao_experimental import Inscricoes, CAMPOS_TEMPOS, registrar_ambiente, argumentos_ambiente
 
 from coletor import ColetorResultados
 from matriz_ataques import CasoFirmware, montar_casos
@@ -50,7 +52,7 @@ TOPICO_STATUS = "status/esp32-teste"
 
 
 def _csv_padrao(nome_mecanismo: str) -> Path:
-    return Path(__file__).parent / "dados" / f"matriz_resultados_{nome_mecanismo}_real.csv"
+    return Path(__file__).parent / "dados" / f"matriz_resultados_{nome_mecanismo}_{time.time_ns()}_real.csv"
 
 
 def _como_caso_teste(c: CasoFirmware) -> CasoTeste:
@@ -71,11 +73,6 @@ def executar(
 ) -> bool:
     respostas: "queue.Queue[dict]" = queue.Queue()
 
-    def ao_conectar(client, userdata, flags, rc, props):
-        if rc != 0:
-            raise RuntimeError(f"falha ao conectar: {rc}")
-        client.subscribe(TOPICO_STATUS)
-
     def ao_mensagem(client, userdata, msg):
         try:
             respostas.put(json.loads(msg.payload.decode("utf-8")))
@@ -84,22 +81,23 @@ def executar(
 
     cliente = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"matriz-{nome_mecanismo}")
     cliente.tls_set(ca_certs=str(CA_FILE), tls_version=ssl.PROTOCOL_TLS_CLIENT)
-    cliente.on_connect = ao_conectar
+    inscricoes = Inscricoes(cliente, [TOPICO_STATUS])
     cliente.on_message = ao_mensagem
     cliente.connect(host, port, keepalive=30)
     cliente.loop_start()
 
     coletor = ColetorResultados()
     rodada_id = uuid.uuid4().hex
-    casos = montar_casos(nome_mecanismo, sequencia_inicial, PASTA_CHAVES)
     divergencias = 0
     try:
+        inscricoes.aguardar()
+        casos = montar_casos(nome_mecanismo, sequencia_inicial, PASTA_CHAVES)
         for c in casos:
             caso = _como_caso_teste(c)
             while not respostas.empty():  # descarta sobras de rodadas anteriores
                 respostas.get_nowait()
             coletor.registrar_envio(caso, rodada_id)
-            cliente.publish(TOPICO_COMANDOS, c.payload, qos=0)
+            inscricoes.publicar(cliente, TOPICO_COMANDOS, c.payload)
             try:
                 r = respostas.get(timeout=timeout)
                 seq_resposta = int(r.get("seq", -1))
@@ -121,6 +119,8 @@ def executar(
             ok = obs == esp
             divergencias += 0 if ok else 1
             print(f"{'OK ' if ok else 'DIVERGE'} {nome_mecanismo}/{c.cenario:22} esperado={esp} observado={obs}")
+        if inscricoes.desconectado:
+            raise RuntimeError("Conexão interrompida durante a coleta")
     finally:
         cliente.loop_stop()
         cliente.disconnect()
@@ -139,11 +139,18 @@ def main() -> None:
                      help="Próxima sequência que a placa espera (1 logo após boot/reset).")
     ap.add_argument("--timeout", type=float, default=8.0)
     ap.add_argument("--csv", type=Path, default=None)
+    argumentos_ambiente(ap)
     a = ap.parse_args()
     csv_saida = a.csv or _csv_padrao(a.mecanismo)
     if not CA_FILE.is_file():
         ap.error(f"Certificado CA não encontrado: {CA_FILE}")
-    sys.exit(0 if executar(a.mecanismo, a.host, a.port, a.sequencia_inicial, a.timeout, csv_saida) else 1)
+    from executar_rodada_metricas import _indice_xmss
+    inicio = _indice_xmss() if a.mecanismo == "xmss" else None
+    try:
+        ok = executar(a.mecanismo, a.host, a.port, a.sequencia_inicial, a.timeout, csv_saida)
+    finally:
+        registrar_ambiente(csv_saida, a, inicio, _indice_xmss() if a.mecanismo == "xmss" else None)
+    sys.exit(0 if ok else 1)
 
 
 if __name__ == "__main__":

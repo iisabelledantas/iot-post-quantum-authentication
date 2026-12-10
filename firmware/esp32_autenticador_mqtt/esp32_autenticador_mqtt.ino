@@ -121,11 +121,15 @@ bool decodificarMac(const char *hex, uint8_t mac[AUTENTICADOR_BYTES]) {
   return true;
 }
 
-bool verificarAutenticador(const Comando &comando) {
+bool verificarAutenticador(const Comando &comando, TemposAuth &t) {
   // static: com ML-DSA-44 o autenticador tem 2420 bytes e não deve
   // ficar na pilha de callback_mqtt (que já reservou pouca folga).
   static uint8_t recebido[AUTENTICADOR_BYTES];
-  if (!decodificarMac(comando.macHex, recebido)) return false;
+  int64_t inicio = esp_timer_get_time();
+  const bool decodificado = decodificarMac(comando.macHex, recebido);
+  t.decodificacao = esp_timer_get_time() - inicio;
+  if (!decodificado) return false;
+  inicio = esp_timer_get_time();
 
   // Formato canônico compartilhado com emissor/protocolo.py e
   // emissor/autenticacao.py: >IBI (device_id=1, operacao, sequencia),
@@ -140,7 +144,9 @@ bool verificarAutenticador(const Comando &comando) {
       static_cast<uint8_t>(comando.sequencia >> 16),
       static_cast<uint8_t>(comando.sequencia >> 8),
       static_cast<uint8_t>(comando.sequencia)};
+  t.canonizacao = esp_timer_get_time() - inicio;
   if (!cryptoPronto) return false;
+  inicio = esp_timer_get_time();
 
 #if MECANISMO_AUTH == MECANISMO_HMAC_SHA256
   psa_key_attributes_t atributos = PSA_KEY_ATTRIBUTES_INIT;
@@ -153,12 +159,17 @@ bool verificarAutenticador(const Comando &comando) {
   psa_status_t status = psa_import_key(
       &atributos, HMAC_SEGREDO, sizeof(HMAC_SEGREDO), &chaveId);
   psa_reset_key_attributes(&atributos);
+  t.preparacao = esp_timer_get_time() - inicio;
   if (status != PSA_SUCCESS) return false;
+  inicio = esp_timer_get_time();
 
   status = psa_mac_verify(chaveId, PSA_ALG_HMAC(PSA_ALG_SHA_256),
                           canonico, sizeof(canonico), recebido,
                           sizeof(recebido));
+  t.criptografico = esp_timer_get_time() - inicio;
+  inicio = esp_timer_get_time();
   psa_destroy_key(chaveId);
+  t.liberacao = esp_timer_get_time() - inicio;
   return status == PSA_SUCCESS;
 
 #elif MECANISMO_AUTH == MECANISMO_ED25519
@@ -166,21 +177,26 @@ bool verificarAutenticador(const Comando &comando) {
   // chave pública e a mensagem dadas; qualquer outro valor é rejeição.
   const int resultado = crypto_ed25519_check(
       recebido, ED25519_CHAVE_PUBLICA, canonico, sizeof(canonico));
+  t.criptografico = esp_timer_get_time() - inicio;
   return resultado == 0;
 
 #elif MECANISMO_AUTH == MECANISMO_MLDSA44
-  return MLDSA44::verify(recebido, sizeof(recebido), canonico,
+  const bool valido = MLDSA44::verify(recebido, sizeof(recebido), canonico,
                          sizeof(canonico), MLDSA44_CHAVE_PUBLICA) == 0;
+  t.criptografico = esp_timer_get_time() - inicio;
+  return valido;
 
 #elif MECANISMO_AUTH == MECANISMO_FALCON512
   // Formato PADDED explícito: com sig_type=0 a referência infere o formato
   // pelo cabeçalho e a assinatura fica maleável (falcon.h). Buffer de
   // trabalho (4097 B) estático, fora da pilha do callback.
   static uint8_t tmpFalcon[FALCON_TMPSIZE_VERIFY(9)];
-  return falcon_verify(recebido, sizeof(recebido), FALCON_SIG_PADDED,
+  const bool valido = falcon_verify(recebido, sizeof(recebido), FALCON_SIG_PADDED,
                        FALCON512_CHAVE_PUBLICA, sizeof(FALCON512_CHAVE_PUBLICA),
                        canonico, sizeof(canonico),
                        tmpFalcon, sizeof(tmpFalcon)) == 0;
+  t.criptografico = esp_timer_get_time() - inicio;
+  return valido;
 
 #elif MECANISMO_AUTH == MECANISMO_XMSS
   // xmss_sign_open() da referência recebe a assinatura "anexada"
@@ -191,9 +207,12 @@ bool verificarAutenticador(const Comando &comando) {
   static uint8_t xmssMensagem[AUTENTICADOR_BYTES + sizeof(canonico)];
   memcpy(xmssAnexada, recebido, AUTENTICADOR_BYTES);
   memcpy(xmssAnexada + AUTENTICADOR_BYTES, canonico, sizeof(canonico));
+  t.preparacao = esp_timer_get_time() - inicio;
+  inicio = esp_timer_get_time();
   unsigned long long mlen = 0;
   const int resultado = xmss_sign_open(xmssMensagem, &mlen, xmssAnexada,
                                        sizeof(xmssAnexada), XMSS_CHAVE_PUBLICA);
+  t.criptografico = esp_timer_get_time() - inicio;
   return resultado == 0 && mlen == sizeof(canonico) &&
          memcmp(xmssMensagem, canonico, sizeof(canonico)) == 0;
 #endif
@@ -353,19 +372,26 @@ void publicarResultado(const char *resultado, const char *detalhe,
 // então isso não deveria afetar essa medição) -- mantém também uma saída
 // redundante via Serial, como o roteiro recomenda para depuração.
 void publicarMetricas(uint32_t sequencia, int64_t tempo_verificacao_us,
-                      size_t tamanho_msg) {
+                      size_t tamanho_msg, const TemposAuth &t, int64_t inicio_callback) {
+  const int64_t processamento = esp_timer_get_time() - inicio_callback;
   const uint32_t heap_min = esp_get_minimum_free_heap_size();
   const uint32_t pilha_pico = static_cast<uint32_t>(uxTaskGetStackHighWaterMark(NULL));
-  char metricas[160];
+  static char metricas[512];
   const int tamanho = snprintf(
       metricas, sizeof(metricas),
       "{\"mecanismo\":\"%s\",\"seq\":%lu,\"tempo_verificacao_us\":%lld,"
-      "\"heap_min\":%lu,\"pilha_pico\":%lu,\"tamanho_msg\":%lu}",
+      "\"heap_min\":%lu,\"pilha_pico\":%lu,\"tamanho_msg\":%lu,"
+      "\"parsing_us\":%lld,\"decodificacao_us\":%lld,\"canonizacao_us\":%lld,"
+      "\"preparacao_us\":%lld,\"criptografico_us\":%lld,\"liberacao_us\":%lld,"
+      "\"processamento_ate_ack_us\":%lld}",
       MECANISMO_NOME, static_cast<unsigned long>(sequencia),
       static_cast<long long>(tempo_verificacao_us),
       static_cast<unsigned long>(heap_min),
       static_cast<unsigned long>(pilha_pico),
-      static_cast<unsigned long>(tamanho_msg));
+      static_cast<unsigned long>(tamanho_msg),
+      (long long)t.parsing, (long long)t.decodificacao, (long long)t.canonizacao,
+      (long long)t.preparacao, (long long)t.criptografico, (long long)t.liberacao,
+      (long long)processamento);
   if (tamanho < 0 || static_cast<size_t>(tamanho) >= sizeof(metricas)) {
     Serial.println(F("[metricas] falha ao montar payload"));
     return;
@@ -383,13 +409,18 @@ void callback_mqtt(char *topico, byte *payload, unsigned int tamanho) {
     return;
   }
 
+  const int64_t inicio_callback = esp_timer_get_time();
+  TemposAuth tempos;
   // static: com ML-DSA o hex tem ~4,8 KB e não deve ficar na pilha.
   static Comando comando;
   Serial.print(F("[mqtt] comando recebido ("));
   Serial.print(tamanho);
   Serial.println(F(" bytes)"));
 
-  if (!analisarComando(payload, tamanho, comando)) {
+  const int64_t inicio_parsing = esp_timer_get_time();
+  const bool formatoValido = analisarComando(payload, tamanho, comando);
+  tempos.parsing = esp_timer_get_time() - inicio_parsing;
+  if (!formatoValido) {
     Serial.println(F("[mqtt] comando malformado; rejeitado"));
     publicarResultado("rejeitado", "formato-invalido", 0);
     return;
@@ -399,7 +430,7 @@ void callback_mqtt(char *topico, byte *payload, unsigned int tamanho) {
   // resolução de microssegundos -- mais preciso que millis() para medir
   // operações da ordem de dezenas de ms ou menos, caso do ML-DSA-44).
   const int64_t inicio_verificacao = esp_timer_get_time();
-  const bool autenticadorValido = verificarAutenticador(comando);
+  const bool autenticadorValido = verificarAutenticador(comando, tempos);
   const int64_t tempoVerificacaoUs = esp_timer_get_time() - inicio_verificacao;
 
   if (!autenticadorValido) {
@@ -408,14 +439,14 @@ void callback_mqtt(char *topico, byte *payload, unsigned int tamanho) {
     // MECANISMO_AUTH.
     Serial.println(F("[auth] autenticador invalido; comando rejeitado"));
     publicarResultado("rejeitado", "autenticacao-invalida", comando.sequencia);
-    publicarMetricas(comando.sequencia, tempoVerificacaoUs, tamanho);
+    publicarMetricas(comando.sequencia, tempoVerificacaoUs, tamanho, tempos, inicio_callback);
     return;
   }
 
   if (ultimaSequencia == UINT32_MAX) {
     Serial.println(F("[mqtt] limite de sequencia atingido"));
     publicarResultado("rejeitado", "sequencia-esgotada", comando.sequencia);
-    publicarMetricas(comando.sequencia, tempoVerificacaoUs, tamanho);
+    publicarMetricas(comando.sequencia, tempoVerificacaoUs, tamanho, tempos, inicio_callback);
     return;
   }
 
@@ -427,7 +458,7 @@ void callback_mqtt(char *topico, byte *payload, unsigned int tamanho) {
     Serial.print(static_cast<unsigned long>(ultimaSequencia));
     Serial.println(F("); rejeitado (replay ou fora de ordem)"));
     publicarResultado("rejeitado", "sequencia-invalida", comando.sequencia);
-    publicarMetricas(comando.sequencia, tempoVerificacaoUs, tamanho);
+    publicarMetricas(comando.sequencia, tempoVerificacaoUs, tamanho, tempos, inicio_callback);
     return;
   }
 
@@ -439,7 +470,7 @@ void callback_mqtt(char *topico, byte *payload, unsigned int tamanho) {
   Serial.println(static_cast<unsigned long>(ultimaSequencia));
   publicarResultado("aceito", comando.ligar ? "ligar" : "desligar",
                     comando.sequencia);
-  publicarMetricas(comando.sequencia, tempoVerificacaoUs, tamanho);
+  publicarMetricas(comando.sequencia, tempoVerificacaoUs, tamanho, tempos, inicio_callback);
 }
 
 bool conectar_wifi() {

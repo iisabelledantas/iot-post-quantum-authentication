@@ -62,6 +62,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import paho.mqtt.client as mqtt
+from sessao_experimental import Inscricoes, CAMPOS_TEMPOS, registrar_ambiente, argumentos_ambiente
 
 from executar_rodada_metricas import CA_FILE, TOPICO_COMANDOS, TOPICO_METRICAS, TOPICO_STATUS, _payload_legitimo
 from executar_rodada_metricas import _indice_xmss
@@ -71,6 +72,8 @@ CAMPOS_CSV = [
     "rodada_id", "mecanismo", "cenario", "sequencia", "tamanho_msg",
     "tempo_verificacao_us", "heap_min", "pilha_pico",
     "latencia_ms", "resultado", "motivo",
+    "publicado_monotonic_s", "ack_monotonic_s", "metricas_monotonic_s", "intervalo_real_ms",
+    *CAMPOS_TEMPOS,
 ]
 CAMPOS_CONDICOES = [
     "rodada_id", "mecanismo", "cenario", "intervalo_ms", "repeticoes",
@@ -98,12 +101,6 @@ def executar(
     status_por_seq: dict[int, tuple[float, dict]] = {}
     metricas_por_seq: dict[int, dict] = {}
 
-    def ao_conectar(client, userdata, flags, rc, props):
-        if rc != 0:
-            raise RuntimeError(f"falha ao conectar: {rc}")
-        client.subscribe(TOPICO_STATUS)
-        client.subscribe(TOPICO_METRICAS)
-
     def ao_mensagem(client, userdata, msg):
         try:
             dados = json.loads(msg.payload.decode("utf-8"))
@@ -114,6 +111,7 @@ def executar(
         except (TypeError, ValueError):
             return
         agora = time.monotonic()
+        dados["_recebido_em"] = agora
         if msg.topic == TOPICO_STATUS and seq not in status_por_seq:
             status_por_seq[seq] = (agora, dados)
         elif msg.topic == TOPICO_METRICAS and seq not in metricas_por_seq:
@@ -121,7 +119,7 @@ def executar(
 
     cliente = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"acumulo-{nome_mecanismo}-{cenario}")
     cliente.tls_set(ca_certs=str(CA_FILE), tls_version=ssl.PROTOCOL_TLS_CLIENT)
-    cliente.on_connect = ao_conectar
+    inscricoes = Inscricoes(cliente, [TOPICO_STATUS, TOPICO_METRICAS])
     cliente.on_message = ao_mensagem
     cliente.connect(host, port, keepalive=30)
     cliente.loop_start()
@@ -130,6 +128,7 @@ def executar(
     inicio_utc = datetime.now(timezone.utc).isoformat()
     publicado_em: dict[int, float] = {}
     try:
+        inscricoes.aguardar()
         inicio = time.monotonic()
         for i, seq in enumerate(sequencias):
             alvo = inicio + i * (intervalo_ms / 1000)
@@ -137,15 +136,18 @@ def executar(
             if espera > 0:
                 time.sleep(espera)
             publicado_em[seq] = time.monotonic()
-            cliente.publish(TOPICO_COMANDOS, payloads[seq], qos=0)
+            inscricoes.publicar(cliente, TOPICO_COMANDOS, payloads[seq])
         # cauda: tempo extra depois do ultimo publish para confirmacoes atrasadas chegarem
         time.sleep(espera_cauda_s)
+        if inscricoes.desconectado:
+            raise RuntimeError("Conexão interrompida durante a coleta")
     finally:
         cliente.loop_stop()
         cliente.disconnect()
     fim_utc = datetime.now(timezone.utc).isoformat()
 
     linhas = []
+    anterior = None
     for seq in sequencias:
         status = status_por_seq.get(seq)
         metricas = metricas_por_seq.get(seq)
@@ -162,7 +164,13 @@ def executar(
             "latencia_ms": latencia_ms,
             "resultado": status[1].get("resultado") if status else "sem_resposta",
             "motivo": status[1].get("detalhe") if status else "timeout_aguardando_confirmacao",
+            "publicado_monotonic_s": publicado_em[seq],
+            "ack_monotonic_s": status[0] if status else None,
+            "metricas_monotonic_s": metricas.get('_recebido_em') if metricas else None,
+            "intervalo_real_ms": (publicado_em[seq]-anterior)*1000 if anterior is not None else None,
+            **{k: metricas.get(k) if metricas else None for k in CAMPOS_TEMPOS},
         })
+        anterior = publicado_em[seq]
 
     condicoes = {
         "rodada_id": rodada_id, "mecanismo": nome_mecanismo, "cenario": cenario,
@@ -226,9 +234,10 @@ def main() -> None:
     ap.add_argument("--repeticoes", type=int, default=200)
     ap.add_argument("--intervalo-ms", type=float, default=None,
                      help="Padrão: 3000 ms para 'isolado', 50 ms para 'sequencia'.")
-    ap.add_argument("--espera-cauda", type=float, default=10.0,
+    ap.add_argument("--espera-cauda", type=float, default=60.0,
                      help="Segundos de espera após o último publish, para confirmações atrasadas chegarem.")
     ap.add_argument("--observacoes", default="", help="Rede/horário/qualquer coisa relevante para o registro de condições.")
+    argumentos_ambiente(ap)
     a = ap.parse_args()
 
     if not CA_FILE.is_file():
@@ -251,7 +260,7 @@ def main() -> None:
             _indice_xmss() if a.mecanismo == "xmss" else None,
         )
     condicoes["observacoes"] = a.observacoes
-    condicoes["versao_firmware"] = ""  # preencha manualmente se for relevante
+    condicoes["versao_firmware"] = a.versao_firmware
 
     csv_rodada = DADOS / f"acumulo_{a.mecanismo}_{a.cenario}_{int(time.time())}.csv"
     csv_rodada.parent.mkdir(parents=True, exist_ok=True)
@@ -261,6 +270,7 @@ def main() -> None:
         for linha in linhas:
             escritor.writerow(linha)
 
+    registrar_ambiente(csv_rodada, a, indice_xmss_inicio, _indice_xmss() if a.mecanismo == "xmss" else None)
     _anexar_csv(DADOS / "acumulo_condicoes_rodadas.csv", CAMPOS_CONDICOES, condicoes)
 
     agregados = agregar(linhas)

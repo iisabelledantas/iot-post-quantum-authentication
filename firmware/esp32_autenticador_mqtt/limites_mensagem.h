@@ -59,9 +59,15 @@ constexpr size_t TAMANHO_MAX_COMANDO =
 // PubSubClient guarda cabeçalho (até 5 B) + tópico (2 + 20 B) + payload.
 constexpr size_t FOLGA_BUFFER_MQTT = 128;
 constexpr size_t TAMANHO_BUFFER_MQTT =
-    (TAMANHO_MAX_COMANDO + FOLGA_BUFFER_MQTT > 256)
+    (TAMANHO_MAX_COMANDO + FOLGA_BUFFER_MQTT > 640)
         ? TAMANHO_MAX_COMANDO + FOLGA_BUFFER_MQTT
-        : 256;
+        : 640;
 
 static_assert(TAMANHO_BUFFER_MQTT >= TAMANHO_MAX_COMANDO + 5 + 2 + 20,
               "buffer MQTT menor que cabecalho + topico + comando");
+
+struct TemposAuth {
+  int64_t decodificacao = 0, canonizacao = 0, preparacao = 0;
+  int64_t criptografico = 0, liberacao = 0, parsing = 0;
+};
+
