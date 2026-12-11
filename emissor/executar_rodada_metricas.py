@@ -1,39 +1,34 @@
 """
-executar_rodada_metricas.py — Fase 7: roda N comandos legítimos contra o
-ESP32 real, mede a latência de confirmação no PC e agrega as métricas que o
-firmware publica por comando (tempo de verificação, heap mínimo, pico de
-pilha, tamanho da mensagem).
+executar_rodada_metricas.py — Caracterização: roda N comandos legítimos contra
+o ESP32 real, um de cada vez, mede a latência de confirmação no PC e agrega as
+métricas que o firmware publica por comando.
+
+Cada comando só é publicado depois que a confirmação e as métricas do anterior
+chegaram (ou depois do timeout), seguido da pausa `--intervalo-ms`. Para
+publicar em cadência fixa, sem esperar respostas, use
+`executar_experimento_acumulo.py`.
 
 Pré-requisito: a placa precisa estar gravada com o MECANISMO_AUTH pedido e
-RECÉM-REINICIADA (ela espera sequência > 0). Reinicie a placa entre rodadas
-de mecanismos diferentes -- esp_get_minimum_free_heap_size() reflete o heap
-mínimo desde o boot, então só assim o heap mínimo medido isola o custo do
-mecanismo desta rodada (ver roteiro da Fase 7, "possíveis dificuldades").
+RECÉM-REINICIADA (ela espera sequência > 0). `esp_get_minimum_free_heap_size()`
+reflete o heap mínimo desde o boot, por isso a placa é reiniciada antes de
+cada rodada.
 
-Uso:
-    python3 executar_rodada_metricas.py hmac --host <IP> --repeticoes 50
-    python3 executar_rodada_metricas.py ed25519 --host <IP> --repeticoes 50 --intervalo-ms 500
-    python3 executar_rodada_metricas.py mldsa44 --host <IP> --repeticoes 20
+Uso (os argumentos de ambiente obrigatórios estão em `--help`):
+    python3 executar_rodada_metricas.py {hmac|ed25519|mldsa44|falcon512|xmss} --host <IP> \
+        --repeticoes 50 --intervalo-ms 1000 --tipo-coleta principal --csv <arquivo> ...
 
-Formato de registro (uma linha por comando, CSV):
-    mecanismo, sequencia, tamanho_msg, tempo_verificacao_us, heap_min,
-    pilha_pico, latencia_ms, resultado, motivo
+CSV por comando (uma linha por comando): identificação, `tamanho_msg`,
+`tempo_verificacao_us`, `heap_min`, `pilha_pico` e os tempos por etapa
+(`parsing_us` ... `processamento_ate_ack_us`), publicados pelo ESP32 em
+`metricas/esp32-teste`; `latencia_ms` (do publish até a confirmação com o
+mesmo `seq` em `status/esp32-teste`, relógio monotônico do PC), resultado e
+instantes monotônicos de publicação, confirmação e métricas. Sem confirmação
+dentro do timeout, o comando é registrado como `sem_resposta`.
 
-- `tamanho_msg`, `tempo_verificacao_us`, `heap_min`, `pilha_pico` vêm do
-  tópico `metricas/esp32-teste`, publicado pelo ESP32 (ver
-  `firmware/esp32_autenticador_mqtt/esp32_autenticador_mqtt.ino`).
-- `latencia_ms` é medida aqui no PC: do instante do publish do comando até a
-  confirmação correspondente (mesmo `seq`) chegar em `status/esp32-teste`,
-  com timeout configurável contado como "sem resposta".
-
-Ao final, imprime e grava em um segundo CSV (agregado) a mediana, o
-percentil 95 e a proporção de comandos sem resposta da rodada -- exatamente
-os três números que o roteiro da Fase 7 pede como entregável do emissor.
-
-Este script só mede o que o roteiro pede medir; não afirma nada sobre a
-ordem de grandeza esperada (HMAC mais rápido, Ed25519 intermediário,
-ML-DSA-44 mais lento) -- isso é o que os números medidos devem, ou não,
-confirmar, e cabe à análise da Fase 9, não a este script.
+Ao final, imprime e grava em um CSV agregado a mediana, o p95
+(`statistics.quantiles`, método exclusivo) e a proporção sem resposta. Os
+metadados da sessão vão para `<csv>.ambiente.json`. No XMSS, todos os
+comandos são pré-assinados antes do primeiro envio.
 """
 
 from __future__ import annotations
@@ -49,9 +44,10 @@ import uuid
 from pathlib import Path
 
 import paho.mqtt.client as mqtt
+from sessao_experimental import Inscricoes, CAMPOS_TEMPOS, registrar_ambiente, argumentos_ambiente
 
 from matriz_ataques import canonico
-from mecanismos import MECANISMOS, carregar_chave_privada
+from mecanismos import autenticar
 
 ROOT = Path(__file__).resolve().parent.parent
 CA_FILE = ROOT / "mosquitto" / "certs" / "ca.crt"
@@ -64,18 +60,45 @@ CAMPOS_CSV = [
     "rodada_id", "mecanismo", "sequencia", "tamanho_msg",
     "tempo_verificacao_us", "heap_min", "pilha_pico",
     "latencia_ms", "resultado", "motivo",
+    "publicado_monotonic_s", "ack_monotonic_s", "metricas_monotonic_s", "intervalo_real_ms",
+    *CAMPOS_TEMPOS,
 ]
 
 
 def _payload_legitimo(nome_mecanismo: str, sequencia: int) -> bytes:
-    mecanismo = MECANISMOS[nome_mecanismo]
-    chave = carregar_chave_privada(PASTA_CHAVES, mecanismo)
     acao = "ligar" if sequencia % 2 else "desligar"
     payload_canon = canonico(acao, sequencia)
-    mac = mecanismo.assinar(chave, payload_canon)
+    # autenticar(): mesmo resultado para HMAC/Ed25519/ML-DSA-44; no XMSS
+    # persiste o índice antes de assinar (nunca reutiliza).
+    mac = autenticar(nome_mecanismo, PASTA_CHAVES, payload_canon)
     return json.dumps(
         {"acao": acao, "seq": sequencia, "mac": mac.hex()}, separators=(",", ":")
     ).encode("ascii")
+
+
+def _indice_xmss() -> int | None:
+    if not (PASTA_CHAVES / "xmss_privada.bin").is_file():
+        return None
+    from estado_xmss import status
+
+    return status(PASTA_CHAVES / "xmss_privada.bin").proximo_indice
+
+
+def _registrar_consumo_xmss(rodada_id: str, inicio: int | None, fim: int | None) -> None:
+    if inicio is None or fim is None:
+        return
+    caminho = Path(__file__).parent / "dados" / "xmss_consumo_indices.csv"
+    novo = not caminho.exists()
+    with caminho.open("a", newline="", encoding="utf-8") as arquivo:
+        campos = ["rodada_id", "tipo_coleta", "cenario", "indice_inicial",
+                  "indice_final_exclusivo", "assinaturas_reservadas"]
+        escritor = csv.DictWriter(arquivo, fieldnames=campos)
+        if novo:
+            escritor.writeheader()
+        escritor.writerow({"rodada_id": rodada_id, "tipo_coleta": "metricas",
+                           "cenario": "isolado", "indice_inicial": inicio,
+                           "indice_final_exclusivo": fim,
+                           "assinaturas_reservadas": fim - inicio})
 
 
 def executar(
@@ -85,42 +108,52 @@ def executar(
     status_fila: "queue.Queue[dict]" = queue.Queue()
     metricas_fila: "queue.Queue[dict]" = queue.Queue()
 
-    def ao_conectar(client, userdata, flags, rc, props):
-        if rc != 0:
-            raise RuntimeError(f"falha ao conectar: {rc}")
-        client.subscribe(TOPICO_STATUS)
-        client.subscribe(TOPICO_METRICAS)
-
     def ao_mensagem(client, userdata, msg):
         try:
             dados = json.loads(msg.payload.decode("utf-8"))
         except (ValueError, UnicodeDecodeError):
             return
+        dados["_recebido_em"] = time.monotonic()
         if msg.topic == TOPICO_STATUS:
             status_fila.put(dados)
         elif msg.topic == TOPICO_METRICAS:
             metricas_fila.put(dados)
 
+    # XMSS recalcula a árvore na assinatura no host. Reserve os índices e
+    # pré-assine antes de iniciar os envios para preservar a cadência medida.
+    payloads_xmss = (
+        [
+            _payload_legitimo(nome_mecanismo, sequencia_inicial + i)
+            for i in range(repeticoes)
+        ]
+        if nome_mecanismo == "xmss" else None
+    )
+
     cliente = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"rodada-{nome_mecanismo}")
     cliente.tls_set(ca_certs=str(CA_FILE), tls_version=ssl.PROTOCOL_TLS_CLIENT)
-    cliente.on_connect = ao_conectar
+    inscricoes = Inscricoes(cliente, [TOPICO_STATUS, TOPICO_METRICAS])
     cliente.on_message = ao_mensagem
     cliente.connect(host, port, keepalive=30)
     cliente.loop_start()
 
     rodada_id = uuid.uuid4().hex
     linhas: list[dict] = []
+    anterior = None
     try:
+        inscricoes.aguardar()
         for i in range(repeticoes):
             sequencia = sequencia_inicial + i
-            payload = _payload_legitimo(nome_mecanismo, sequencia)
+            payload = (
+                payloads_xmss[i] if payloads_xmss is not None
+                else _payload_legitimo(nome_mecanismo, sequencia)
+            )
             while not status_fila.empty():
                 status_fila.get_nowait()
             while not metricas_fila.empty():
                 metricas_fila.get_nowait()
 
             enviado_em = time.monotonic()
-            cliente.publish(TOPICO_COMANDOS, payload, qos=0)
+            inscricoes.publicar(cliente, TOPICO_COMANDOS, payload)
 
             status = None
             metricas = None
@@ -145,7 +178,7 @@ def executar(
                     pass
             latencia_ms = None
             if status is not None:
-                latencia_ms = round((time.monotonic() - enviado_em) * 1000, 3)
+                latencia_ms = round((status["_recebido_em"] - enviado_em) * 1000, 3)
 
             linha = {
                 "rodada_id": rodada_id,
@@ -159,6 +192,12 @@ def executar(
                 "resultado": status.get("resultado") if status else "sem_resposta",
                 "motivo": status.get("detalhe") if status else "timeout_aguardando_confirmacao",
             }
+            linha.update(publicado_monotonic_s=enviado_em,
+                         ack_monotonic_s=status.get('_recebido_em') if status else None,
+                         metricas_monotonic_s=metricas.get('_recebido_em') if metricas else None,
+                         intervalo_real_ms=(enviado_em-anterior)*1000 if anterior is not None else None)
+            linha.update({k: metricas.get(k) if metricas else None for k in CAMPOS_TEMPOS})
+            anterior = enviado_em
             linhas.append(linha)
             print(
                 f"seq={sequencia:<5} resultado={linha['resultado']:<10} "
@@ -168,6 +207,8 @@ def executar(
             )
             if intervalo_ms > 0 and i < repeticoes - 1:
                 time.sleep(intervalo_ms / 1000)
+        if inscricoes.desconectado:
+            raise RuntimeError("Conexão interrompida durante a coleta")
     finally:
         cliente.loop_stop()
         cliente.disconnect()
@@ -200,17 +241,18 @@ def agregar(linhas: list[dict]) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser(
-        description="Fase 7: roda N comandos legítimos contra o ESP32 real e agrega latência/métricas por rodada."
+        description="Roda N comandos legítimos contra o ESP32 real e agrega latência/métricas por rodada."
     )
-    ap.add_argument("mecanismo", choices=("hmac", "ed25519", "mldsa44"))
+    ap.add_argument("mecanismo", choices=("hmac", "ed25519", "mldsa44", "falcon512", "xmss"))
     ap.add_argument("--host", required=True)
     ap.add_argument("--port", type=int, default=8883)
     ap.add_argument("--sequencia-inicial", type=int, default=1)
     ap.add_argument("--repeticoes", type=int, default=50)
     ap.add_argument("--intervalo-ms", type=float, default=1000.0,
-                     help="Pausa entre comandos. Use um valor baixo para testar acumulo de espera (Fase 8).")
+                     help="Pausa depois de cada comando (após confirmação e métricas).")
     ap.add_argument("--timeout", type=float, default=8.0)
     ap.add_argument("--csv", type=Path, default=None)
+    argumentos_ambiente(ap)
     a = ap.parse_args()
 
     if not CA_FILE.is_file():
@@ -219,10 +261,18 @@ def main() -> None:
     csv_saida = a.csv or (
         Path(__file__).parent / "dados" / f"metricas_{a.mecanismo}_{int(time.time())}.csv"
     )
-    linhas = executar(
-        a.mecanismo, a.host, a.port, a.sequencia_inicial, a.repeticoes,
-        a.intervalo_ms, a.timeout, csv_saida,
-    )
+    indice_xmss_inicio = _indice_xmss() if a.mecanismo == "xmss" else None
+    try:
+        linhas = executar(
+            a.mecanismo, a.host, a.port, a.sequencia_inicial, a.repeticoes,
+            a.intervalo_ms, a.timeout, csv_saida,
+        )
+    finally:
+        if a.mecanismo == "xmss":
+            _registrar_consumo_xmss(
+                csv_saida.name, indice_xmss_inicio, _indice_xmss()
+            )
+    registrar_ambiente(csv_saida, a, indice_xmss_inicio, _indice_xmss() if a.mecanismo == "xmss" else None)
     agregados = agregar(linhas)
     print(f"\nCSV por comando: {csv_saida}")
     print(

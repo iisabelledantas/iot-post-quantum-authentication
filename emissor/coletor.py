@@ -1,29 +1,18 @@
 """
-coletor.py — Coletor de resultados da matriz de validação (registro em CSV).
-
-Critério de conclusão da tarefa ("Preparar a matriz de validação e o
-coletor"): "testar registros simulados de envio, confirmação e timeout."
+coletor.py — Coletor de resultados da matriz de ataques (registro em CSV).
 
 O coletor registra, por caso de teste (mecanismo + cenário), três eventos
 possíveis, nessa ordem:
 
-  1. `registrar_envio`       — quando o envelope foi publicado no MQTT.
+  1. `registrar_envio`       — quando o comando foi publicado no MQTT.
   2. depois, UM dos dois:
-     `registrar_confirmacao` — chegou uma Confirmacao (status/<device_id>).
+     `registrar_confirmacao` — chegou a confirmação em `status/esp32-teste`.
      `registrar_timeout`     — nenhuma confirmação chegou dentro do prazo.
 
 Cada linha do CSV final representa um caso da matriz, com o resultado
-OBSERVADO (preenchido pelos passos acima) ao lado do resultado ESPERADO
-(que já vem de `matriz_validacao.CasoTeste`), para facilitar a conferência
-manual depois (critério da tarefa seguinte do cronograma, "Registrar os 12
-resultados e conferir o CSV").
-
-Este módulo não decide, sozinho, se um resultado observado "bate" com o
-esperado -- só registra o que aconteceu. A comparação linha a linha é
-trabalho de quem lê o CSV (ou de uma tarefa futura), porque comparar
-depende de ainda não ter sido implementada a verificação de assinatura no
-firmware real (Fase 5) nem a checagem de replay -- comparar agora seria
-simular um resultado que ninguém mediu de verdade.
+OBSERVADO ao lado do resultado ESPERADO (`CasoTeste`). Este módulo só
+registra o que aconteceu; a comparação entre observado e esperado é feita
+por `executar_matriz_ataques.py`, que sai com código 1 se houver divergência.
 """
 
 from __future__ import annotations
@@ -33,7 +22,23 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from matriz_validacao import CasoTeste
+
+@dataclass(frozen=True)
+class CasoTeste:
+    """Um caso da matriz de ataques (mecanismo × cenário)."""
+
+    mecanismo: str  # "hmac" | "ed25519" | "mldsa44" | "falcon512" | "xmss"
+    cenario: str  # "legitimo" | "adulterado" | "chave_nao_autorizada" | "replay"
+    device_id: int
+    sequencia: int
+    envelope: bytes  # payload MQTT publicado (JSON com o autenticador em hex)
+    resultado_esperado: str
+    motivo_esperado: str | None
+
+    @property
+    def identificador(self) -> str:
+        """Chave curta para logs/CSV: ex. 'hmac/legitimo'."""
+        return f"{self.mecanismo}/{self.cenario}"
 
 CAMPOS_CSV = [
     "rodada_id",
@@ -70,24 +75,23 @@ class _RegistroInterno:
 
 @dataclass
 class ColetorResultados:
-    """Acumula os eventos de envio/confirmação/timeout dos 12 casos e salva em CSV.
+    """Acumula os eventos de envio/confirmação/timeout dos casos e salva em CSV.
 
-    Uso típico:
+    Uso típico (ver `executar_matriz_ataques.py`):
         coletor = ColetorResultados()
-        for caso in casos:
-            coletor.registrar_envio(caso)
-            ... publica caso.envelope no MQTT ...
-            # ao receber confirmação:
-            coletor.registrar_confirmacao(caso.mecanismo, caso.cenario, "aceito")
-            # OU, se o prazo esgotar sem resposta:
-            coletor.registrar_timeout(caso.mecanismo, caso.cenario)
-        coletor.salvar_csv(Path("dados/matriz_resultados.csv"))
+        coletor.registrar_envio(caso, rodada_id)
+        ... publica caso.envelope no MQTT ...
+        coletor.registrar_confirmacao(rodada_id, caso.mecanismo, caso.cenario,
+                                      caso.device_id, caso.sequencia, "aceito", "ligar")
+        # OU, se o prazo esgotar sem resposta:
+        coletor.registrar_timeout(rodada_id, caso.mecanismo, caso.cenario,
+                                  caso.device_id, caso.sequencia)
+        coletor.salvar_csv(Path("dados/matriz.csv"))
     """
 
-    # Chave = (mecanismo, cenario), e não (mecanismo, sequencia): o cenário
-    # "replay" reusa DE PROPÓSITO a mesma sequência do cenário "legitimo"
-    # (é o que define um replay), então sequencia sozinha não identifica um
-    # caso único da matriz -- (mecanismo, cenario) identifica.
+    # A chave inclui o identificador do caso (mecanismo/cenário), e não só a
+    # sequência: o cenário "replay" reusa DE PROPÓSITO a sequência do
+    # "legitimo" (é o que define um replay).
     _registros: dict[tuple[str, str, int, int, str], _RegistroInterno] = field(default_factory=dict)
 
     @staticmethod

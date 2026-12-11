@@ -1,0 +1,31 @@
+{
+  "mecanismo": "mldsa44",
+  "cenario": "sequencia",
+  "host": "172.20.10.2",
+  "port": 8883,
+  "sequencia_inicial": 1,
+  "repeticoes": 200,
+  "intervalo_ms": 50.0,
+  "espera_cauda": 60.0,
+  "observacoes": "mldsa44 sequencia; hotspot iPhone, PC/broker 172.20.10.2; broker pqc-mosquitto-tls (eclipse-mosquitto 2.1.4), TLS 1.2, porta 8883; mesma placa e alimenta\u00e7\u00e3o USB; placa rec\u00e9m-reiniciada",
+  "diretorio_saida": "dados/recoleta_20261210/principal",
+  "sessao": "recoleta_20261210",
+  "rede": "hotspot-iphone-172.20.10.0_28",
+  "versao_firmware": "edcd68d99723b913b8c6bce273af4afad3201667+chaves_ca_20261210_nao_commitadas;auth=3;ps=0;bin_sha256=06f62ac0f6c092ca",
+  "core_esp32": "3.3.11",
+  "bibliotecas_firmware": "PubSubClient=2.8;mldsa=0.3.0;refs=Falcon-impl-20211101,xmss-reference-171ccbd",
+  "id_chave": "mldsa44-9ed9c9374df3bd82",
+  "wifi_ps": "none",
+  "sha_hw_config": "1",
+  "tipo_coleta": "principal",
+  "python": "3.12.3",
+  "dependencias": {
+    "paho-mqtt": "2.2.0",
+    "cryptography": "51.0.0",
+    "dilithium-py": "1.5.1"
+  },
+  "commit_emissor": "edcd68d99723b913b8c6bce273af4afad3201667",
+  "registro_utc": "2026-12-11T02:09:16.787683+00:00",
+  "indice_xmss_inicio": null,
+  "indice_xmss_fim": null
+}

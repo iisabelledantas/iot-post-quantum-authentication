@@ -1,0 +1,6 @@
+rodada_csv,mecanismo,total,sem_resposta,proporcao_sem_resposta,mediana_latencia_ms,p95_latencia_ms
+metricas_hmac.csv,hmac,50,0,0.0,21.839,99.616
+metricas_ed25519.csv,ed25519,50,0,0.0,45.529,71.034
+metricas_mldsa44.csv,mldsa44,50,0,0.0,60.486,71.028
+metricas_falcon512.csv,falcon512,50,0,0.0,34.326,101.695
+metricas_xmss.csv,xmss,50,0,0.0,207.284,262.41

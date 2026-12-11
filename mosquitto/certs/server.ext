@@ -1,4 +1,4 @@
 basicConstraints=critical,CA:FALSE
 keyUsage=critical,digitalSignature,keyEncipherment
 extendedKeyUsage=serverAuth
-subjectAltName=DNS:localhost,IP:127.0.0.1,IP:172.20.10.2
+subjectAltName=DNS:localhost,IP:127.0.0.1,IP:172.20.10.2,IP:172.20.10.3,IP:172.20.10.4,IP:172.20.10.5,IP:172.20.10.6,IP:172.20.10.7,IP:172.20.10.8,IP:172.20.10.9,IP:172.20.10.10,IP:172.20.10.11,IP:172.20.10.12,IP:172.20.10.13,IP:172.20.10.14

@@ -1,29 +1,26 @@
 """
-executar_matriz_ataques.py — Envia a matriz de 4 cenários (Fase 6) a um
-ESP32 real via MQTT/TLS, para o mecanismo pedido, e grava o CSV com o
-resultado observado.
+executar_matriz_ataques.py — Envia a matriz de 4 cenários (legítimo,
+adulterado, chave não autorizada, replay) a um ESP32 real via MQTT/TLS, para
+o mecanismo pedido, e grava o CSV com o resultado observado.
 
-Generaliza `executar_matriz_hmac.py` (só HMAC) para os três mecanismos.
 Roda UM mecanismo por chamada, porque a placa só pode estar com UM
 `MECANISMO_AUTH` gravado por vez -- rode uma vez por mecanismo, reiniciando
 a placa (e recomeçando a sequência) entre uma chamada e outra.
 
 Pré-requisitos:
   - Mosquitto TLS no ar e ESP32 conectado, gravado com o firmware do
-    MECANISMO_AUTH correspondente ao --mecanismo pedido aqui;
+    MECANISMO_AUTH correspondente ao mecanismo pedido aqui;
   - ESP32 RECÉM-REINICIADO (ele espera sequência > 0; use
     --sequencia-inicial se a placa já tiver aceitado comandos antes).
 
-Uso:
-    python3 executar_matriz_ataques.py hmac --host <IP>
-    python3 executar_matriz_ataques.py ed25519 --host <IP>
-    python3 executar_matriz_ataques.py mldsa44 --host <IP>
+Uso (os argumentos de ambiente obrigatórios estão em `--help`):
+    python3 executar_matriz_ataques.py {hmac|ed25519|mldsa44|falcon512|xmss} --host <IP> ...
 
 Nada aqui é simulado: o resultado observado é o JSON que o ESP32 publica em
 `status/esp32-teste`. Sem resposta dentro do prazo, o caso vira timeout.
-Sai com código 1 se algum observado divergir do esperado. Depois de rodar
-os três mecanismos (3 chamadas, 3 CSVs), uma leitura manual dos três
-arquivos confirma as 12 combinações da Fase 6.
+Sai com código 1 se algum observado divergir do esperado. No XMSS, o caso
+legítimo e o adulterado consomem índices da chave autorizada; a chave não
+autorizada é descartável e independente.
 """
 
 from __future__ import annotations
@@ -34,13 +31,14 @@ import queue
 import ssl
 import sys
 import uuid
+import time
 from pathlib import Path
 
 import paho.mqtt.client as mqtt
+from sessao_experimental import Inscricoes, CAMPOS_TEMPOS, registrar_ambiente, argumentos_ambiente
 
-from coletor import ColetorResultados
+from coletor import CasoTeste, ColetorResultados
 from matriz_ataques import CasoFirmware, montar_casos
-from matriz_validacao import CasoTeste
 
 ROOT = Path(__file__).resolve().parent.parent
 CA_FILE = ROOT / "mosquitto" / "certs" / "ca.crt"
@@ -50,7 +48,7 @@ TOPICO_STATUS = "status/esp32-teste"
 
 
 def _csv_padrao(nome_mecanismo: str) -> Path:
-    return Path(__file__).parent / "dados" / f"matriz_resultados_{nome_mecanismo}_real.csv"
+    return Path(__file__).parent / "dados" / f"matriz_resultados_{nome_mecanismo}_{time.time_ns()}_real.csv"
 
 
 def _como_caso_teste(c: CasoFirmware) -> CasoTeste:
@@ -71,11 +69,6 @@ def executar(
 ) -> bool:
     respostas: "queue.Queue[dict]" = queue.Queue()
 
-    def ao_conectar(client, userdata, flags, rc, props):
-        if rc != 0:
-            raise RuntimeError(f"falha ao conectar: {rc}")
-        client.subscribe(TOPICO_STATUS)
-
     def ao_mensagem(client, userdata, msg):
         try:
             respostas.put(json.loads(msg.payload.decode("utf-8")))
@@ -84,22 +77,23 @@ def executar(
 
     cliente = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=f"matriz-{nome_mecanismo}")
     cliente.tls_set(ca_certs=str(CA_FILE), tls_version=ssl.PROTOCOL_TLS_CLIENT)
-    cliente.on_connect = ao_conectar
+    inscricoes = Inscricoes(cliente, [TOPICO_STATUS])
     cliente.on_message = ao_mensagem
     cliente.connect(host, port, keepalive=30)
     cliente.loop_start()
 
     coletor = ColetorResultados()
     rodada_id = uuid.uuid4().hex
-    casos = montar_casos(nome_mecanismo, sequencia_inicial, PASTA_CHAVES)
     divergencias = 0
     try:
+        inscricoes.aguardar()
+        casos = montar_casos(nome_mecanismo, sequencia_inicial, PASTA_CHAVES)
         for c in casos:
             caso = _como_caso_teste(c)
             while not respostas.empty():  # descarta sobras de rodadas anteriores
                 respostas.get_nowait()
             coletor.registrar_envio(caso, rodada_id)
-            cliente.publish(TOPICO_COMANDOS, c.payload, qos=0)
+            inscricoes.publicar(cliente, TOPICO_COMANDOS, c.payload)
             try:
                 r = respostas.get(timeout=timeout)
                 seq_resposta = int(r.get("seq", -1))
@@ -121,6 +115,8 @@ def executar(
             ok = obs == esp
             divergencias += 0 if ok else 1
             print(f"{'OK ' if ok else 'DIVERGE'} {nome_mecanismo}/{c.cenario:22} esperado={esp} observado={obs}")
+        if inscricoes.desconectado:
+            raise RuntimeError("Conexão interrompida durante a coleta")
     finally:
         cliente.loop_stop()
         cliente.disconnect()
@@ -131,19 +127,26 @@ def executar(
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Roda a matriz de ataques (Fase 6) contra o ESP32 real, um mecanismo por vez.")
-    ap.add_argument("mecanismo", choices=("hmac", "ed25519", "mldsa44"))
+    ap = argparse.ArgumentParser(description="Roda a matriz de ataques contra o ESP32 real, um mecanismo por vez.")
+    ap.add_argument("mecanismo", choices=("hmac", "ed25519", "mldsa44", "falcon512", "xmss"))
     ap.add_argument("--host", required=True, help="IP do broker (deve estar no SAN do certificado)")
     ap.add_argument("--port", type=int, default=8883)
     ap.add_argument("--sequencia-inicial", type=int, default=1,
                      help="Próxima sequência que a placa espera (1 logo após boot/reset).")
     ap.add_argument("--timeout", type=float, default=8.0)
     ap.add_argument("--csv", type=Path, default=None)
+    argumentos_ambiente(ap)
     a = ap.parse_args()
     csv_saida = a.csv or _csv_padrao(a.mecanismo)
     if not CA_FILE.is_file():
         ap.error(f"Certificado CA não encontrado: {CA_FILE}")
-    sys.exit(0 if executar(a.mecanismo, a.host, a.port, a.sequencia_inicial, a.timeout, csv_saida) else 1)
+    from executar_rodada_metricas import _indice_xmss
+    inicio = _indice_xmss() if a.mecanismo == "xmss" else None
+    try:
+        ok = executar(a.mecanismo, a.host, a.port, a.sequencia_inicial, a.timeout, csv_saida)
+    finally:
+        registrar_ambiente(csv_saida, a, inicio, _indice_xmss() if a.mecanismo == "xmss" else None)
+    sys.exit(0 if ok else 1)
 
 
 if __name__ == "__main__":

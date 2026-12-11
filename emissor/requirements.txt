@@ -1,3 +1,7 @@
+# Versões usadas na sessão do artigo: paho-mqtt 2.2.0, cryptography 51.0.0,
+# dilithium-py 1.5.1, pyserial 3.5 (Python 3.12.3).
 paho-mqtt>=2.1
 cryptography>=42.0
 dilithium-py>=1.5
+# Usado só por ferramentas/rodada_com_serial.py (reinício da placa e log serial).
+pyserial>=3.5

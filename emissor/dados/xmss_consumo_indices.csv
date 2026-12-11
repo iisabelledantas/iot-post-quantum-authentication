@@ -1,0 +1,5 @@
+rodada_id,tipo_coleta,cenario,indice_inicial,indice_final_exclusivo,assinaturas_reservadas
+smoke_xmss_none.csv,metricas,isolado,1,3,2
+metricas_xmss.csv,metricas,isolado,5,55,50
+e95f38a58dae4495abdecf2d84866067,acumulo,isolado,55,255,200
+1ce0471ff81247ae9b428c5eb6b35788,acumulo,sequencia,255,455,200

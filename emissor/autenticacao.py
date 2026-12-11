@@ -1,4 +1,10 @@
-"""Autenticadores dos exemplos do protocolo, sem dependência de MQTT."""
+"""Verificação, no PC, dos autenticadores com as chaves provisionadas na placa.
+
+Lê as chaves de `keys/chaves_para_placa.h` (a mesma fonte de `auth_keys.h`) e
+verifica MAC/assinaturas sem MQTT. Usado pelos testes offline. Para Ed25519 e
+ML-DSA-44, a verificação usa bibliotecas Python independentes do firmware;
+para Falcon-512 e XMSS, as mesmas referências C do ESP32 (via ctypes).
+"""
 
 from __future__ import annotations
 
@@ -6,20 +12,10 @@ import hashlib
 import hmac
 import re
 from pathlib import Path
-import struct
 
 ROOT = Path(__file__).resolve().parent.parent
 KEY_HEADER = ROOT / "emissor" / "keys" / "chaves_para_placa.h"
-EXAMPLES_FILE = ROOT / "emissor" / "dados" / "exemplos_autenticados.json"
-MECHANISMS = ("hmac-sha256", "ed25519", "ml-dsa-44")
-
-
-def payload_canonico(device_id: int, operacao: int, sequencia: int) -> bytes:
-    return struct.pack(">IBI", device_id, operacao, sequencia)
-
-
-def assinar_hmac(payload: bytes) -> bytes:
-    return hmac.new(load_c_array("HMAC_SEGREDO"), payload, hashlib.sha256).digest()
+MECHANISMS = ("hmac-sha256", "ed25519", "ml-dsa-44", "falcon-512", "xmss-sha2_10_256")
 
 
 def load_c_array(name: str, header: Path = KEY_HEADER) -> bytes:
@@ -64,4 +60,18 @@ def verify(mechanism: str, payload: bytes, authenticator: bytes,
             raise
         except (ValueError, TypeError):
             return False
+    # Falcon-512 e XMSS: verificação no host com a MESMA referência C do ESP32
+    # (não é uma implementação independente, ao contrário de Ed25519/ML-DSA).
+    if mechanism == "falcon-512":
+        if public_key is None:
+            raise ValueError("Falcon-512 requer chave pública")
+        from refs_c.refs_ctypes import Falcon512
+
+        return Falcon512().verificar(public_key, payload, authenticator) == 0
+    if mechanism == "xmss-sha2_10_256":
+        if public_key is None:
+            raise ValueError("XMSS requer chave pública")
+        from refs_c.refs_ctypes import XMSS
+
+        return XMSS("XMSS-SHA2_10_256").verificar(public_key, payload, authenticator) == 0
     raise ValueError(f"mecanismo desconhecido: {mechanism}")

@@ -1,0 +1,37 @@
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:4876
+ho 0 tail 12 room 4
+load:0x40078000,len:16532
+load:0x40080400,len:3500
+entry 0x400805b4
+
+=== Controle de LED por MQTT/TLS (porta 8883) ===
+[experimento] mecanismo=xmss-sha2_10_256 idf=v5.5.5
+[experimento] sha_hw_config=1
+Conectando ao Wi-Fi........[experimento] wifi_ps=none (0)
+
+Wi-Fi conectado.
+IP do ESP32: 172.20.10.6
+Sincronizando horario para validar o certificado.....
+Horario sincronizado: 2026-12-11 02:24:17
+Broker: 172.20.10.2:8883
+Conectando ao broker MQTT com TLS... conectado.
+Comando: {"acao":"ligar","seq":1}
+Use sequencias crescentes a partir de 1.
+[mqtt] comando recebido (5033 bytes)
+[mqtt] LED ligado; seq=1
+[metricas] {"mecanismo":"xmss-sha2_10_256","seq":1,"tempo_verificacao_us":102696,"heap_min":109852,"pilha_pico":3584,"tamanho_msg":5033,"parsing_us":706,"decodificacao_us":750,"canonizacao_us":3,"preparacao_us":12,"criptografico_us":101920,"liberacao_us":0,"processamento_ate_ack_us":104560}
+[mqtt] comando recebido (5036 bytes)
+[auth] autenticador invalido; comando rejeitado
+[metricas] {"mecanismo":"xmss-sha2_10_256","seq":2,"tempo_verificacao_us":100099,"heap_min":109724,"pilha_pico":3536,"tamanho_msg":5036,"parsing_us":703,"decodificacao_us":749,"canonizacao_us":2,"preparacao_us":12,"criptografico_us":99327,"liberacao_us":0,"processamento_ate_ack_us":101846}
+[mqtt] comando recebido (5033 bytes)
+[auth] autenticador invalido; comando rejeitado
+[metricas] {"mecanismo":"xmss-sha2_10_256","seq":2,"tempo_verificacao_us":105151,"heap_min":109724,"pilha_pico":3536,"tamanho_msg":5033,"parsing_us":699,"decodificacao_us":755,"canonizacao_us":1,"preparacao_us":13,"criptografico_us":104374,"liberacao_us":0,"processamento_ate_ack_us":106887}
+[mqtt] comando recebido (5033 bytes)
+[mqtt] sequencia <= ultima aceita (1); rejeitado (replay ou fora de ordem)
+[metricas] {"mecanismo":"xmss-sha2_10_256","seq":1,"tempo_verificacao_us":102662,"heap_min":109724,"pilha_pico":3536,"tamanho_msg":5033,"parsing_us":703,"decodificacao_us":752,"canonizacao_us":1,"preparacao_us":12,"criptografico_us":101888,"liberacao_us":0,"processamento_ate_ack_us":104449}

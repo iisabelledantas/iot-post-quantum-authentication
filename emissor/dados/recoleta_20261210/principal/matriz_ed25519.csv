@@ -1,0 +1,5 @@
+rodada_id,caso_id,mecanismo,cenario,device_id,sequencia,tamanho_envelope_bytes,resultado_esperado,motivo_esperado,enviado_em,confirmado_em,latencia_ms,resultado_observado,motivo_observado
+1e0acc37f8c8402f912c3039aa9dbef5,ed25519/legitimo,ed25519,legitimo,1,1,161,aceito,ligar,1796953278.691282,1796953278.7424746,51.193,aceito,ligar
+1e0acc37f8c8402f912c3039aa9dbef5,ed25519/adulterado,ed25519,adulterado,1,2,164,rejeitado,autenticacao-invalida,1796953278.7425413,1796953278.7960627,53.521,rejeitado,autenticacao-invalida
+1e0acc37f8c8402f912c3039aa9dbef5,ed25519/chave_nao_autorizada,ed25519,chave_nao_autorizada,1,2,161,rejeitado,autenticacao-invalida,1796953278.7961516,1796953278.8649757,68.824,rejeitado,autenticacao-invalida
+1e0acc37f8c8402f912c3039aa9dbef5,ed25519/replay,ed25519,replay,1,1,161,rejeitado,sequencia-invalida,1796953278.8650227,1796953278.9052875,40.265,rejeitado,sequencia-invalida

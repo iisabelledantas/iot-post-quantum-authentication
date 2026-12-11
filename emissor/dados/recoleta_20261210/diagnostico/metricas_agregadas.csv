@@ -1,0 +1,7 @@
+rodada_csv,mecanismo,total,sem_resposta,proporcao_sem_resposta,mediana_latencia_ms,p95_latencia_ms
+smoke_hmac_min_modem.csv,hmac,2,0,0.0,175.345,283.569
+smoke_hmac_none.csv,hmac,2,0,0.0,39.012,64.489
+smoke_ed25519_none.csv,ed25519,2,0,0.0,45.282,55.507
+smoke_mldsa44_none.csv,mldsa44,2,0,0.0,69.047,75.354
+smoke_falcon512_none.csv,falcon512,2,0,0.0,30.897,39.044
+smoke_xmss_none.csv,xmss,2,0,0.0,191.522,255.539

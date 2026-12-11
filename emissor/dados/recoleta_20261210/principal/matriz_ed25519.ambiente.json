@@ -1,0 +1,27 @@
+{
+  "mecanismo": "ed25519",
+  "host": "172.20.10.2",
+  "port": 8883,
+  "sequencia_inicial": 1,
+  "timeout": 8.0,
+  "csv": "dados/recoleta_20261210/principal/matriz_ed25519.csv",
+  "sessao": "recoleta_20261210",
+  "rede": "hotspot-iphone-172.20.10.0_28",
+  "versao_firmware": "edcd68d99723b913b8c6bce273af4afad3201667+chaves_ca_20261210_nao_commitadas;auth=2;ps=0;bin_sha256=8694d34a4ca0e752",
+  "core_esp32": "3.3.11",
+  "bibliotecas_firmware": "PubSubClient=2.8;mldsa=0.3.0;refs=Falcon-impl-20211101,xmss-reference-171ccbd",
+  "id_chave": "ed25519-5f47586b4dfc1356",
+  "wifi_ps": "none",
+  "sha_hw_config": "1",
+  "tipo_coleta": "principal",
+  "python": "3.12.3",
+  "dependencias": {
+    "paho-mqtt": "2.2.0",
+    "cryptography": "51.0.0",
+    "dilithium-py": "1.5.1"
+  },
+  "commit_emissor": "edcd68d99723b913b8c6bce273af4afad3201667",
+  "registro_utc": "2026-12-11T01:41:19.916911+00:00",
+  "indice_xmss_inicio": null,
+  "indice_xmss_fim": null
+}

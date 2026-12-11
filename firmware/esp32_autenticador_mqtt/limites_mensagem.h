@@ -6,8 +6,10 @@
 //   Ed25519      = 64 B ->  128 chars
 //   ML-DSA-44    = 2420 B -> 4840 chars (envelope > 2,4 KB: o buffer padrão
 //                            do PubSubClient, 256 B, não comporta isso)
+//   Falcon-512   = 666 B  -> 1332 chars (formato PADDED, tamanho fixo)
+//   XMSS         = 2500 B -> 5000 chars (XMSS-SHA2_10_256)
 //
-// Os três mecanismos têm verificação implementada no firmware (Fase 5),
+// Os cinco mecanismos têm verificação implementada no firmware,
 // selecionados em tempo de compilação por MECANISMO_AUTH.
 #pragma once
 #include <stddef.h>
@@ -15,6 +17,9 @@
 #define MECANISMO_HMAC_SHA256 1
 #define MECANISMO_ED25519 2
 #define MECANISMO_MLDSA44 3
+// Falcon-512 / XMSS: referências C em src/falcon e src/xmss.
+#define MECANISMO_FALCON512 4
+#define MECANISMO_XMSS 5
 
 #ifndef MECANISMO_AUTH
 #define MECANISMO_AUTH MECANISMO_MLDSA44
@@ -29,6 +34,12 @@ constexpr size_t AUTENTICADOR_BYTES = 64;
 #elif MECANISMO_AUTH == MECANISMO_MLDSA44
 constexpr size_t AUTENTICADOR_BYTES = 2420;
 #define MECANISMO_NOME "ml-dsa-44"
+#elif MECANISMO_AUTH == MECANISMO_FALCON512
+constexpr size_t AUTENTICADOR_BYTES = 666;
+#define MECANISMO_NOME "falcon-512"
+#elif MECANISMO_AUTH == MECANISMO_XMSS
+constexpr size_t AUTENTICADOR_BYTES = 2500;
+#define MECANISMO_NOME "xmss-sha2_10_256"
 #else
 #error "MECANISMO_AUTH desconhecido"
 #endif
@@ -47,9 +58,15 @@ constexpr size_t TAMANHO_MAX_COMANDO =
 // PubSubClient guarda cabeçalho (até 5 B) + tópico (2 + 20 B) + payload.
 constexpr size_t FOLGA_BUFFER_MQTT = 128;
 constexpr size_t TAMANHO_BUFFER_MQTT =
-    (TAMANHO_MAX_COMANDO + FOLGA_BUFFER_MQTT > 256)
+    (TAMANHO_MAX_COMANDO + FOLGA_BUFFER_MQTT > 640)
         ? TAMANHO_MAX_COMANDO + FOLGA_BUFFER_MQTT
-        : 256;
+        : 640;
 
 static_assert(TAMANHO_BUFFER_MQTT >= TAMANHO_MAX_COMANDO + 5 + 2 + 20,
               "buffer MQTT menor que cabecalho + topico + comando");
+
+struct TemposAuth {
+  int64_t decodificacao = 0, canonizacao = 0, preparacao = 0;
+  int64_t criptografico = 0, liberacao = 0, parsing = 0;
+};
+

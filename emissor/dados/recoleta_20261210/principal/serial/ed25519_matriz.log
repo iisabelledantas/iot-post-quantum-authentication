@@ -1,0 +1,37 @@
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:4876
+ho 0 tail 12 room 4
+load:0x40078000,len:16532
+load:0x40080400,len:3500
+entry 0x400805b4
+
+=== Controle de LED por MQTT/TLS (porta 8883) ===
+[experimento] mecanismo=ed25519 idf=v5.5.5
+[experimento] sha_hw_config=1
+Conectando ao Wi-Fi...[experimento] wifi_ps=none (0)
+
+Wi-Fi conectado.
+IP do ESP32: 172.20.10.6
+Sincronizando horario para validar o certificado........
+Horario sincronizado: 2026-12-11 01:41:16
+Broker: 172.20.10.2:8883
+Conectando ao broker MQTT com TLS... conectado.
+Comando: {"acao":"ligar","seq":1}
+Use sequencias crescentes a partir de 1.
+[mqtt] comando recebido (161 bytes)
+[mqtt] LED ligado; seq=1
+[metricas] {"mecanismo":"ed25519","seq":1,"tempo_verificacao_us":23594,"heap_min":127528,"pilha_pico":4876,"tamanho_msg":161,"parsing_us":58,"decodificacao_us":24,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":23560,"liberacao_us":0,"processamento_ate_ack_us":24939}
+[mqtt] comando recebido (164 bytes)
+[auth] autenticador invalido; comando rejeitado
+[metricas] {"mecanismo":"ed25519","seq":2,"tempo_verificacao_us":24141,"heap_min":127528,"pilha_pico":4876,"tamanho_msg":164,"parsing_us":57,"decodificacao_us":24,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":24108,"liberacao_us":0,"processamento_ate_ack_us":25407}
+[mqtt] comando recebido (161 bytes)
+[auth] autenticador invalido; comando rejeitado
+[metricas] {"mecanismo":"ed25519","seq":2,"tempo_verificacao_us":24040,"heap_min":127528,"pilha_pico":4876,"tamanho_msg":161,"parsing_us":61,"decodificacao_us":24,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":24007,"liberacao_us":0,"processamento_ate_ack_us":25319}
+[mqtt] comando recebido (161 bytes)
+[mqtt] sequencia <= ultima aceita (1); rejeitado (replay ou fora de ordem)
+[metricas] {"mecanismo":"ed25519","seq":1,"tempo_verificacao_us":23403,"heap_min":127528,"pilha_pico":4876,"tamanho_msg":161,"parsing_us":57,"decodificacao_us":24,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":23370,"liberacao_us":0,"processamento_ate_ack_us":24713}

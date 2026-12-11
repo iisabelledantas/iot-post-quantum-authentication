@@ -1,0 +1,31 @@
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:4876
+ho 0 tail 12 room 4
+load:0x40078000,len:16532
+load:0x40080400,len:3500
+entry 0x400805b4
+
+=== Controle de LED por MQTT/TLS (porta 8883) ===
+[experimento] mecanismo=hmac-sha256 idf=v5.5.5
+[experimento] sha_hw_config=1
+Conectando ao Wi-Fi...[experimento] wifi_ps=min_modem (1)
+
+Wi-Fi conectado.
+IP do ESP32: 172.20.10.6
+Sincronizando horario para validar o certificado..........
+Horario sincronizado: 2026-12-10 14:12:45
+Broker: 172.20.10.2:8883
+Conectando ao broker MQTT com TLS... conectado.
+Comando: {"acao":"ligar","seq":1}
+Use sequencias crescentes a partir de 1.
+[mqtt] comando recebido (97 bytes)
+[mqtt] LED ligado; seq=1
+[metricas] {"mecanismo":"hmac-sha256","seq":1,"tempo_verificacao_us":839,"heap_min":122908,"pilha_pico":4864,"tamanho_msg":97,"parsing_us":54,"decodificacao_us":14,"canonizacao_us":3,"preparacao_us":156,"criptografico_us":637,"liberacao_us":19,"processamento_ate_ack_us":2125}
+[mqtt] comando recebido (100 bytes)
+[mqtt] LED desligado; seq=2
+[metricas] {"mecanismo":"hmac-sha256","seq":2,"tempo_verificacao_us":725,"heap_min":122908,"pilha_pico":4864,"tamanho_msg":100,"parsing_us":44,"decodificacao_us":13,"canonizacao_us":4,"preparacao_us":116,"criptografico_us":569,"liberacao_us":17,"processamento_ate_ack_us":1969}

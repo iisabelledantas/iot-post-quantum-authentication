@@ -1,9 +1,8 @@
 """
-matriz_ataques.py — Matriz de validação da Fase 6 para o FIRMWARE REAL,
-generalizada para os três mecanismos (HMAC-SHA-256, Ed25519, ML-DSA-44).
+matriz_ataques.py — Monta os casos da matriz de ataques para o firmware real,
+nos cinco mecanismos (HMAC-SHA-256, Ed25519, ML-DSA-44, Falcon-512 e XMSS).
 
-Substitui/generaliza `matriz_firmware_hmac.py` (que cobria só HMAC). O
-formato de mensagem é o JSON real que o firmware lê: `{"acao","seq","mac"}`,
+O formato de mensagem é o JSON real que o firmware lê: `{"acao","seq","mac"}`,
 MAC/assinatura sobre o payload canônico `>IBI` (device_id fixo = 1).
 
 Ordem de checagem no firmware (importa para o resultado esperado -- ver
@@ -12,7 +11,7 @@ esp32_autenticador_mqtt.ino):
   1. formato JSON                 -> "formato-invalido"      (não testado aqui)
   2. autenticador (HMAC/assinatura) -> "autenticacao-invalida" (não consome sequência)
   3. sequência <= ultima aceita     -> "sequencia-invalida"
-     (Fase 6: o firmware rejeita <=, não exige EXATAMENTE +1 -- tolera uma
+     (o firmware rejeita <=, não exige EXATAMENTE +1 -- tolera uma
      mensagem legítima perdida no meio do caminho sem travar o sistema.)
 
 Os 4 cenários, por mecanismo:
@@ -45,7 +44,7 @@ from pathlib import Path
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from dilithium_py.ml_dsa import ML_DSA_44
 
-from mecanismos import MECANISMOS, carregar_chave_privada
+from mecanismos import MECANISMOS, autenticar
 
 DEVICE_ID_FIRMWARE = 1  # fixo no verificarAutenticador() do .ino
 CENARIOS = ("legitimo", "adulterado", "chave_nao_autorizada", "replay")
@@ -76,9 +75,8 @@ def _chave_nao_autorizada(nome_mecanismo: str) -> bytes:
     """Gera uma chave/segredo INDEPENDENTE da chave provisionada na placa.
 
     Não é uma variação da chave certa -- é um par/segredo novo, gerado do
-    zero a cada chamada, exatamente como o roteiro da Fase 6 pede ("é
-    importante que esse par 'errado' seja gerado de forma independente, não
-    apenas uma variação da chave correta").
+    zero a cada chamada, para que a rejeição não dependa de uma relação
+    qualquer com a chave correta.
     """
     if nome_mecanismo == "hmac":
         return os.urandom(32)
@@ -87,6 +85,19 @@ def _chave_nao_autorizada(nome_mecanismo: str) -> bytes:
     if nome_mecanismo == "mldsa44":
         _pk_independente, sk_independente = ML_DSA_44.keygen()
         return sk_independente
+    if nome_mecanismo == "falcon512":
+        from refs_c.refs_ctypes import Falcon512
+
+        sk_independente, _pk_independente = Falcon512().gerar_chaves()
+        return sk_independente
+    if nome_mecanismo == "xmss":
+        # Par XMSS novo e descartável: assina uma vez só e é jogado fora,
+        # então não há índice a persistir.
+        from estado_xmss import NOME_PARAMETRO
+        from refs_c.refs_ctypes import XMSS
+
+        sk_independente, _pk_independente = XMSS(NOME_PARAMETRO).gerar_chaves()
+        return bytes(sk_independente)
     raise ValueError(f"mecanismo desconhecido: {nome_mecanismo!r}")
 
 
@@ -103,19 +114,21 @@ def montar_casos(
     if nome_mecanismo not in MECANISMOS:
         raise ValueError(f"mecanismo desconhecido: {nome_mecanismo!r} (opcoes: {sorted(MECANISMOS)})")
     mecanismo = MECANISMOS[nome_mecanismo]
-    chave_certa = carregar_chave_privada(pasta_chaves, mecanismo)
     n = sequencia_inicial
 
+    # Assinaturas com a chave CERTA passam por autenticar(): idêntico para
+    # HMAC/Ed25519/ML-DSA-44/Falcon-512 e, no XMSS, persiste o índice antes
+    # de assinar (cada chamada consome um índice da chave provisionada).
     # --- legitimo ---
     payload_legitimo = canonico("ligar", n)
-    mac_legitimo = mecanismo.assinar(chave_certa, payload_legitimo)
+    mac_legitimo = autenticar(nome_mecanismo, pasta_chaves, payload_legitimo)
     legitimo = _json("ligar", n, mac_legitimo.hex())
 
     # --- adulterado: assina "ligar", mas envia "desligar" no JSON. A
     # assinatura foi calculada sobre um payload canônico diferente do que o
     # firmware vai reconstruir a partir do JSON recebido, então não bate. ---
     payload_assinado_adulterado = canonico("ligar", n + 1)
-    mac_adulterado = mecanismo.assinar(chave_certa, payload_assinado_adulterado)
+    mac_adulterado = autenticar(nome_mecanismo, pasta_chaves, payload_assinado_adulterado)
     adulterado = _json("desligar", n + 1, mac_adulterado.hex())
 
     # --- chave_nao_autorizada: payload correto, assinado com uma chave
