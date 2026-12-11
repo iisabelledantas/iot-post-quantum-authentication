@@ -1,0 +1,5 @@
+rodada_id,caso_id,mecanismo,cenario,device_id,sequencia,tamanho_envelope_bytes,resultado_esperado,motivo_esperado,enviado_em,confirmado_em,latencia_ms,resultado_observado,motivo_observado
+151f25c0cf554b449732d53cd428a998,falcon512/legitimo,falcon512,legitimo,1,1,1365,aceito,ligar,1796954999.473061,1796954999.5189486,45.887,aceito,ligar
+151f25c0cf554b449732d53cd428a998,falcon512/adulterado,falcon512,adulterado,1,2,1368,rejeitado,autenticacao-invalida,1796954999.5190544,1796954999.5690765,50.022,rejeitado,autenticacao-invalida
+151f25c0cf554b449732d53cd428a998,falcon512/chave_nao_autorizada,falcon512,chave_nao_autorizada,1,2,1365,rejeitado,autenticacao-invalida,1796954999.5691369,1796954999.613627,44.49,rejeitado,autenticacao-invalida
+151f25c0cf554b449732d53cd428a998,falcon512/replay,falcon512,replay,1,1,1365,rejeitado,sequencia-invalida,1796954999.613697,1796954999.665774,52.077,rejeitado,sequencia-invalida

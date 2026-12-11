@@ -1,0 +1,5 @@
+rodada_id,caso_id,mecanismo,cenario,device_id,sequencia,tamanho_envelope_bytes,resultado_esperado,motivo_esperado,enviado_em,confirmado_em,latencia_ms,resultado_observado,motivo_observado
+6fcbca9145194e2dac5106849d9d20ae,mldsa44/legitimo,mldsa44,legitimo,1,1,4873,aceito,ligar,1796954127.9031477,1796954127.9686856,65.538,aceito,ligar
+6fcbca9145194e2dac5106849d9d20ae,mldsa44/adulterado,mldsa44,adulterado,1,2,4876,rejeitado,autenticacao-invalida,1796954127.9687376,1796954128.0467892,78.052,rejeitado,autenticacao-invalida
+6fcbca9145194e2dac5106849d9d20ae,mldsa44/chave_nao_autorizada,mldsa44,chave_nao_autorizada,1,2,4873,rejeitado,autenticacao-invalida,1796954128.0468824,1796954128.1240149,77.132,rejeitado,autenticacao-invalida
+6fcbca9145194e2dac5106849d9d20ae,mldsa44/replay,mldsa44,replay,1,1,4873,rejeitado,sequencia-invalida,1796954128.124092,1796954128.1923969,68.305,rejeitado,sequencia-invalida

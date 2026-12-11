@@ -1,155 +1,0 @@
-# spike_xmss  fqbn=esp32:esp32:esp32  porta=/dev/ttyUSB0  data=2026-12-02T23:21:49-03:00
-# git=5c7b84f  arduino-cli  Version: 1.5.1 Commit: 01f3d4f2b Date: 2026-06-05T10:22:17Z
-# core: esp32:esp32 3.3.11    3.3.12 esp32
-## compilação
-Sketch uses 294296 bytes (22%) of program storage space. Maximum is 1310720 bytes.
-Global variables use 27140 bytes (8%) of dynamic memory, leaving 300540 bytes for local variables. Maximum is 327680 bytes.
-esptool v5.3.1
-Serial port /dev/ttyUSB0:
-Connecting....
-Connected to ESP32 on /dev/ttyUSB0:
-Chip type:          ESP32-D0WD-V3 (revision v3.1)
-Features:           Wi-Fi, BT, Dual Core + LP Core, 240MHz, Vref calibration in eFuse, Coding Scheme None
-Crystal frequency:  40MHz
-MAC:                64:b7:08:d2:ed:54
-
-Uploading stub flasher...
-Running stub flasher...
-Stub flasher running.
-Changing baud rate to 921600...
-Changed.
-
-Configuring flash size...
-
-Writing '/tmp/tmp.KWcXmz0uac/spike_xmss.ino.bootloader.bin' at 0x00001000...
-Flash will be erased from 0x00001000 to 0x00007fff...
-Compressed 24992 bytes to 16001...
-Writing at 0x00001000 [                              ]   0.0% 0/16001 bytes... 
-Writing at 0x000071a0 [==============================] 100.0% 16001/16001 bytes... 
-Wrote 24992 bytes (16001 compressed) at 0x00001000 in 0.7 seconds (299.2 kbit/s).
-Verifying written data...
-Hash of data verified.
-
-Writing '/tmp/tmp.KWcXmz0uac/spike_xmss.ino.partitions.bin' at 0x00008000...
-Flash will be erased from 0x00008000 to 0x00008fff...
-Compressed 3072 bytes to 146...
-Writing at 0x00008000 [                              ]   0.0% 0/146 bytes... 
-Writing at 0x00008c00 [==============================] 100.0% 146/146 bytes... 
-Wrote 3072 bytes (146 compressed) at 0x00008000 in 0.1 seconds (336.7 kbit/s).
-Verifying written data...
-Hash of data verified.
-
-Writing '/home/inteli/.arduino15/packages/esp32/hardware/esp32/3.3.11/tools/partitions/boot_app0.bin' at 0x0000e000...
-Flash will be erased from 0x0000e000 to 0x0000ffff...
-Compressed 8192 bytes to 47...
-Writing at 0x0000e000 [                              ]   0.0% 0/47 bytes... 
-Writing at 0x00010000 [==============================] 100.0% 47/47 bytes... 
-Wrote 8192 bytes (47 compressed) at 0x0000e000 in 0.1 seconds (464.0 kbit/s).
-Verifying written data...
-Hash of data verified.
-
-Writing '/tmp/tmp.KWcXmz0uac/spike_xmss.ino.bin' at 0x00010000...
-Flash will be erased from 0x00010000 to 0x00057fff...
-Compressed 294448 bytes to 171722...
-Writing at 0x00010000 [                              ]   0.0% 0/171722 bytes... 
-Writing at 0x00019d71 [=>                            ]   9.5% 16384/171722 bytes... 
-Writing at 0x000260f7 [====>                         ]  19.1% 32768/171722 bytes... 
-Writing at 0x0002b79f [=======>                      ]  28.6% 49152/171722 bytes... 
-Writing at 0x00031485 [==========>                   ]  38.2% 65536/171722 bytes... 
-Writing at 0x000369d6 [=============>                ]  47.7% 81920/171722 bytes... 
-Writing at 0x0003bdb9 [================>             ]  57.2% 98304/171722 bytes... 
-Writing at 0x0004126f [===================>          ]  66.8% 114688/171722 bytes... 
-Writing at 0x00046afb [=====================>        ]  76.3% 131072/171722 bytes... 
-Writing at 0x0004d126 [========================>     ]  85.9% 147456/171722 bytes... 
-Writing at 0x000550a6 [===========================>  ]  95.4% 163840/171722 bytes... 
-Writing at 0x00057e30 [==============================] 100.0% 171722/171722 bytes... 
-Wrote 294448 bytes (171722 compressed) at 0x00010000 in 2.5 seconds (924.9 kbit/s).
-Verifying written data...
-Hash of data verified.
-
-Hard resetting via RTS pin...
-New upload port: /dev/ttyUSB0 (serial)
-## serial (32s, a partir de um reset)
-ets Jul 29 2019 12:21:46
-
-rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
-configsip: 0, SPIWP:0xee
-clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
-mode:DIO, clock div:1
-load:0x3fff0030,len:4876
-ho 0 tail 12 room 4
-load:0x40078000,len:16532
-load:0x40080400,len:3500
-entry 0x400805b4
-
-SPIKE_INICIO xmss (XMSS-SHA2_10_256) rodada=1
-INFO oid=0x00000001 pk=68 sig=2500 (params.sig_bytes=2500)
-INFO loop_stack_size=8192
-MEM antes heap_livre=258884 heap_min=226896 stack_hwm=6528
-CASO valido                 ret=0 resultado=ACEITA esperado=ACEITA -> OK
-CASO payload_adulterado     ret=-1 resultado=REJEITA esperado=REJEITA -> OK
-CASO assinatura_adulterada  ret=-1 resultado=REJEITA esperado=REJEITA -> OK
-CASO chave_nao_autorizada   ret=-1 resultado=REJEITA esperado=REJEITA -> OK
-MEM depois heap_livre=258776 heap_min=226896 stack_hwm=3680
-RESUMO 4/4 casos OK
-SPIKE_FIM
-
-SPIKE_INICIO xmss (XMSS-SHA2_10_256) rodada=2
-INFO oid=0x00000001 pk=68 sig=2500 (params.sig_bytes=2500)
-INFO loop_stack_size=8192
-MEM antes heap_livre=258776 heap_min=226896 stack_hwm=3680
-CASO valido                 ret=0 resultado=ACEITA esperado=ACEITA -> OK
-CASO payload_adulterado     ret=-1 resultado=REJEITA esperado=REJEITA -> OK
-CASO assinatura_adulterada  ret=-1 resultado=REJEITA esperado=REJEITA -> OK
-CASO chave_nao_autorizada   ret=-1 resultado=REJEITA esperado=REJEITA -> OK
-MEM depois heap_livre=258776 heap_min=226896 stack_hwm=3680
-RESUMO 4/4 casos OK
-SPIKE_FIM
-
-SPIKE_INICIO xmss (XMSS-SHA2_10_256) rodada=3
-INFO oid=0x00000001 pk=68 sig=2500 (params.sig_bytes=2500)
-INFO loop_stack_size=8192
-MEM antes heap_livre=258776 heap_min=226896 stack_hwm=3680
-CASO valido                 ret=0 resultado=ACEITA esperado=ACEITA -> OK
-CASO payload_adulterado     ret=-1 resultado=REJEITA esperado=REJEITA -> OK
-CASO assinatura_adulterada  ret=-1 resultado=REJEITA esperado=REJEITA -> OK
-CASO chave_nao_autorizada   ret=-1 resultado=REJEITA esperado=REJEITA -> OK
-MEM depois heap_livre=258776 heap_min=226896 stack_hwm=3680
-RESUMO 4/4 casos OK
-SPIKE_FIM
-
-SPIKE_INICIO xmss (XMSS-SHA2_10_256) rodada=4
-INFO oid=0x00000001 pk=68 sig=2500 (params.sig_bytes=2500)
-INFO loop_stack_size=8192
-MEM antes heap_livre=258776 heap_min=226896 stack_hwm=3680
-CASO valido                 ret=0 resultado=ACEITA esperado=ACEITA -> OK
-CASO payload_adulterado     ret=-1 resultado=REJEITA esperado=REJEITA -> OK
-CASO assinatura_adulterada  ret=-1 resultado=REJEITA esperado=REJEITA -> OK
-CASO chave_nao_autorizada   ret=-1 resultado=REJEITA esperado=REJEITA -> OK
-MEM depois heap_livre=258776 heap_min=226896 stack_hwm=3680
-RESUMO 4/4 casos OK
-SPIKE_FIM
-
-SPIKE_INICIO xmss (XMSS-SHA2_10_256) rodada=5
-INFO oid=0x00000001 pk=68 sig=2500 (params.sig_bytes=2500)
-INFO loop_stack_size=8192
-MEM antes heap_livre=258776 heap_min=226896 stack_hwm=3680
-CASO valido                 ret=0 resultado=ACEITA esperado=ACEITA -> OK
-CASO payload_adulterado     ret=-1 resultado=REJEITA esperado=REJEITA -> OK
-CASO assinatura_adulterada  ret=-1 resultado=REJEITA esperado=REJEITA -> OK
-CASO chave_nao_autorizada   ret=-1 resultado=REJEITA esperado=REJEITA -> OK
-MEM depois heap_livre=258776 heap_min=226896 stack_hwm=3680
-RESUMO 4/4 casos OK
-SPIKE_FIM
-
-SPIKE_INICIO xmss (XMSS-SHA2_10_256) rodada=6
-INFO oid=0x00000001 pk=68 sig=2500 (params.sig_bytes=2500)
-INFO loop_stack_size=8192
-MEM antes heap_livre=258776 heap_min=226896 stack_hwm=3680
-CASO valido                 ret=0 resultado=ACEITA esperado=ACEITA -> OK
-CASO payload_adulterado     ret=-1 resultado=REJEITA esperado=REJEITA -> OK
-CASO assinatura_adulterada  ret=-1 resultado=REJEITA esperado=REJEITA -> OK
-CASO chave_nao_autorizada   ret=-1 resultado=REJEITA esperado=REJEITA -> OK
-MEM depois heap_livre=258776 heap_min=226896 stack_hwm=3680
-RESUMO 4/4 casos OK
-SPIKE_FIM

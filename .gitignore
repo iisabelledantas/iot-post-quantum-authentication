@@ -30,3 +30,12 @@ build/
 emissor/keys/xmss_indices_usados.log
 emissor/keys/*.lock
 emissor/keys/*.tmp
+
+# LaTeX (artigo)
+*.aux
+*.bbl
+*.blg
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk

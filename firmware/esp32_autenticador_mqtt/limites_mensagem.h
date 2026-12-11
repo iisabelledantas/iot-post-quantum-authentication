@@ -9,9 +9,8 @@
 //   Falcon-512   = 666 B  -> 1332 chars (formato PADDED, tamanho fixo)
 //   XMSS         = 2500 B -> 5000 chars (XMSS-SHA2_10_256)
 //
-// Os cinco mecanismos têm verificação implementada no firmware (HMAC,
-// Ed25519 e ML-DSA-44 na Fase 5; Falcon-512 e XMSS na etapa 4 da análise
-// de viabilidade), selecionados em tempo de compilação por MECANISMO_AUTH.
+// Os cinco mecanismos têm verificação implementada no firmware,
+// selecionados em tempo de compilação por MECANISMO_AUTH.
 #pragma once
 #include <stddef.h>
 

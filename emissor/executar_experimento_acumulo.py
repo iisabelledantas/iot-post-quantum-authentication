@@ -1,52 +1,43 @@
 """
-executar_experimento_acumulo.py — Fase 8: roda uma combinação (mecanismo ×
-cenário) da matriz de experimentos formal contra o ESP32 real.
+executar_experimento_acumulo.py — Rodada de latência para uma combinação
+(mecanismo × cenário) contra o ESP32 real.
 
-Diferença importante em relação a `executar_rodada_metricas.py` (Fase 7):
-aquele script publica o próximo comando só DEPOIS de receber a confirmação
-do anterior (ou estourar o timeout) -- então nunca testa de verdade o que a
-hipótese do artigo pede. Aqui os comandos são publicados em um CALENDÁRIO
-FIXO (a cada `--intervalo-ms`), sem esperar a confirmação do anterior antes
-de publicar o próximo. A latência de cada comando continua sendo medida do
-PRÓPRIO publish até a PRÓPRIA confirmação (correlacionado por `seq`) -- um
-acúmulo real de espera aparece como latência CRESCENTE ao longo da rodada
-no cenário "sequencia", não só como uma média maior.
+Diferente de `executar_rodada_metricas.py`, que publica o próximo comando só
+depois da confirmação do anterior, aqui os comandos são publicados em um
+CALENDÁRIO FIXO (a cada `--intervalo-ms`), sem esperar confirmações. A latência
+de cada comando é medida do PRÓPRIO publish até a PRÓPRIA confirmação
+(correlacionada por `seq`); um acúmulo de espera aparece como latência
+CRESCENTE ao longo da rodada.
 
-Dois cenários (roteiro da Fase 8):
-  isolado   -- intervalo longo (ex.: 3000 ms), bem acima de qualquer round-trip
-               observado, para que cada comando seja processado isoladamente.
-  sequencia -- intervalo curto (ex.: 50 ms ou 10 ms), para observar acúmulo.
+Cenários usados no artigo:
+  isolado   -- 200 publicações a cada 3000 ms;
+  sequencia -- 200 publicações a cada 50 ms.
+Em ambos, o emissor aguarda `--espera-cauda` (60 s) após o último publish para
+não descartar confirmações tardias. Todos os comandos são pré-assinados antes
+do primeiro envio, para que o custo de assinatura não altere a cadência (no
+XMSS, isso consome os índices antes da publicação).
 
-ATENÇÃO (honestidade sobre o que isto mede): nas rodadas de 50 comandos da
-Fase 7, a latência de rede sozinha já variou de ~43 ms a ~2520 ms (ver
-`docs/notas_instrumentacao_metricas.md`) -- bem maior que o tempo de verificação criptográfica
-de qualquer mecanismo (0,7-24 ms). Um intervalo "curto" do tamanho do tempo
-de verificação (dezenas de ms) é, portanto, MUITO menor que o round-trip
-típico nesta rede -- o que significa que o cenário "sequencia" tende a
-estressar sobretudo a pilha de rede/MQTT/Wi-Fi e o processamento
-sequencial do `loop()` do ESP32, não isoladamente o custo da criptografia.
-Isso não invalida o experimento (é exatamente o comportamento ponta a ponta
-que o artigo quer caracterizar), mas a interpretação na Fase 9 precisa
-deixar essa ressalva explícita, em vez de atribuir toda a diferença entre
-mecanismos só ao tempo de verificação.
+A latência ponta a ponta inclui rede, broker, Wi-Fi e o processamento
+sequencial do `loop()` do ESP32, não apenas a verificação criptográfica; a
+interpretação deve manter essa ressalva.
 
 Pré-requisito: a placa gravada com o MECANISMO_AUTH pedido e RECÉM-REINICIADA.
 
-Uso:
-    python3 executar_experimento_acumulo.py hmac isolado --host <IP> --repeticoes 200
-    python3 executar_experimento_acumulo.py hmac sequencia --host <IP> --repeticoes 150 --intervalo-ms 50
-    python3 executar_experimento_acumulo.py mldsa44 sequencia --host <IP> --repeticoes 100 --intervalo-ms 10
-    python3 executar_experimento_acumulo.py falcon512 isolado --host <IP> --repeticoes 200
-    python3 executar_experimento_acumulo.py xmss sequencia --host <IP> --repeticoes 200 --intervalo-ms 50
+Uso (os argumentos de ambiente obrigatórios estão em `--help`):
+    python3 executar_experimento_acumulo.py {hmac|ed25519|mldsa44|falcon512|xmss} {isolado|sequencia} \
+        --host <IP> --repeticoes 200 --intervalo-ms 3000 --espera-cauda 60 \
+        --tipo-coleta principal --diretorio-saida <pasta> ...
 
-Cada rodada grava:
-  - `dados/acumulo_<mecanismo>_<cenario>_<timestamp>.csv` (uma linha por comando)
-  - uma linha em `dados/acumulo_condicoes_rodadas.csv` (metadados da rodada:
-    mecanismo, cenário, intervalo, repetições, host, início, fim, observações
-    -- preencha `--observacoes` com rede/horário/qualquer coisa relevante)
-  - uma linha agregada em `dados/acumulo_resultados_agregados.csv` (mediana,
-    p95, proporção sem resposta -- e, para o cenário "sequencia", a latência
-    do primeiro terço vs. do último terço da rodada, para checar acúmulo)
+Cada rodada grava em `--diretorio-saida`:
+  - `acumulo_<mecanismo>_<cenario>_<timestamp>.csv` (uma linha por comando) e
+    o respectivo `.ambiente.json` (metadados da sessão);
+  - uma linha em `acumulo_condicoes_rodadas.csv` (intervalo, repetições, host,
+    início, fim, observações);
+  - uma linha em `acumulo_resultados_agregados.csv` (mediana, p95, proporção
+    sem resposta e, no cenário "sequencia", as medianas do primeiro e do
+    último terço da rodada).
+No XMSS, o intervalo de índices consumido é anexado a
+`dados/xmss_consumo_indices.csv`.
 """
 
 from __future__ import annotations
@@ -225,7 +216,7 @@ def _registrar_consumo_xmss(
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Fase 8: roda uma combinação mecanismo x cenário da matriz de experimentos.")
+    ap = argparse.ArgumentParser(description="Rodada de latência (mecanismo x cenário) com publicações em cadência fixa.")
     ap.add_argument("mecanismo", choices=("hmac", "ed25519", "mldsa44", "falcon512", "xmss"))
     ap.add_argument("cenario", choices=("isolado", "sequencia"))
     ap.add_argument("--host", required=True)

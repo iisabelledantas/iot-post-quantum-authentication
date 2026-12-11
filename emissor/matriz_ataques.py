@@ -1,10 +1,8 @@
 """
-matriz_ataques.py — Matriz de validação da Fase 6 para o FIRMWARE REAL,
-generalizada para os mecanismos (HMAC-SHA-256, Ed25519, ML-DSA-44 na Fase 6;
-Falcon-512 e XMSS acrescentados na etapa 4 da análise de viabilidade).
+matriz_ataques.py — Monta os casos da matriz de ataques para o firmware real,
+nos cinco mecanismos (HMAC-SHA-256, Ed25519, ML-DSA-44, Falcon-512 e XMSS).
 
-Substitui/generaliza `matriz_firmware_hmac.py` (que cobria só HMAC). O
-formato de mensagem é o JSON real que o firmware lê: `{"acao","seq","mac"}`,
+O formato de mensagem é o JSON real que o firmware lê: `{"acao","seq","mac"}`,
 MAC/assinatura sobre o payload canônico `>IBI` (device_id fixo = 1).
 
 Ordem de checagem no firmware (importa para o resultado esperado -- ver
@@ -13,7 +11,7 @@ esp32_autenticador_mqtt.ino):
   1. formato JSON                 -> "formato-invalido"      (não testado aqui)
   2. autenticador (HMAC/assinatura) -> "autenticacao-invalida" (não consome sequência)
   3. sequência <= ultima aceita     -> "sequencia-invalida"
-     (Fase 6: o firmware rejeita <=, não exige EXATAMENTE +1 -- tolera uma
+     (o firmware rejeita <=, não exige EXATAMENTE +1 -- tolera uma
      mensagem legítima perdida no meio do caminho sem travar o sistema.)
 
 Os 4 cenários, por mecanismo:
@@ -77,9 +75,8 @@ def _chave_nao_autorizada(nome_mecanismo: str) -> bytes:
     """Gera uma chave/segredo INDEPENDENTE da chave provisionada na placa.
 
     Não é uma variação da chave certa -- é um par/segredo novo, gerado do
-    zero a cada chamada, exatamente como o roteiro da Fase 6 pede ("é
-    importante que esse par 'errado' seja gerado de forma independente, não
-    apenas uma variação da chave correta").
+    zero a cada chamada, para que a rejeição não dependa de uma relação
+    qualquer com a chave correta.
     """
     if nome_mecanismo == "hmac":
         return os.urandom(32)

@@ -1,0 +1,5 @@
+rodada_id,caso_id,mecanismo,cenario,device_id,sequencia,tamanho_envelope_bytes,resultado_esperado,motivo_esperado,enviado_em,confirmado_em,latencia_ms,resultado_observado,motivo_observado
+76f8cc864cc340b1822bd1f733ba74f5,hmac/legitimo,hmac,legitimo,1,1,97,aceito,ligar,1796952425.538332,1796952425.5704203,32.088,aceito,ligar
+76f8cc864cc340b1822bd1f733ba74f5,hmac/adulterado,hmac,adulterado,1,2,100,rejeitado,autenticacao-invalida,1796952425.5704951,1796952425.5980322,27.537,rejeitado,autenticacao-invalida
+76f8cc864cc340b1822bd1f733ba74f5,hmac/chave_nao_autorizada,hmac,chave_nao_autorizada,1,2,97,rejeitado,autenticacao-invalida,1796952425.5980854,1796952425.6340075,35.922,rejeitado,autenticacao-invalida
+76f8cc864cc340b1822bd1f733ba74f5,hmac/replay,hmac,replay,1,1,97,rejeitado,sequencia-invalida,1796952425.6340625,1796952425.6709914,36.929,rejeitado,sequencia-invalida

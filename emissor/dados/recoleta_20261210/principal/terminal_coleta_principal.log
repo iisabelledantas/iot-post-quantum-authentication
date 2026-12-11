@@ -1,0 +1,552 @@
+
+================ PARTE 1: hmac ed25519 — 2026-12-10T22:26:30-03:00
+
+################ hmac (MECANISMO_AUTH=1, PS=0, bin 069740513f62b5f7) — 2026-12-10T22:26:30-03:00
+
+### hmac / smoke (2026-12-10T22:26:46-03:00)
+serial: [experimento] mecanismo=hmac-sha256 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T22:26:54-0300
+seq=1     resultado=aceito     latencia_ms=29.576 tempo_verificacao_us=841 heap_min=124412 pilha_pico=4864
+seq=2     resultado=aceito     latencia_ms=48.448 tempo_verificacao_us=727 heap_min=124412 pilha_pico=4864
+
+CSV por comando: dados/recoleta_20261210/diagnostico/smoke_hmac_none.csv
+Rodada (hmac, 2 comandos): mediana=39.012 ms  p95=64.489 ms  sem_resposta=0/2 (0.0)
+Agregado também anexado em: dados/recoleta_20261210/diagnostico/metricas_agregadas.csv
+comando terminou em 2026-12-10T22:26:56-0300, rc=0
+serial: 31 linhas -> dados/recoleta_20261210/diagnostico/serial_smoke_hmac_none.log; eventos de métrica: 2; linhas de falha/desconexão: 0
+
+### hmac / matriz (2026-12-10T22:26:58-03:00)
+serial: [experimento] mecanismo=hmac-sha256 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T22:27:05-0300
+OK  hmac/legitimo               esperado=('aceito', 'ligar') observado=('aceito', 'ligar')
+OK  hmac/adulterado             esperado=('rejeitado', 'autenticacao-invalida') observado=('rejeitado', 'autenticacao-invalida')
+OK  hmac/chave_nao_autorizada   esperado=('rejeitado', 'autenticacao-invalida') observado=('rejeitado', 'autenticacao-invalida')
+OK  hmac/replay                 esperado=('rejeitado', 'sequencia-invalida') observado=('rejeitado', 'sequencia-invalida')
+
+CSV: dados/recoleta_20261210/principal/matriz_hmac.csv  (4/4 conforme esperado)
+comando terminou em 2026-12-10T22:27:06-0300, rc=0
+serial: 37 linhas -> dados/recoleta_20261210/principal/serial/hmac_matriz.log; eventos de métrica: 4; linhas de falha/desconexão: 0
+
+### hmac / metricas (2026-12-10T22:27:08-03:00)
+serial: [experimento] mecanismo=hmac-sha256 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T22:27:16-0300
+seq=1     resultado=aceito     latencia_ms=17.611 tempo_verificacao_us=842 heap_min=124720 pilha_pico=4876
+seq=2     resultado=aceito     latencia_ms=31.87 tempo_verificacao_us=727 heap_min=124720 pilha_pico=4876
+seq=3     resultado=aceito     latencia_ms=32.454 tempo_verificacao_us=731 heap_min=122928 pilha_pico=4876
+seq=4     resultado=aceito     latencia_ms=19.513 tempo_verificacao_us=728 heap_min=122928 pilha_pico=4876
+seq=5     resultado=aceito     latencia_ms=23.07 tempo_verificacao_us=731 heap_min=122928 pilha_pico=4876
+seq=6     resultado=aceito     latencia_ms=16.643 tempo_verificacao_us=731 heap_min=122928 pilha_pico=4876
+seq=7     resultado=aceito     latencia_ms=32.56 tempo_verificacao_us=731 heap_min=122928 pilha_pico=4876
+seq=8     resultado=aceito     latencia_ms=18.96 tempo_verificacao_us=728 heap_min=122928 pilha_pico=4876
+seq=9     resultado=aceito     latencia_ms=22.036 tempo_verificacao_us=732 heap_min=122928 pilha_pico=4876
+seq=10    resultado=aceito     latencia_ms=21.923 tempo_verificacao_us=727 heap_min=122928 pilha_pico=4876
+seq=11    resultado=aceito     latencia_ms=38.4 tempo_verificacao_us=732 heap_min=122928 pilha_pico=4876
+seq=12    resultado=aceito     latencia_ms=19.732 tempo_verificacao_us=727 heap_min=122928 pilha_pico=4876
+seq=13    resultado=aceito     latencia_ms=22.595 tempo_verificacao_us=732 heap_min=122928 pilha_pico=4876
+seq=14    resultado=aceito     latencia_ms=15.967 tempo_verificacao_us=727 heap_min=122928 pilha_pico=4876
+seq=15    resultado=aceito     latencia_ms=20.938 tempo_verificacao_us=732 heap_min=122928 pilha_pico=4876
+seq=16    resultado=aceito     latencia_ms=23.621 tempo_verificacao_us=731 heap_min=122928 pilha_pico=4876
+seq=17    resultado=aceito     latencia_ms=34.385 tempo_verificacao_us=732 heap_min=122928 pilha_pico=4876
+seq=18    resultado=aceito     latencia_ms=22.151 tempo_verificacao_us=727 heap_min=122928 pilha_pico=4876
+seq=19    resultado=aceito     latencia_ms=13.459 tempo_verificacao_us=732 heap_min=122928 pilha_pico=4876
+seq=20    resultado=aceito     latencia_ms=19.417 tempo_verificacao_us=727 heap_min=122928 pilha_pico=4876
+seq=21    resultado=aceito     latencia_ms=19.688 tempo_verificacao_us=732 heap_min=122928 pilha_pico=4876
+seq=22    resultado=aceito     latencia_ms=22.958 tempo_verificacao_us=727 heap_min=122928 pilha_pico=4876
+seq=23    resultado=aceito     latencia_ms=19.219 tempo_verificacao_us=732 heap_min=122928 pilha_pico=4876
+seq=24    resultado=aceito     latencia_ms=21.755 tempo_verificacao_us=727 heap_min=122928 pilha_pico=4876
+seq=25    resultado=aceito     latencia_ms=42.219 tempo_verificacao_us=732 heap_min=122928 pilha_pico=4876
+seq=26    resultado=aceito     latencia_ms=29.908 tempo_verificacao_us=731 heap_min=122928 pilha_pico=4876
+seq=27    resultado=aceito     latencia_ms=19.922 tempo_verificacao_us=732 heap_min=122928 pilha_pico=4876
+seq=28    resultado=aceito     latencia_ms=130.847 tempo_verificacao_us=727 heap_min=122928 pilha_pico=4876
+seq=29    resultado=aceito     latencia_ms=20.926 tempo_verificacao_us=732 heap_min=122928 pilha_pico=4876
+seq=30    resultado=aceito     latencia_ms=14.739 tempo_verificacao_us=727 heap_min=122928 pilha_pico=4876
+seq=31    resultado=aceito     latencia_ms=48.013 tempo_verificacao_us=732 heap_min=122928 pilha_pico=4876
+seq=32    resultado=aceito     latencia_ms=20.591 tempo_verificacao_us=729 heap_min=122928 pilha_pico=4876
+seq=33    resultado=aceito     latencia_ms=11.955 tempo_verificacao_us=732 heap_min=122928 pilha_pico=4876
+seq=34    resultado=aceito     latencia_ms=11.032 tempo_verificacao_us=727 heap_min=122928 pilha_pico=4876
+seq=35    resultado=aceito     latencia_ms=24.002 tempo_verificacao_us=732 heap_min=122928 pilha_pico=4876
+seq=36    resultado=aceito     latencia_ms=19.997 tempo_verificacao_us=733 heap_min=122928 pilha_pico=4876
+seq=37    resultado=aceito     latencia_ms=28.673 tempo_verificacao_us=732 heap_min=122928 pilha_pico=4876
+seq=38    resultado=aceito     latencia_ms=21.649 tempo_verificacao_us=727 heap_min=122928 pilha_pico=4876
+seq=39    resultado=aceito     latencia_ms=12.223 tempo_verificacao_us=732 heap_min=122928 pilha_pico=4876
+seq=40    resultado=aceito     latencia_ms=21.671 tempo_verificacao_us=727 heap_min=122928 pilha_pico=4876
+seq=41    resultado=aceito     latencia_ms=23.426 tempo_verificacao_us=732 heap_min=122928 pilha_pico=4876
+seq=42    resultado=aceito     latencia_ms=74.063 tempo_verificacao_us=727 heap_min=122928 pilha_pico=4876
+seq=43    resultado=aceito     latencia_ms=19.505 tempo_verificacao_us=732 heap_min=122928 pilha_pico=4876
+seq=44    resultado=aceito     latencia_ms=13.498 tempo_verificacao_us=727 heap_min=122928 pilha_pico=4876
+seq=45    resultado=aceito     latencia_ms=21.281 tempo_verificacao_us=732 heap_min=122928 pilha_pico=4876
+seq=46    resultado=aceito     latencia_ms=35.63 tempo_verificacao_us=751 heap_min=122928 pilha_pico=4876
+seq=47    resultado=aceito     latencia_ms=25.494 tempo_verificacao_us=732 heap_min=122928 pilha_pico=4876
+seq=48    resultado=aceito     latencia_ms=22.665 tempo_verificacao_us=727 heap_min=122928 pilha_pico=4876
+seq=49    resultado=aceito     latencia_ms=22.248 tempo_verificacao_us=732 heap_min=122928 pilha_pico=4876
+seq=50    resultado=aceito     latencia_ms=134.248 tempo_verificacao_us=727 heap_min=122928 pilha_pico=4876
+
+CSV por comando: dados/recoleta_20261210/principal/metricas_hmac.csv
+Rodada (hmac, 50 comandos): mediana=21.839 ms  p95=99.616 ms  sem_resposta=0/50 (0.0)
+Agregado também anexado em: dados/recoleta_20261210/principal/metricas_agregadas.csv
+comando terminou em 2026-12-10T22:28:11-0300, rc=0
+serial: 175 linhas -> dados/recoleta_20261210/principal/serial/hmac_metricas.log; eventos de métrica: 50; linhas de falha/desconexão: 0
+
+### hmac / isolado (2026-12-10T22:28:13-03:00)
+serial: [experimento] mecanismo=hmac-sha256 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T22:28:22-0300
+CSV por comando: dados/recoleta_20261210/principal/acumulo_hmac_isolado_1796953159.csv
+Rodada (hmac/isolado, intervalo=3000.0ms, 200 comandos): mediana=24.288 ms  p95=88.295 ms  sem_resposta=0/200 (0.0)
+Condições anexadas em: dados/recoleta_20261210/principal/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/recoleta_20261210/principal/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-10T22:39:19-0300, rc=0
+serial: 625 linhas -> dados/recoleta_20261210/principal/serial/hmac_isolado.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+
+### hmac / sequencia (2026-12-10T22:39:22-03:00)
+serial: [experimento] mecanismo=hmac-sha256 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T22:39:29-0300
+CSV por comando: dados/recoleta_20261210/principal/acumulo_hmac_sequencia_1796953239.csv
+Rodada (hmac/sequencia, intervalo=50.0ms, 200 comandos): mediana=42.472 ms  p95=100.799 ms  sem_resposta=0/200 (0.0)
+Acúmulo? mediana 1º terço=41.826 ms  vs. mediana último terço=43.719 ms (se o último terço for bem maior, é sinal de acúmulo de espera)
+Condições anexadas em: dados/recoleta_20261210/principal/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/recoleta_20261210/principal/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-10T22:40:40-0300, rc=0
+serial: 625 linhas -> dados/recoleta_20261210/principal/serial/hmac_sequencia.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+################ hmac concluído — 2026-12-10T22:40:42-03:00
+
+################ ed25519 (MECANISMO_AUTH=2, PS=0, bin 8694d34a4ca0e752) — 2026-12-10T22:40:42-03:00
+
+### ed25519 / smoke (2026-12-10T22:40:57-03:00)
+serial: [experimento] mecanismo=ed25519 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T22:41:04-0300
+seq=1     resultado=aceito     latencia_ms=49.069 tempo_verificacao_us=23594 heap_min=127268 pilha_pico=4864
+seq=2     resultado=aceito     latencia_ms=41.495 tempo_verificacao_us=23460 heap_min=127268 pilha_pico=4864
+
+CSV por comando: dados/recoleta_20261210/diagnostico/smoke_ed25519_none.csv
+Rodada (ed25519, 2 comandos): mediana=45.282 ms  p95=55.507 ms  sem_resposta=0/2 (0.0)
+Agregado também anexado em: dados/recoleta_20261210/diagnostico/metricas_agregadas.csv
+comando terminou em 2026-12-10T22:41:07-0300, rc=0
+serial: 31 linhas -> dados/recoleta_20261210/diagnostico/serial_smoke_ed25519_none.log; eventos de métrica: 2; linhas de falha/desconexão: 0
+
+### ed25519 / matriz (2026-12-10T22:41:09-03:00)
+serial: [experimento] mecanismo=ed25519 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T22:41:18-0300
+OK  ed25519/legitimo               esperado=('aceito', 'ligar') observado=('aceito', 'ligar')
+OK  ed25519/adulterado             esperado=('rejeitado', 'autenticacao-invalida') observado=('rejeitado', 'autenticacao-invalida')
+OK  ed25519/chave_nao_autorizada   esperado=('rejeitado', 'autenticacao-invalida') observado=('rejeitado', 'autenticacao-invalida')
+OK  ed25519/replay                 esperado=('rejeitado', 'sequencia-invalida') observado=('rejeitado', 'sequencia-invalida')
+
+CSV: dados/recoleta_20261210/principal/matriz_ed25519.csv  (4/4 conforme esperado)
+comando terminou em 2026-12-10T22:41:19-0300, rc=0
+serial: 37 linhas -> dados/recoleta_20261210/principal/serial/ed25519_matriz.log; eventos de métrica: 4; linhas de falha/desconexão: 0
+
+### ed25519 / metricas (2026-12-10T22:41:22-03:00)
+serial: [experimento] mecanismo=ed25519 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T22:41:29-0300
+seq=1     resultado=aceito     latencia_ms=48.438 tempo_verificacao_us=23594 heap_min=127544 pilha_pico=4864
+seq=2     resultado=aceito     latencia_ms=36.155 tempo_verificacao_us=23455 heap_min=127544 pilha_pico=4864
+seq=3     resultado=aceito     latencia_ms=37.367 tempo_verificacao_us=23757 heap_min=127544 pilha_pico=4864
+seq=4     resultado=aceito     latencia_ms=35.318 tempo_verificacao_us=23724 heap_min=127544 pilha_pico=4864
+seq=5     resultado=aceito     latencia_ms=36.608 tempo_verificacao_us=23782 heap_min=127544 pilha_pico=4864
+seq=6     resultado=aceito     latencia_ms=46.659 tempo_verificacao_us=23775 heap_min=127544 pilha_pico=4864
+seq=7     resultado=aceito     latencia_ms=34.894 tempo_verificacao_us=24076 heap_min=127544 pilha_pico=4864
+seq=8     resultado=aceito     latencia_ms=36.609 tempo_verificacao_us=23888 heap_min=127544 pilha_pico=4864
+seq=9     resultado=aceito     latencia_ms=47.82 tempo_verificacao_us=23778 heap_min=127544 pilha_pico=4864
+seq=10    resultado=aceito     latencia_ms=35.417 tempo_verificacao_us=23846 heap_min=127544 pilha_pico=4864
+seq=11    resultado=aceito     latencia_ms=45.402 tempo_verificacao_us=23974 heap_min=127544 pilha_pico=4864
+seq=12    resultado=aceito     latencia_ms=44.138 tempo_verificacao_us=23639 heap_min=127544 pilha_pico=4864
+seq=13    resultado=aceito     latencia_ms=44.46 tempo_verificacao_us=23923 heap_min=127544 pilha_pico=4864
+seq=14    resultado=aceito     latencia_ms=49.832 tempo_verificacao_us=23824 heap_min=127544 pilha_pico=4864
+seq=15    resultado=aceito     latencia_ms=50.319 tempo_verificacao_us=23765 heap_min=127544 pilha_pico=4864
+seq=16    resultado=aceito     latencia_ms=36.116 tempo_verificacao_us=23914 heap_min=127544 pilha_pico=4864
+seq=17    resultado=aceito     latencia_ms=44.019 tempo_verificacao_us=23909 heap_min=127544 pilha_pico=4864
+seq=18    resultado=aceito     latencia_ms=51.728 tempo_verificacao_us=24109 heap_min=127544 pilha_pico=4864
+seq=19    resultado=aceito     latencia_ms=41.598 tempo_verificacao_us=24099 heap_min=127544 pilha_pico=4864
+seq=20    resultado=aceito     latencia_ms=45.143 tempo_verificacao_us=23507 heap_min=127544 pilha_pico=4864
+seq=21    resultado=aceito     latencia_ms=64.427 tempo_verificacao_us=23913 heap_min=127544 pilha_pico=4864
+seq=22    resultado=aceito     latencia_ms=53.154 tempo_verificacao_us=23827 heap_min=127544 pilha_pico=4864
+seq=23    resultado=aceito     latencia_ms=62.186 tempo_verificacao_us=23685 heap_min=127544 pilha_pico=4864
+seq=24    resultado=aceito     latencia_ms=76.226 tempo_verificacao_us=23841 heap_min=127544 pilha_pico=4864
+seq=25    resultado=aceito     latencia_ms=52.128 tempo_verificacao_us=24094 heap_min=127544 pilha_pico=4864
+seq=26    resultado=aceito     latencia_ms=42.551 tempo_verificacao_us=23768 heap_min=127544 pilha_pico=4864
+seq=27    resultado=aceito     latencia_ms=55.134 tempo_verificacao_us=24173 heap_min=127544 pilha_pico=4864
+seq=28    resultado=aceito     latencia_ms=40.945 tempo_verificacao_us=23664 heap_min=127544 pilha_pico=4864
+seq=29    resultado=aceito     latencia_ms=40.116 tempo_verificacao_us=23797 heap_min=127544 pilha_pico=4864
+seq=30    resultado=aceito     latencia_ms=41.773 tempo_verificacao_us=23683 heap_min=127544 pilha_pico=4864
+seq=31    resultado=aceito     latencia_ms=46.315 tempo_verificacao_us=23665 heap_min=127544 pilha_pico=4864
+seq=32    resultado=aceito     latencia_ms=41.861 tempo_verificacao_us=24036 heap_min=127544 pilha_pico=4864
+seq=33    resultado=aceito     latencia_ms=49.326 tempo_verificacao_us=23973 heap_min=127544 pilha_pico=4864
+seq=34    resultado=aceito     latencia_ms=41.874 tempo_verificacao_us=23535 heap_min=127544 pilha_pico=4864
+seq=35    resultado=aceito     latencia_ms=45.697 tempo_verificacao_us=23725 heap_min=127544 pilha_pico=4864
+seq=36    resultado=aceito     latencia_ms=46.748 tempo_verificacao_us=23931 heap_min=127544 pilha_pico=4864
+seq=37    resultado=aceito     latencia_ms=37.451 tempo_verificacao_us=23979 heap_min=127544 pilha_pico=4864
+seq=38    resultado=aceito     latencia_ms=46.553 tempo_verificacao_us=24142 heap_min=127544 pilha_pico=4864
+seq=39    resultado=aceito     latencia_ms=53.426 tempo_verificacao_us=23898 heap_min=127544 pilha_pico=4864
+seq=40    resultado=aceito     latencia_ms=45.734 tempo_verificacao_us=23455 heap_min=127544 pilha_pico=4864
+seq=41    resultado=aceito     latencia_ms=42.955 tempo_verificacao_us=24163 heap_min=127544 pilha_pico=4864
+seq=42    resultado=aceito     latencia_ms=56.008 tempo_verificacao_us=23683 heap_min=127544 pilha_pico=4864
+seq=43    resultado=aceito     latencia_ms=80.22 tempo_verificacao_us=23899 heap_min=127544 pilha_pico=4864
+seq=44    resultado=aceito     latencia_ms=46.141 tempo_verificacao_us=23838 heap_min=127544 pilha_pico=4864
+seq=45    resultado=aceito     latencia_ms=43.723 tempo_verificacao_us=24162 heap_min=127544 pilha_pico=4864
+seq=46    resultado=aceito     latencia_ms=66.786 tempo_verificacao_us=24098 heap_min=127544 pilha_pico=4864
+seq=47    resultado=aceito     latencia_ms=42.683 tempo_verificacao_us=24283 heap_min=127544 pilha_pico=4864
+seq=48    resultado=aceito     latencia_ms=46.266 tempo_verificacao_us=23490 heap_min=127544 pilha_pico=4864
+seq=49    resultado=aceito     latencia_ms=34.477 tempo_verificacao_us=24357 heap_min=127544 pilha_pico=4864
+seq=50    resultado=aceito     latencia_ms=45.657 tempo_verificacao_us=24281 heap_min=127544 pilha_pico=4864
+
+CSV por comando: dados/recoleta_20261210/principal/metricas_ed25519.csv
+Rodada (ed25519, 50 comandos): mediana=45.529 ms  p95=71.034 ms  sem_resposta=0/50 (0.0)
+Agregado também anexado em: dados/recoleta_20261210/principal/metricas_agregadas.csv
+comando terminou em 2026-12-10T22:42:23-0300, rc=0
+serial: 175 linhas -> dados/recoleta_20261210/principal/serial/ed25519_metricas.log; eventos de métrica: 50; linhas de falha/desconexão: 0
+
+### ed25519 / isolado (2026-12-10T22:42:25-03:00)
+serial: [experimento] mecanismo=ed25519 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T22:42:32-0300
+CSV por comando: dados/recoleta_20261210/principal/acumulo_ed25519_isolado_1796954010.csv
+Rodada (ed25519/isolado, intervalo=3000.0ms, 200 comandos): mediana=43.679 ms  p95=73.308 ms  sem_resposta=0/200 (0.0)
+Condições anexadas em: dados/recoleta_20261210/principal/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/recoleta_20261210/principal/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-10T22:53:30-0300, rc=0
+serial: 625 linhas -> dados/recoleta_20261210/principal/serial/ed25519_isolado.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+
+### ed25519 / sequencia (2026-12-10T22:53:32-03:00)
+serial: [experimento] mecanismo=ed25519 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T22:53:38-0300
+CSV por comando: dados/recoleta_20261210/principal/acumulo_ed25519_sequencia_1796954088.csv
+Rodada (ed25519/sequencia, intervalo=50.0ms, 200 comandos): mediana=1004.762 ms  p95=1861.485 ms  sem_resposta=0/200 (0.0)
+Acúmulo? mediana 1º terço=371.233 ms  vs. mediana último terço=1648.448 ms (se o último terço for bem maior, é sinal de acúmulo de espera)
+Condições anexadas em: dados/recoleta_20261210/principal/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/recoleta_20261210/principal/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-10T22:54:48-0300, rc=0
+serial: 625 linhas -> dados/recoleta_20261210/principal/serial/ed25519_sequencia.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+################ ed25519 concluído — 2026-12-10T22:54:51-03:00
+
+================ PARTE 2: mldsa44 falcon512 — 2026-12-10T22:54:51-03:00
+
+################ mldsa44 (MECANISMO_AUTH=3, PS=0, bin 06f62ac0f6c092ca) — 2026-12-10T22:54:51-03:00
+
+### mldsa44 / smoke (2026-12-10T22:55:06-03:00)
+serial: [experimento] mecanismo=ml-dsa-44 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T22:55:13-0300
+seq=1     resultado=aceito     latencia_ms=71.383 tempo_verificacao_us=14984 heap_min=114984 pilha_pico=4896
+seq=2     resultado=aceito     latencia_ms=66.711 tempo_verificacao_us=14875 heap_min=114984 pilha_pico=4896
+
+CSV por comando: dados/recoleta_20261210/diagnostico/smoke_mldsa44_none.csv
+Rodada (mldsa44, 2 comandos): mediana=69.047 ms  p95=75.354 ms  sem_resposta=0/2 (0.0)
+Agregado também anexado em: dados/recoleta_20261210/diagnostico/metricas_agregadas.csv
+comando terminou em 2026-12-10T22:55:16-0300, rc=0
+serial: 31 linhas -> dados/recoleta_20261210/diagnostico/serial_smoke_mldsa44_none.log; eventos de métrica: 2; linhas de falha/desconexão: 0
+
+### mldsa44 / matriz (2026-12-10T22:55:18-03:00)
+serial: [experimento] mecanismo=ml-dsa-44 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T22:55:27-0300
+OK  mldsa44/legitimo               esperado=('aceito', 'ligar') observado=('aceito', 'ligar')
+OK  mldsa44/adulterado             esperado=('rejeitado', 'autenticacao-invalida') observado=('rejeitado', 'autenticacao-invalida')
+OK  mldsa44/chave_nao_autorizada   esperado=('rejeitado', 'autenticacao-invalida') observado=('rejeitado', 'autenticacao-invalida')
+OK  mldsa44/replay                 esperado=('rejeitado', 'sequencia-invalida') observado=('rejeitado', 'sequencia-invalida')
+
+CSV: dados/recoleta_20261210/principal/matriz_mldsa44.csv  (4/4 conforme esperado)
+comando terminou em 2026-12-10T22:55:29-0300, rc=0
+serial: 37 linhas -> dados/recoleta_20261210/principal/serial/mldsa44_matriz.log; eventos de métrica: 4; linhas de falha/desconexão: 0
+
+### mldsa44 / metricas (2026-12-10T22:55:31-03:00)
+serial: [experimento] mecanismo=ml-dsa-44 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T22:55:38-0300
+seq=1     resultado=aceito     latencia_ms=60.581 tempo_verificacao_us=14988 heap_min=110336 pilha_pico=4876
+seq=2     resultado=aceito     latencia_ms=59.941 tempo_verificacao_us=14875 heap_min=110336 pilha_pico=4876
+seq=3     resultado=aceito     latencia_ms=56.807 tempo_verificacao_us=14876 heap_min=110336 pilha_pico=4876
+seq=4     resultado=aceito     latencia_ms=58.894 tempo_verificacao_us=14876 heap_min=110336 pilha_pico=4876
+seq=5     resultado=aceito     latencia_ms=56.0 tempo_verificacao_us=14875 heap_min=110336 pilha_pico=4876
+seq=6     resultado=aceito     latencia_ms=53.623 tempo_verificacao_us=14877 heap_min=110336 pilha_pico=4876
+seq=7     resultado=aceito     latencia_ms=63.456 tempo_verificacao_us=14877 heap_min=110336 pilha_pico=4876
+seq=8     resultado=aceito     latencia_ms=61.971 tempo_verificacao_us=14874 heap_min=110336 pilha_pico=4876
+seq=9     resultado=aceito     latencia_ms=60.891 tempo_verificacao_us=14877 heap_min=110336 pilha_pico=4876
+seq=10    resultado=aceito     latencia_ms=57.235 tempo_verificacao_us=14874 heap_min=110336 pilha_pico=4876
+seq=11    resultado=aceito     latencia_ms=56.374 tempo_verificacao_us=14875 heap_min=110336 pilha_pico=4876
+seq=12    resultado=aceito     latencia_ms=56.127 tempo_verificacao_us=14875 heap_min=110336 pilha_pico=4876
+seq=13    resultado=aceito     latencia_ms=64.049 tempo_verificacao_us=14877 heap_min=110336 pilha_pico=4876
+seq=14    resultado=aceito     latencia_ms=58.667 tempo_verificacao_us=14872 heap_min=110336 pilha_pico=4876
+seq=15    resultado=aceito     latencia_ms=62.573 tempo_verificacao_us=14875 heap_min=110336 pilha_pico=4876
+seq=16    resultado=aceito     latencia_ms=59.714 tempo_verificacao_us=14875 heap_min=110336 pilha_pico=4876
+seq=17    resultado=aceito     latencia_ms=65.689 tempo_verificacao_us=14871 heap_min=110336 pilha_pico=4876
+seq=18    resultado=aceito     latencia_ms=61.134 tempo_verificacao_us=14876 heap_min=110336 pilha_pico=4876
+seq=19    resultado=aceito     latencia_ms=60.488 tempo_verificacao_us=14875 heap_min=110336 pilha_pico=4876
+seq=20    resultado=aceito     latencia_ms=65.665 tempo_verificacao_us=14873 heap_min=110336 pilha_pico=4876
+seq=21    resultado=aceito     latencia_ms=63.465 tempo_verificacao_us=14879 heap_min=110336 pilha_pico=4876
+seq=22    resultado=aceito     latencia_ms=73.755 tempo_verificacao_us=14869 heap_min=110336 pilha_pico=4876
+seq=23    resultado=aceito     latencia_ms=64.557 tempo_verificacao_us=14881 heap_min=110336 pilha_pico=4876
+seq=24    resultado=aceito     latencia_ms=61.31 tempo_verificacao_us=14876 heap_min=110336 pilha_pico=4876
+seq=25    resultado=aceito     latencia_ms=60.483 tempo_verificacao_us=14875 heap_min=110336 pilha_pico=4876
+seq=26    resultado=aceito     latencia_ms=67.983 tempo_verificacao_us=14888 heap_min=110336 pilha_pico=4876
+seq=27    resultado=aceito     latencia_ms=68.623 tempo_verificacao_us=14879 heap_min=110336 pilha_pico=4876
+seq=28    resultado=aceito     latencia_ms=75.159 tempo_verificacao_us=14875 heap_min=110336 pilha_pico=4876
+seq=29    resultado=aceito     latencia_ms=66.932 tempo_verificacao_us=14873 heap_min=110336 pilha_pico=4876
+seq=30    resultado=aceito     latencia_ms=57.955 tempo_verificacao_us=14877 heap_min=110336 pilha_pico=4876
+seq=31    resultado=aceito     latencia_ms=53.463 tempo_verificacao_us=14879 heap_min=110336 pilha_pico=4876
+seq=32    resultado=aceito     latencia_ms=55.337 tempo_verificacao_us=14874 heap_min=110336 pilha_pico=4876
+seq=33    resultado=aceito     latencia_ms=57.127 tempo_verificacao_us=14875 heap_min=110336 pilha_pico=4876
+seq=34    resultado=aceito     latencia_ms=58.327 tempo_verificacao_us=14877 heap_min=110336 pilha_pico=4876
+seq=35    resultado=aceito     latencia_ms=61.701 tempo_verificacao_us=14876 heap_min=110336 pilha_pico=4876
+seq=36    resultado=aceito     latencia_ms=55.415 tempo_verificacao_us=14876 heap_min=110336 pilha_pico=4876
+seq=37    resultado=aceito     latencia_ms=55.253 tempo_verificacao_us=14878 heap_min=110336 pilha_pico=4876
+seq=38    resultado=aceito     latencia_ms=66.19 tempo_verificacao_us=14876 heap_min=110336 pilha_pico=4876
+seq=39    resultado=aceito     latencia_ms=59.837 tempo_verificacao_us=14875 heap_min=110336 pilha_pico=4876
+seq=40    resultado=aceito     latencia_ms=60.929 tempo_verificacao_us=14875 heap_min=110336 pilha_pico=4876
+seq=41    resultado=aceito     latencia_ms=55.47 tempo_verificacao_us=14873 heap_min=110336 pilha_pico=4876
+seq=42    resultado=aceito     latencia_ms=55.11 tempo_verificacao_us=14874 heap_min=110336 pilha_pico=4876
+seq=43    resultado=aceito     latencia_ms=62.958 tempo_verificacao_us=14876 heap_min=110336 pilha_pico=4876
+seq=44    resultado=aceito     latencia_ms=58.029 tempo_verificacao_us=14897 heap_min=110336 pilha_pico=4876
+seq=45    resultado=aceito     latencia_ms=60.432 tempo_verificacao_us=14874 heap_min=110336 pilha_pico=4876
+seq=46    resultado=aceito     latencia_ms=60.02 tempo_verificacao_us=14875 heap_min=110336 pilha_pico=4876
+seq=47    resultado=aceito     latencia_ms=61.791 tempo_verificacao_us=14876 heap_min=110336 pilha_pico=4876
+seq=48    resultado=aceito     latencia_ms=68.797 tempo_verificacao_us=14892 heap_min=110336 pilha_pico=4876
+seq=49    resultado=aceito     latencia_ms=59.588 tempo_verificacao_us=14876 heap_min=110336 pilha_pico=4876
+seq=50    resultado=aceito     latencia_ms=60.626 tempo_verificacao_us=14878 heap_min=110336 pilha_pico=4876
+
+CSV por comando: dados/recoleta_20261210/principal/metricas_mldsa44.csv
+Rodada (mldsa44, 50 comandos): mediana=60.486 ms  p95=71.028 ms  sem_resposta=0/50 (0.0)
+Agregado também anexado em: dados/recoleta_20261210/principal/metricas_agregadas.csv
+comando terminou em 2026-12-10T22:56:34-0300, rc=0
+serial: 175 linhas -> dados/recoleta_20261210/principal/serial/mldsa44_metricas.log; eventos de métrica: 50; linhas de falha/desconexão: 0
+
+### mldsa44 / isolado (2026-12-10T22:56:37-03:00)
+serial: [experimento] mecanismo=ml-dsa-44 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T22:56:47-0300
+CSV por comando: dados/recoleta_20261210/principal/acumulo_mldsa44_isolado_1796954868.csv
+Rodada (mldsa44/isolado, intervalo=3000.0ms, 200 comandos): mediana=64.152 ms  p95=95.047 ms  sem_resposta=0/200 (0.0)
+Condições anexadas em: dados/recoleta_20261210/principal/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/recoleta_20261210/principal/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-10T23:07:49-0300, rc=0
+serial: 625 linhas -> dados/recoleta_20261210/principal/serial/mldsa44_isolado.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+
+### mldsa44 / sequencia (2026-12-10T23:07:51-03:00)
+serial: [experimento] mecanismo=ml-dsa-44 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T23:08:01-0300
+CSV por comando: dados/recoleta_20261210/principal/acumulo_mldsa44_sequencia_1796954956.csv
+Rodada (mldsa44/sequencia, intervalo=50.0ms, 200 comandos): mediana=4123.622 ms  p95=6375.301 ms  sem_resposta=0/200 (0.0)
+Acúmulo? mediana 1º terço=1505.668 ms  vs. mediana último terço=5819.818 ms (se o último terço for bem maior, é sinal de acúmulo de espera)
+Condições anexadas em: dados/recoleta_20261210/principal/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/recoleta_20261210/principal/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-10T23:09:16-0300, rc=0
+serial: 625 linhas -> dados/recoleta_20261210/principal/serial/mldsa44_sequencia.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+################ mldsa44 concluído — 2026-12-10T23:09:19-03:00
+
+################ falcon512 (MECANISMO_AUTH=4, PS=0, bin 4c57b424d971b24c) — 2026-12-10T23:09:19-03:00
+
+### falcon512 / smoke (2026-12-10T23:09:34-03:00)
+serial: [experimento] mecanismo=falcon-512 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T23:09:48-0300
+seq=1     resultado=aceito     latencia_ms=27.879 tempo_verificacao_us=5057 heap_min=120772 pilha_pico=4864
+seq=2     resultado=aceito     latencia_ms=33.914 tempo_verificacao_us=5025 heap_min=120772 pilha_pico=4864
+
+CSV por comando: dados/recoleta_20261210/diagnostico/smoke_falcon512_none.csv
+Rodada (falcon512, 2 comandos): mediana=30.897 ms  p95=39.044 ms  sem_resposta=0/2 (0.0)
+Agregado também anexado em: dados/recoleta_20261210/diagnostico/metricas_agregadas.csv
+comando terminou em 2026-12-10T23:09:50-0300, rc=0
+serial: 31 linhas -> dados/recoleta_20261210/diagnostico/serial_smoke_falcon512_none.log; eventos de métrica: 2; linhas de falha/desconexão: 0
+
+### falcon512 / matriz (2026-12-10T23:09:52-03:00)
+serial: [experimento] mecanismo=falcon-512 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T23:09:59-0300
+OK  falcon512/legitimo               esperado=('aceito', 'ligar') observado=('aceito', 'ligar')
+OK  falcon512/adulterado             esperado=('rejeitado', 'autenticacao-invalida') observado=('rejeitado', 'autenticacao-invalida')
+OK  falcon512/chave_nao_autorizada   esperado=('rejeitado', 'autenticacao-invalida') observado=('rejeitado', 'autenticacao-invalida')
+OK  falcon512/replay                 esperado=('rejeitado', 'sequencia-invalida') observado=('rejeitado', 'sequencia-invalida')
+
+CSV: dados/recoleta_20261210/principal/matriz_falcon512.csv  (4/4 conforme esperado)
+comando terminou em 2026-12-10T23:10:00-0300, rc=0
+serial: 37 linhas -> dados/recoleta_20261210/principal/serial/falcon512_matriz.log; eventos de métrica: 4; linhas de falha/desconexão: 0
+
+### falcon512 / metricas (2026-12-10T23:10:02-03:00)
+serial: [experimento] mecanismo=falcon-512 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T23:10:12-0300
+seq=1     resultado=aceito     latencia_ms=34.29 tempo_verificacao_us=5051 heap_min=120728 pilha_pico=4876
+seq=2     resultado=aceito     latencia_ms=28.382 tempo_verificacao_us=4917 heap_min=120728 pilha_pico=4876
+seq=3     resultado=aceito     latencia_ms=69.307 tempo_verificacao_us=4929 heap_min=120728 pilha_pico=4876
+seq=4     resultado=aceito     latencia_ms=33.335 tempo_verificacao_us=4918 heap_min=120728 pilha_pico=4876
+seq=5     resultado=aceito     latencia_ms=60.15 tempo_verificacao_us=4929 heap_min=120728 pilha_pico=4876
+seq=6     resultado=aceito     latencia_ms=31.152 tempo_verificacao_us=4924 heap_min=120728 pilha_pico=4876
+seq=7     resultado=aceito     latencia_ms=35.624 tempo_verificacao_us=5035 heap_min=120728 pilha_pico=4876
+seq=8     resultado=aceito     latencia_ms=291.897 tempo_verificacao_us=5028 heap_min=120728 pilha_pico=4876
+seq=9     resultado=aceito     latencia_ms=102.997 tempo_verificacao_us=5042 heap_min=120728 pilha_pico=4876
+seq=10    resultado=aceito     latencia_ms=47.308 tempo_verificacao_us=4922 heap_min=120728 pilha_pico=4876
+seq=11    resultado=aceito     latencia_ms=30.925 tempo_verificacao_us=4926 heap_min=120728 pilha_pico=4876
+seq=12    resultado=aceito     latencia_ms=39.69 tempo_verificacao_us=4917 heap_min=120728 pilha_pico=4876
+seq=13    resultado=aceito     latencia_ms=40.881 tempo_verificacao_us=4925 heap_min=120728 pilha_pico=4876
+seq=14    resultado=aceito     latencia_ms=35.503 tempo_verificacao_us=4922 heap_min=120728 pilha_pico=4876
+seq=15    resultado=aceito     latencia_ms=77.098 tempo_verificacao_us=5033 heap_min=120728 pilha_pico=4876
+seq=16    resultado=aceito     latencia_ms=40.022 tempo_verificacao_us=5021 heap_min=120728 pilha_pico=4876
+seq=17    resultado=aceito     latencia_ms=30.443 tempo_verificacao_us=4923 heap_min=120728 pilha_pico=4876
+seq=18    resultado=aceito     latencia_ms=27.88 tempo_verificacao_us=5020 heap_min=120728 pilha_pico=4876
+seq=19    resultado=aceito     latencia_ms=26.259 tempo_verificacao_us=5029 heap_min=120728 pilha_pico=4876
+seq=20    resultado=aceito     latencia_ms=100.63 tempo_verificacao_us=4919 heap_min=120728 pilha_pico=4876
+seq=21    resultado=aceito     latencia_ms=30.341 tempo_verificacao_us=5036 heap_min=120728 pilha_pico=4876
+seq=22    resultado=aceito     latencia_ms=53.955 tempo_verificacao_us=4918 heap_min=120728 pilha_pico=4876
+seq=23    resultado=aceito     latencia_ms=27.087 tempo_verificacao_us=5036 heap_min=120728 pilha_pico=4876
+seq=24    resultado=aceito     latencia_ms=32.222 tempo_verificacao_us=5040 heap_min=120728 pilha_pico=4876
+seq=25    resultado=aceito     latencia_ms=31.187 tempo_verificacao_us=5031 heap_min=120728 pilha_pico=4876
+seq=26    resultado=aceito     latencia_ms=49.83 tempo_verificacao_us=4917 heap_min=120728 pilha_pico=4876
+seq=27    resultado=aceito     latencia_ms=29.951 tempo_verificacao_us=5029 heap_min=120728 pilha_pico=4876
+seq=28    resultado=aceito     latencia_ms=26.244 tempo_verificacao_us=5021 heap_min=120728 pilha_pico=4876
+seq=29    resultado=aceito     latencia_ms=62.995 tempo_verificacao_us=5033 heap_min=120728 pilha_pico=4876
+seq=30    resultado=aceito     latencia_ms=31.65 tempo_verificacao_us=5025 heap_min=120728 pilha_pico=4876
+seq=31    resultado=aceito     latencia_ms=25.077 tempo_verificacao_us=5050 heap_min=120728 pilha_pico=4876
+seq=32    resultado=aceito     latencia_ms=28.578 tempo_verificacao_us=5021 heap_min=120728 pilha_pico=4876
+seq=33    resultado=aceito     latencia_ms=42.09 tempo_verificacao_us=4925 heap_min=120728 pilha_pico=4876
+seq=34    resultado=aceito     latencia_ms=28.142 tempo_verificacao_us=5025 heap_min=120728 pilha_pico=4876
+seq=35    resultado=aceito     latencia_ms=36.526 tempo_verificacao_us=5031 heap_min=120728 pilha_pico=4876
+seq=36    resultado=aceito     latencia_ms=64.042 tempo_verificacao_us=5026 heap_min=120728 pilha_pico=4876
+seq=37    resultado=aceito     latencia_ms=29.486 tempo_verificacao_us=5037 heap_min=120728 pilha_pico=4876
+seq=38    resultado=aceito     latencia_ms=33.446 tempo_verificacao_us=5021 heap_min=120728 pilha_pico=4876
+seq=39    resultado=aceito     latencia_ms=31.07 tempo_verificacao_us=4923 heap_min=120728 pilha_pico=4876
+seq=40    resultado=aceito     latencia_ms=27.293 tempo_verificacao_us=5022 heap_min=120728 pilha_pico=4876
+seq=41    resultado=aceito     latencia_ms=37.114 tempo_verificacao_us=5030 heap_min=120728 pilha_pico=4876
+seq=42    resultado=aceito     latencia_ms=34.363 tempo_verificacao_us=5030 heap_min=120728 pilha_pico=4876
+seq=43    resultado=aceito     latencia_ms=49.084 tempo_verificacao_us=4937 heap_min=120728 pilha_pico=4876
+seq=44    resultado=aceito     latencia_ms=30.894 tempo_verificacao_us=4922 heap_min=120728 pilha_pico=4876
+seq=45    resultado=aceito     latencia_ms=59.062 tempo_verificacao_us=5033 heap_min=120728 pilha_pico=4876
+seq=46    resultado=aceito     latencia_ms=32.26 tempo_verificacao_us=5021 heap_min=120728 pilha_pico=4876
+seq=47    resultado=aceito     latencia_ms=34.288 tempo_verificacao_us=4924 heap_min=120728 pilha_pico=4876
+seq=48    resultado=aceito     latencia_ms=36.801 tempo_verificacao_us=5022 heap_min=120728 pilha_pico=4876
+seq=49    resultado=aceito     latencia_ms=36.266 tempo_verificacao_us=5049 heap_min=120728 pilha_pico=4876
+seq=50    resultado=aceito     latencia_ms=58.508 tempo_verificacao_us=4920 heap_min=120728 pilha_pico=4876
+
+CSV por comando: dados/recoleta_20261210/principal/metricas_falcon512.csv
+Rodada (falcon512, 50 comandos): mediana=34.326 ms  p95=101.695 ms  sem_resposta=0/50 (0.0)
+Agregado também anexado em: dados/recoleta_20261210/principal/metricas_agregadas.csv
+comando terminou em 2026-12-10T23:11:06-0300, rc=0
+serial: 175 linhas -> dados/recoleta_20261210/principal/serial/falcon512_metricas.log; eventos de métrica: 50; linhas de falha/desconexão: 0
+
+### falcon512 / isolado (2026-12-10T23:11:09-03:00)
+serial: [experimento] mecanismo=falcon-512 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T23:11:19-0300
+CSV por comando: dados/recoleta_20261210/principal/acumulo_falcon512_isolado_1796955737.csv
+Rodada (falcon512/isolado, intervalo=3000.0ms, 200 comandos): mediana=40.012 ms  p95=303.639 ms  sem_resposta=1/200 (0.005)
+Condições anexadas em: dados/recoleta_20261210/principal/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/recoleta_20261210/principal/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-10T23:22:17-0300, rc=0
+serial: 627 linhas -> dados/recoleta_20261210/principal/serial/falcon512_isolado.log; eventos de métrica: 199; linhas de falha/desconexão: 2
+    Conectando ao broker MQTT com TLS... falhou, rc=-2; nova tentativa em 2 s
+    Conectando ao broker MQTT com TLS... falhou, rc=-2; nova tentativa em 2 s
+
+### falcon512 / sequencia (2026-12-10T23:22:19-03:00)
+serial: [experimento] mecanismo=falcon-512 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T23:22:26-0300
+CSV por comando: dados/recoleta_20261210/principal/acumulo_falcon512_sequencia_1796955816.csv
+Rodada (falcon512/sequencia, intervalo=50.0ms, 200 comandos): mediana=91.549 ms  p95=201.236 ms  sem_resposta=0/200 (0.0)
+Acúmulo? mediana 1º terço=117.601 ms  vs. mediana último terço=72.867 ms (se o último terço for bem maior, é sinal de acúmulo de espera)
+Condições anexadas em: dados/recoleta_20261210/principal/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/recoleta_20261210/principal/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-10T23:23:37-0300, rc=0
+serial: 625 linhas -> dados/recoleta_20261210/principal/serial/falcon512_sequencia.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+################ falcon512 concluído — 2026-12-10T23:23:39-03:00
+
+================ PARTE 3: xmss — 2026-12-10T23:23:39-03:00
+
+################ xmss (MECANISMO_AUTH=5, PS=0, bin 259e67693417ee69) — 2026-12-10T23:23:39-03:00
+XMSS 11a74613901dda46: proximo_indice=1 restantes=1022
+
+### xmss / smoke (2026-12-10T23:23:54-03:00)
+serial: [experimento] mecanismo=xmss-sha2_10_256 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T23:24:01-0300
+seq=1     resultado=aceito     latencia_ms=167.812 tempo_verificacao_us=102713 heap_min=109752 pilha_pico=3536
+seq=2     resultado=aceito     latencia_ms=215.232 tempo_verificacao_us=107690 heap_min=109752 pilha_pico=3536
+
+CSV por comando: dados/recoleta_20261210/diagnostico/smoke_xmss_none.csv
+Rodada (xmss, 2 comandos): mediana=191.522 ms  p95=255.539 ms  sem_resposta=0/2 (0.0)
+Agregado também anexado em: dados/recoleta_20261210/diagnostico/metricas_agregadas.csv
+comando terminou em 2026-12-10T23:24:07-0300, rc=0
+serial: 31 linhas -> dados/recoleta_20261210/diagnostico/serial_smoke_xmss_none.log; eventos de métrica: 2; linhas de falha/desconexão: 0
+
+### xmss / matriz (2026-12-10T23:24:09-03:00)
+serial: [experimento] mecanismo=xmss-sha2_10_256 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T23:24:19-0300
+OK  xmss/legitimo               esperado=('aceito', 'ligar') observado=('aceito', 'ligar')
+OK  xmss/adulterado             esperado=('rejeitado', 'autenticacao-invalida') observado=('rejeitado', 'autenticacao-invalida')
+OK  xmss/chave_nao_autorizada   esperado=('rejeitado', 'autenticacao-invalida') observado=('rejeitado', 'autenticacao-invalida')
+OK  xmss/replay                 esperado=('rejeitado', 'sequencia-invalida') observado=('rejeitado', 'sequencia-invalida')
+
+CSV: dados/recoleta_20261210/principal/matriz_xmss.csv  (4/4 conforme esperado)
+comando terminou em 2026-12-10T23:24:26-0300, rc=0
+serial: 37 linhas -> dados/recoleta_20261210/principal/serial/xmss_matriz.log; eventos de métrica: 4; linhas de falha/desconexão: 0
+
+### xmss / metricas (2026-12-10T23:24:28-03:00)
+serial: [experimento] mecanismo=xmss-sha2_10_256 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T23:24:34-0300
+seq=1     resultado=aceito     latencia_ms=269.951 tempo_verificacao_us=100203 heap_min=110400 pilha_pico=3536
+seq=2     resultado=aceito     latencia_ms=158.376 tempo_verificacao_us=102613 heap_min=110400 pilha_pico=3536
+seq=3     resultado=aceito     latencia_ms=225.366 tempo_verificacao_us=112769 heap_min=110400 pilha_pico=3536
+seq=4     resultado=aceito     latencia_ms=152.07 tempo_verificacao_us=105221 heap_min=110400 pilha_pico=3536
+seq=5     resultado=aceito     latencia_ms=174.944 tempo_verificacao_us=97541 heap_min=110400 pilha_pico=3536
+seq=6     resultado=aceito     latencia_ms=228.131 tempo_verificacao_us=102630 heap_min=110400 pilha_pico=3536
+seq=7     resultado=aceito     latencia_ms=179.365 tempo_verificacao_us=107678 heap_min=110400 pilha_pico=3536
+seq=8     resultado=aceito     latencia_ms=156.532 tempo_verificacao_us=107687 heap_min=110400 pilha_pico=3536
+seq=9     resultado=aceito     latencia_ms=222.972 tempo_verificacao_us=95012 heap_min=110400 pilha_pico=3536
+seq=10    resultado=aceito     latencia_ms=228.606 tempo_verificacao_us=107692 heap_min=110400 pilha_pico=3536
+seq=11    resultado=aceito     latencia_ms=335.314 tempo_verificacao_us=102615 heap_min=110400 pilha_pico=3536
+seq=12    resultado=aceito     latencia_ms=221.893 tempo_verificacao_us=97537 heap_min=110400 pilha_pico=3536
+seq=13    resultado=aceito     latencia_ms=218.709 tempo_verificacao_us=100084 heap_min=110400 pilha_pico=3536
+seq=14    resultado=aceito     latencia_ms=152.121 tempo_verificacao_us=102619 heap_min=110400 pilha_pico=3536
+seq=15    resultado=aceito     latencia_ms=188.316 tempo_verificacao_us=100147 heap_min=110400 pilha_pico=3536
+seq=16    resultado=aceito     latencia_ms=232.968 tempo_verificacao_us=102601 heap_min=110400 pilha_pico=3536
+seq=17    resultado=aceito     latencia_ms=193.512 tempo_verificacao_us=95051 heap_min=110400 pilha_pico=3536
+seq=18    resultado=aceito     latencia_ms=243.366 tempo_verificacao_us=102612 heap_min=110400 pilha_pico=3536
+seq=19    resultado=aceito     latencia_ms=222.777 tempo_verificacao_us=95007 heap_min=110400 pilha_pico=3536
+seq=20    resultado=aceito     latencia_ms=164.18 tempo_verificacao_us=102681 heap_min=110400 pilha_pico=3536
+seq=21    resultado=aceito     latencia_ms=136.331 tempo_verificacao_us=92465 heap_min=110400 pilha_pico=3536
+seq=22    resultado=aceito     latencia_ms=236.243 tempo_verificacao_us=117843 heap_min=110400 pilha_pico=3536
+seq=23    resultado=aceito     latencia_ms=201.453 tempo_verificacao_us=112758 heap_min=110400 pilha_pico=3536
+seq=24    resultado=aceito     latencia_ms=151.611 tempo_verificacao_us=97523 heap_min=110400 pilha_pico=3536
+seq=25    resultado=aceito     latencia_ms=210.939 tempo_verificacao_us=100080 heap_min=110400 pilha_pico=3536
+seq=26    resultado=aceito     latencia_ms=228.459 tempo_verificacao_us=112761 heap_min=110400 pilha_pico=3536
+seq=27    resultado=aceito     latencia_ms=227.165 tempo_verificacao_us=105158 heap_min=110400 pilha_pico=3536
+seq=28    resultado=aceito     latencia_ms=145.704 tempo_verificacao_us=100070 heap_min=110400 pilha_pico=3536
+seq=29    resultado=aceito     latencia_ms=184.166 tempo_verificacao_us=102608 heap_min=110400 pilha_pico=3536
+seq=30    resultado=aceito     latencia_ms=161.2 tempo_verificacao_us=115308 heap_min=110400 pilha_pico=3536
+seq=31    resultado=aceito     latencia_ms=188.199 tempo_verificacao_us=102620 heap_min=110400 pilha_pico=3536
+seq=32    resultado=aceito     latencia_ms=203.63 tempo_verificacao_us=112768 heap_min=110400 pilha_pico=3536
+seq=33    resultado=aceito     latencia_ms=228.85 tempo_verificacao_us=112765 heap_min=110400 pilha_pico=3536
+seq=34    resultado=aceito     latencia_ms=227.421 tempo_verificacao_us=105152 heap_min=110400 pilha_pico=3536
+seq=35    resultado=aceito     latencia_ms=167.929 tempo_verificacao_us=105137 heap_min=110400 pilha_pico=3536
+seq=36    resultado=aceito     latencia_ms=256.24 tempo_verificacao_us=112775 heap_min=110400 pilha_pico=3536
+seq=37    resultado=aceito     latencia_ms=163.954 tempo_verificacao_us=112765 heap_min=110400 pilha_pico=3536
+seq=38    resultado=aceito     latencia_ms=157.906 tempo_verificacao_us=115319 heap_min=110400 pilha_pico=3536
+seq=39    resultado=aceito     latencia_ms=235.121 tempo_verificacao_us=112768 heap_min=110400 pilha_pico=3536
+seq=40    resultado=aceito     latencia_ms=211.304 tempo_verificacao_us=112769 heap_min=110400 pilha_pico=3536
+seq=41    resultado=aceito     latencia_ms=158.953 tempo_verificacao_us=107688 heap_min=110400 pilha_pico=3536
+seq=42    resultado=aceito     latencia_ms=179.449 tempo_verificacao_us=107705 heap_min=110400 pilha_pico=3536
+seq=43    resultado=aceito     latencia_ms=140.741 tempo_verificacao_us=94999 heap_min=110400 pilha_pico=3536
+seq=44    resultado=aceito     latencia_ms=182.445 tempo_verificacao_us=102624 heap_min=110400 pilha_pico=3536
+seq=45    resultado=aceito     latencia_ms=160.059 tempo_verificacao_us=107687 heap_min=110400 pilha_pico=3536
+seq=46    resultado=aceito     latencia_ms=247.025 tempo_verificacao_us=92451 heap_min=110400 pilha_pico=3536
+seq=47    resultado=aceito     latencia_ms=228.05 tempo_verificacao_us=97547 heap_min=110400 pilha_pico=3536
+seq=48    resultado=aceito     latencia_ms=227.875 tempo_verificacao_us=97549 heap_min=110400 pilha_pico=3536
+seq=49    resultado=aceito     latencia_ms=228.239 tempo_verificacao_us=105200 heap_min=110400 pilha_pico=3536
+seq=50    resultado=aceito     latencia_ms=228.266 tempo_verificacao_us=105157 heap_min=110400 pilha_pico=3536
+
+CSV por comando: dados/recoleta_20261210/principal/metricas_xmss.csv
+Rodada (xmss, 50 comandos): mediana=207.284 ms  p95=262.41 ms  sem_resposta=0/50 (0.0)
+Agregado também anexado em: dados/recoleta_20261210/principal/metricas_agregadas.csv
+comando terminou em 2026-12-10T23:26:43-0300, rc=0
+serial: 175 linhas -> dados/recoleta_20261210/principal/serial/xmss_metricas.log; eventos de métrica: 50; linhas de falha/desconexão: 0
+
+### xmss / isolado (2026-12-10T23:26:45-03:00)
+serial: [experimento] mecanismo=xmss-sha2_10_256 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T23:26:53-0300
+CSV por comando: dados/recoleta_20261210/principal/acumulo_xmss_isolado_1796956944.csv
+Rodada (xmss/isolado, intervalo=3000.0ms, 200 comandos): mediana=220.15 ms  p95=362.297 ms  sem_resposta=0/200 (0.0)
+Condições anexadas em: dados/recoleta_20261210/principal/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/recoleta_20261210/principal/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-10T23:42:24-0300, rc=0
+serial: 625 linhas -> dados/recoleta_20261210/principal/serial/xmss_isolado.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+
+### xmss / sequencia (2026-12-10T23:42:26-03:00)
+serial: [experimento] mecanismo=xmss-sha2_10_256 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T23:42:34-0300
+CSV por comando: dados/recoleta_20261210/principal/acumulo_xmss_sequencia_1796957301.csv
+Rodada (xmss/sequencia, intervalo=50.0ms, 200 comandos): mediana=11641.411 ms  p95=22100.874 ms  sem_resposta=0/200 (0.0)
+Acúmulo? mediana 1º terço=3947.293 ms  vs. mediana último terço=19387.914 ms (se o último terço for bem maior, é sinal de acúmulo de espera)
+Condições anexadas em: dados/recoleta_20261210/principal/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/recoleta_20261210/principal/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-10T23:48:21-0300, rc=0
+serial: 625 linhas -> dados/recoleta_20261210/principal/serial/xmss_sequencia.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+XMSS 11a74613901dda46: proximo_indice=455 restantes=568
+################ xmss concluído — 2026-12-10T23:48:23-03:00
+
+================ COLETA PRINCIPAL CONCLUÍDA — 2026-12-10T23:48:23-03:00

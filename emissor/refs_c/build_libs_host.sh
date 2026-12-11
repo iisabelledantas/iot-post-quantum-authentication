@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Compila as implementações de referência (terceiros/) como bibliotecas
-# compartilhadas para o emissor Python (via ctypes). Etapa 2 da análise de
-# viabilidade e usado na integração (etapa 4): o PC usa exatamente o mesmo
-# código C que o ESP32 verifica.
+# compartilhadas para o emissor Python (via ctypes): o PC usa exatamente o
+# mesmo código C que o ESP32 verifica.
 #
 # Requisitos: gcc, libm e libcrypto (OpenSSL; xmss-reference usa SHA-256/512).
 # Saída: emissor/refs_c/build/ (ignorado pelo git).

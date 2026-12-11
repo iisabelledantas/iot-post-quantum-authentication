@@ -1,8 +1,9 @@
 """
-gerar_chaves.py — Gera as chaves de teste para os três mecanismos.
+gerar_chaves.py — Gera as chaves de teste de HMAC-SHA-256, Ed25519 e ML-DSA-44.
 
-Critério de conclusão da tarefa: "Entregar segredo HMAC e chaves públicas
-para a placa." Este script gera:
+Falcon-512 e XMSS são gerados à parte, por `gerar_chaves_falcon_xmss.py`
+(rode-o DEPOIS deste, com `--forcar`, para uma geração completa). Este
+script gera:
 
   - HMAC-SHA-256: um segredo simétrico de 32 bytes (o mesmo segredo vai
     para o emissor e para o ESP32 — por isso ele é "entregue" à placa, não
@@ -21,24 +22,29 @@ certo, não só que os dois lados têm o mesmo bug):
   - ML-DSA-44: `dilithium-py` (GiacomoPope/dilithium-py), implementação em
     Python puro da FIPS 204 — tamanhos conferidos nesta mesma tarefa:
     chave pública 1.312 bytes, chave privada 2.560 bytes, assinatura 2.420
-    bytes, batendo com o que já foi validado no ESP32 (spike_mldsa).
+    bytes, os mesmos tamanhos aceitos pela biblioteca `mldsa` do ESP32.
 
-As chaves são salvas em `keys/` (arquivos binários) e também reunidas em
-`keys/chaves_para_placa.h`, um cabeçalho C pronto para colar no firmware
-(Fase 4 do roteiro — provisionamento de chaves "hardcoded", decisão já
-registrada como limitação consciente de escopo).
+As chaves são salvas em `keys/` (arquivos binários, fora do git) e reunidas em
+`keys/chaves_para_placa.h`, a partir do qual `gerar_auth_keys_firmware.py`
+gera `firmware/esp32_autenticador_mqtt/auth_keys.h`. O provisionamento é
+local, por compilação do firmware (sem rotação remota de chaves).
 
 *** ATENCAO DE SEGURANCA (so para o escopo deste experimento) ***
-Estas chaves sao de TESTE, geradas para o experimento academico. Nao as
-reaproveite fora deste projeto, e nao commite keys/ num repositorio
-publico se puder evitar (adicione ao .gitignore).
+Estas chaves sao de TESTE, geradas para o experimento academico. O segredo
+HMAC aparece em `chaves_para_placa.h` e `auth_keys.h`, que estão no git para
+permitir compilar o firmware; nao as reaproveite fora deste projeto.
+
+Não sobrescreve chaves existentes sem `--forcar` (gerar chaves novas exige
+regravar o firmware e invalida a correspondência com coletas anteriores).
 
 Uso:
-    python3 gerar_chaves.py
+    python3 gerar_chaves.py            # só se ainda não houver chaves em keys/
+    python3 gerar_chaves.py --forcar   # substitui as chaves existentes
 """
 
 from __future__ import annotations
 
+import argparse
 import os
 import re
 import secrets
@@ -96,6 +102,15 @@ def _para_array_c(nome: str, dados: bytes) -> str:
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0].strip())
+    ap.add_argument("--forcar", action="store_true",
+                    help="substitui chaves HMAC/Ed25519/ML-DSA-44 já existentes em keys/")
+    a = ap.parse_args()
+    existentes = [n for n in ("hmac_segredo.bin", "ed25519_privada.bin", "mldsa44_privada.bin")
+                  if (PASTA_CHAVES / n).exists()]
+    if existentes and not a.forcar:
+        ap.error(f"já existem chaves em {PASTA_CHAVES} ({', '.join(existentes)}). "
+                 "Use --forcar para gerar outras (e depois regrave o firmware).")
     PASTA_CHAVES.mkdir(parents=True, exist_ok=True)
     antigo_umask = os.umask(0o077)  # arquivos de chave nascem com permissao restrita
     try:
@@ -127,8 +142,8 @@ def main() -> None:
     cabecalho = (
         "// chaves_para_placa.h — GERADO POR gerar_chaves.py, NAO EDITAR A MAO.\n"
         "//\n"
-        "// Chaves de TESTE para o experimento. Cole o array do mecanismo que\n"
-        "// estiver testando no verificador correspondente do firmware (Fase 4).\n"
+        "// Chaves de TESTE para o experimento. Fonte de\n"
+        "// firmware/esp32_autenticador_mqtt/auth_keys.h (gerar_auth_keys_firmware.py).\n"
         "// A chave PRIVADA de Ed25519/ML-DSA-44 fica so no emissor -- NAO aparece\n"
         "// aqui de proposito.\n"
         "#pragma once\n"

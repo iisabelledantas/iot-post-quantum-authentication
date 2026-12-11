@@ -1,0 +1,10 @@
+################ falcon512 isolado (repetição, bin 4c57b424d971b24c) — 2026-12-10T23:49:35-03:00
+serial: [experimento] mecanismo=falcon-512 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-10T23:50:01-0300
+CSV por comando: dados/recoleta_20261210/principal/acumulo_falcon512_isolado_1796958058.csv
+Rodada (falcon512/isolado, intervalo=3000.0ms, 200 comandos): mediana=34.352 ms  p95=58.898 ms  sem_resposta=0/200 (0.0)
+Condições anexadas em: dados/recoleta_20261210/principal/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/recoleta_20261210/principal/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-11T00:00:58-0300, rc=0
+serial: 625 linhas -> dados/recoleta_20261210/principal/serial/falcon512_isolado_repeticao.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+################ repetição concluída rc=0 — 2026-12-11T00:01:00-03:00

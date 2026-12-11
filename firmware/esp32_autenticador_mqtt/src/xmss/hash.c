@@ -2,7 +2,7 @@
 #include <string.h>
 #if defined(ESP_PLATFORM) || defined(ARDUINO_ARCH_ESP32)
 /*
- * PATCH (projeto iot-post-quantum-authentication, etapa 2 de viabilidade):
+ * PATCH (projeto iot-post-quantum-authentication):
  * no ESP32 não há OpenSSL; usa o SHA-256/512 do mbedTLS do ESP-IDF. Única
  * alteração em relação a terceiros/xmss-reference/hash.c. O retorno de
  * erro do mbedTLS é ignorado como na chamada original ao OpenSSL; uma falha

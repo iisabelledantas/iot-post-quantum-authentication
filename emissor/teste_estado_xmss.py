@@ -1,5 +1,5 @@
 """
-teste_estado_xmss.py — Etapa 4: o emissor nunca reutiliza um índice XMSS.
+teste_estado_xmss.py — Verifica que o emissor nunca reutiliza um índice XMSS.
 
 Roda numa pasta temporária, com uma chave XMSS-SHA2_10_256 descartável (não
 toca em keys/). Cada assinatura emitida é verificada com a chave pública, e o

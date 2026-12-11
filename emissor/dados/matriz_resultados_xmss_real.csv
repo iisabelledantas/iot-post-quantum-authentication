@@ -1,5 +1,0 @@
-rodada_id,caso_id,mecanismo,cenario,device_id,sequencia,tamanho_envelope_bytes,resultado_esperado,motivo_esperado,enviado_em,confirmado_em,latencia_ms,resultado_observado,motivo_observado
-fb121ab0bd3f4bbfa2f1963495bdf071,xmss/legitimo,xmss,legitimo,1,2,5033,aceito,ligar,1796297788.881067,1796297789.236031,354.964,aceito,ligar
-fb121ab0bd3f4bbfa2f1963495bdf071,xmss/adulterado,xmss,adulterado,1,3,5036,rejeitado,autenticacao-invalida,1796297789.2361186,1796297789.4513903,215.272,rejeitado,autenticacao-invalida
-fb121ab0bd3f4bbfa2f1963495bdf071,xmss/chave_nao_autorizada,xmss,chave_nao_autorizada,1,3,5033,rejeitado,autenticacao-invalida,1796297789.4514294,1796297789.6141765,162.747,rejeitado,autenticacao-invalida
-fb121ab0bd3f4bbfa2f1963495bdf071,xmss/replay,xmss,replay,1,2,5033,rejeitado,sequencia-invalida,1796297789.6142209,1796297789.782753,168.532,rejeitado,sequencia-invalida

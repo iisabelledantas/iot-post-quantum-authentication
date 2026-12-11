@@ -2,19 +2,16 @@
 gerar_auth_keys_firmware.py — Gera firmware/esp32_autenticador_mqtt/auth_keys.h
 a partir de keys/chaves_para_placa.h (fonte única de verdade).
 
-Por que este script existe: a correção feita em
-`corrigir_chaves_assimetricas.py` existiu porque `auth_keys.h` e
-`chaves_para_placa.h` divergiram um dia (alguém regenerou um sem
-regenerar o outro). Copiar os arrays manualmente entre os dois arquivos é
-exatamente o tipo de passo manual que causa esse tipo de bug. Este script
-elimina a cópia manual: sempre gera `auth_keys.h` programaticamente a
-partir de `chaves_para_placa.h`, nunca o contrário.
+Copiar arrays manualmente entre os dois arquivos já fez firmware e emissor
+divergirem neste projeto. Este script elimina a cópia manual: sempre gera
+`auth_keys.h` programaticamente a partir de `chaves_para_placa.h`, nunca o
+contrário.
 
 Cada array fica protegido por `#if MECANISMO_AUTH == ...` para que só o
 array do mecanismo realmente compilado nessa build entre no binário.
 
-Rode sempre que `chaves_para_placa.h` mudar (ex.: depois de
-`gerar_chaves.py` ou `corrigir_chaves_assimetricas.py`):
+Rode sempre que `chaves_para_placa.h` mudar (`gerar_chaves.py` e
+`gerar_chaves_falcon_xmss.py` já o chamam ao final):
 
     python3 gerar_auth_keys_firmware.py
 """
@@ -58,7 +55,7 @@ def main() -> None:
     assert len(ed25519_pk) == 32
     assert len(mldsa44_pk) == 1312
 
-    # Falcon-512 e XMSS (etapa 4) são opcionais: só entram em auth_keys.h se
+    # Falcon-512 e XMSS são opcionais: só entram em auth_keys.h se
     # gerar_chaves_falcon_xmss.py já os colocou em chaves_para_placa.h. Sem
     # eles, a build desses mecanismos falha na compilação (símbolo ausente).
     opcionais = ""
@@ -80,14 +77,12 @@ def main() -> None:
     conteudo = (
         "// auth_keys.h — GERADO AUTOMATICAMENTE por gerar_auth_keys_firmware.py\n"
         "// a partir de emissor/keys/chaves_para_placa.h. NAO EDITAR A MAO:\n"
-        "// qualquer edição manual aqui se perde na próxima geração, e é\n"
-        "// exatamente esse tipo de cópia manual que já causou uma\n"
-        "// divergência entre firmware e emissor neste projeto (ver\n"
-        "// corrigir_chaves_assimetricas.py).\n"
+        "// qualquer edição manual aqui se perde na próxima geração e pode\n"
+        "// fazer firmware e emissor divergirem.\n"
         "//\n"
         "// Cada array só é compilado se MECANISMO_AUTH (de limites_mensagem.h)\n"
         "// selecionar aquele mecanismo -- mantém o binário de cada build sem\n"
-        "// o material de chave dos outros dois mecanismos.\n"
+        "// o material de chave dos outros mecanismos.\n"
         "#pragma once\n"
         "#include <stdint.h>\n"
         '#include "limites_mensagem.h"\n\n'

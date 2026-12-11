@@ -1,29 +1,26 @@
 """
-executar_matriz_ataques.py — Envia a matriz de 4 cenários (Fase 6) a um
-ESP32 real via MQTT/TLS, para o mecanismo pedido, e grava o CSV com o
-resultado observado.
+executar_matriz_ataques.py — Envia a matriz de 4 cenários (legítimo,
+adulterado, chave não autorizada, replay) a um ESP32 real via MQTT/TLS, para
+o mecanismo pedido, e grava o CSV com o resultado observado.
 
-Generaliza `executar_matriz_hmac.py` (só HMAC) para os três mecanismos.
 Roda UM mecanismo por chamada, porque a placa só pode estar com UM
 `MECANISMO_AUTH` gravado por vez -- rode uma vez por mecanismo, reiniciando
 a placa (e recomeçando a sequência) entre uma chamada e outra.
 
 Pré-requisitos:
   - Mosquitto TLS no ar e ESP32 conectado, gravado com o firmware do
-    MECANISMO_AUTH correspondente ao --mecanismo pedido aqui;
+    MECANISMO_AUTH correspondente ao mecanismo pedido aqui;
   - ESP32 RECÉM-REINICIADO (ele espera sequência > 0; use
     --sequencia-inicial se a placa já tiver aceitado comandos antes).
 
-Uso:
-    python3 executar_matriz_ataques.py hmac --host <IP>
-    python3 executar_matriz_ataques.py ed25519 --host <IP>
-    python3 executar_matriz_ataques.py mldsa44 --host <IP>
+Uso (os argumentos de ambiente obrigatórios estão em `--help`):
+    python3 executar_matriz_ataques.py {hmac|ed25519|mldsa44|falcon512|xmss} --host <IP> ...
 
 Nada aqui é simulado: o resultado observado é o JSON que o ESP32 publica em
 `status/esp32-teste`. Sem resposta dentro do prazo, o caso vira timeout.
-Sai com código 1 se algum observado divergir do esperado. Depois de rodar
-os três mecanismos (3 chamadas, 3 CSVs), uma leitura manual dos três
-arquivos confirma as 12 combinações da Fase 6.
+Sai com código 1 se algum observado divergir do esperado. No XMSS, o caso
+legítimo e o adulterado consomem índices da chave autorizada; a chave não
+autorizada é descartável e independente.
 """
 
 from __future__ import annotations
@@ -40,9 +37,8 @@ from pathlib import Path
 import paho.mqtt.client as mqtt
 from sessao_experimental import Inscricoes, CAMPOS_TEMPOS, registrar_ambiente, argumentos_ambiente
 
-from coletor import ColetorResultados
+from coletor import CasoTeste, ColetorResultados
 from matriz_ataques import CasoFirmware, montar_casos
-from matriz_validacao import CasoTeste
 
 ROOT = Path(__file__).resolve().parent.parent
 CA_FILE = ROOT / "mosquitto" / "certs" / "ca.crt"
@@ -131,7 +127,7 @@ def executar(
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Roda a matriz de ataques (Fase 6) contra o ESP32 real, um mecanismo por vez.")
+    ap = argparse.ArgumentParser(description="Roda a matriz de ataques contra o ESP32 real, um mecanismo por vez.")
     ap.add_argument("mecanismo", choices=("hmac", "ed25519", "mldsa44", "falcon512", "xmss"))
     ap.add_argument("--host", required=True, help="IP do broker (deve estar no SAN do certificado)")
     ap.add_argument("--port", type=int, default=8883)

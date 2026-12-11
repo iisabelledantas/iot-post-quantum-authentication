@@ -1,0 +1,3 @@
+rodada_id,mecanismo,cenario,intervalo_ms,repeticoes,sem_resposta,proporcao_sem_resposta,mediana_latencia_ms,p95_latencia_ms,mediana_primeiro_terco_ms,mediana_ultimo_terco_ms
+904f148537b945b2905e82e6f1a47d7b,hmac,isolado,3000.0,50,0,0.0,133.053,360.525,118.975,201.258
+21fd4fa93ad4430b8aa7340ce1b5fe26,hmac,sequencia,50.0,50,0,0.0,96.931,387.96,44.674,146.262

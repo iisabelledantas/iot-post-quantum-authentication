@@ -1,0 +1,3 @@
+rodada_id,mecanismo,sequencia,tamanho_msg,tempo_verificacao_us,heap_min,pilha_pico,latencia_ms,resultado,motivo,publicado_monotonic_s,ack_monotonic_s,metricas_monotonic_s,intervalo_real_ms,parsing_us,decodificacao_us,canonizacao_us,preparacao_us,criptografico_us,liberacao_us,processamento_ate_ack_us
+32470fb0808b47da96c0bc07b887303d,mldsa44,1,4873,14984,114984,4896,71.383,aceito,ligar,3812.046500569,3812.117883971,3812.139357211,,685,725,3,0,14248,0,16913
+32470fb0808b47da96c0bc07b887303d,mldsa44,2,4876,14875,114984,4896,66.711,aceito,desligar,3813.173286318,3813.23999751,3813.265252181,1126.7857490001916,681,729,3,0,14134,0,16755

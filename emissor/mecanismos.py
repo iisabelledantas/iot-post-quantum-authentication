@@ -2,10 +2,8 @@
 mecanismos.py — Lógica de assinatura/MAC compartilhada pelos mecanismos
 (HMAC-SHA-256, Ed25519, ML-DSA-44, Falcon-512 e XMSS).
 
-Centraliza aqui o que antes estava duplicado dentro de `gerar_exemplos.py`,
-para que o emissor autenticado (`emissor_autenticado.py`) e a geração de
-exemplos (`gerar_exemplos.py`) usem exatamente o mesmo código de
-assinatura — evita o risco de os dois caminhos divergirem sutilmente.
+Todos os scripts do emissor (matriz, caracterização e rodadas de latência)
+assinam por este módulo, para que usem exatamente o mesmo código.
 
 Cada mecanismo expõe:
   - `carregar_chave_privada(pasta_chaves)`  -> bytes (chave usada para assinar/MAC)

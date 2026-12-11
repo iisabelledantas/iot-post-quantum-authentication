@@ -1,6 +1,6 @@
 """
-teste_matriz_ataques.py — Checagem OFFLINE dos 12 casos da matriz da Fase 6
-(3 mecanismos x 4 cenários), sem broker, sem placa.
+teste_matriz_ataques.py — Checagem OFFLINE dos casos da matriz de ataques
+(mecanismo x 4 cenários), sem broker, sem placa.
 
 Confere só o que dá para provar no PC: que cada payload tem o formato que o
 firmware aceita e que a verificação independente (`autenticacao.verify`)
@@ -82,10 +82,10 @@ def checar_mecanismo(nome_mecanismo: str) -> None:
 
 
 def main() -> None:
-    # Padrão: os três mecanismos originais (comportamento anterior). Para os
-    # novos: `python3 teste_matriz_ataques.py falcon512 xmss`.
-    # Atenção: cada execução com "xmss" consome 2 índices da chave XMSS.
-    pedidos = sys.argv[1:] or ["hmac", "ed25519", "mldsa44"]
+    # Padrão: todos os mecanismos sem estado. O XMSS só roda se pedido
+    # explicitamente (`python3 teste_matriz_ataques.py xmss`), porque cada
+    # execução consome 2 índices da chave XMSS REAL em keys/.
+    pedidos = sys.argv[1:] or ["hmac", "ed25519", "mldsa44", "falcon512"]
     desconhecidos = sorted(set(pedidos) - set(NOME_VERIFY))
     if desconhecidos:
         raise SystemExit(f"mecanismos desconhecidos: {desconhecidos}")

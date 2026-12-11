@@ -2,16 +2,6 @@
 refs_ctypes.py — wrappers ctypes sobre as implementações de referência em C
 (terceiros/Falcon-impl-20211101 e terceiros/xmss-reference), compiladas por
 build_libs_host.sh.
-
-Motivo de usar ctypes em vez de um pacote Python: garantir que o emissor e o
-verificador do ESP32 usam o MESMO código C e, portanto, o mesmo formato de
-bytes de chave e assinatura (ver docs/viabilidade_falcon_xmss_etapa1.md).
-
-Este módulo é a camada SEM ESTADO: `XMSS.assinar` só atualiza o índice na
-memória. Nunca use com a chave XMSS provisionada na placa; para ela, use
-`estado_xmss.assinar_persistindo` (grava o índice no disco antes de assinar).
-Aqui só se assina diretamente com chaves descartáveis (testes, chave "não
-autorizada" da matriz de ataques).
 """
 
 from __future__ import annotations

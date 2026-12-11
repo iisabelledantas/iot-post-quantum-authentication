@@ -6,7 +6,7 @@
 #include <string.h>
 #include <time.h>
 
-// Fase 7: instrumentação. esp_timer_get_time() (µs, mais preciso que
+// Instrumentação. esp_timer_get_time() (µs, mais preciso que
 // millis() para medir a verificação) e esp_get_minimum_free_heap_size()
 // vêm de esp_timer.h/esp_system.h; uxTaskGetStackHighWaterMark() do
 // FreeRTOS (no ESP32 retorna BYTES, diferente de outras portas FreeRTOS
@@ -28,34 +28,24 @@
 // mecanismo. Cada #include abaixo só entra na build que o usa. As fontes
 // de src/falcon e src/xmss são compiladas em todas as builds (o Arduino
 // compila tudo em src/), mas o linker descarta o que não é referenciado:
-// os binários de HMAC/Ed25519/ML-DSA-44 ficaram com o mesmo tamanho de
-// antes da integração (docs/viabilidade_falcon_xmss_etapa4.md).
+// cada binário só contém o verificador do mecanismo selecionado.
 #if MECANISMO_AUTH == MECANISMO_HMAC_SHA256
-// HMAC-SHA-256 usa a API PSA Crypto do Arduino-ESP32 4.x (ESP-IDF 6); o
-// spike spike_hmac registra o mesmo algoritmo via mbedTLS direto.
+// HMAC-SHA-256 usa a API PSA Crypto do ESP-IDF (core Arduino-ESP32 3.3.11,
+// ESP-IDF v5.5.5 nas coletas).
 #include <psa/crypto.h>
 #elif MECANISMO_AUTH == MECANISMO_ED25519
-// Monocypher 4.0.3+ (monocypher.c/.h + monocypher-ed25519.c/.h) precisa
-// estar na mesma pasta deste sketch -- ver NOTAS.md. API confirmada em
-// hardware real no spike spike_ed25519 (keygen/sign/verify OK).
+// Monocypher (monocypher.c/.h + monocypher-ed25519.c/.h), incluído na
+// pasta deste sketch.
 #include "monocypher.h"
 #include "monocypher-ed25519.h"
 #elif MECANISMO_AUTH == MECANISMO_MLDSA44
-// Biblioteca Arduino "mldsa" (NeuraiProject/Asimov) via Library Manager.
-// API confirmada em hardware real no spike spike_mldsa (pk=1312,
-// sk=2560, sig=2420 bytes, keygen/sign/verify OK).
+// Biblioteca Arduino "mldsa" 0.3.0 (NeuraiProject), instalada pelo Library
+// Manager (pk=1312, sig=2420 bytes).
 #include <MLDSA44.h>
 #elif MECANISMO_AUTH == MECANISMO_FALCON512
 // Referência de Thomas Pornin (MIT) em src/falcon, com FALCON_FPEMU em
-// config.h. Verificação confirmada em hardware (teste isolado e ponta a
-// ponta: docs/viabilidade_falcon_xmss_etapa2.md e _etapa4.md). falcon.h já
-// tem extern "C".
 #include "src/falcon/falcon.h"
 #elif MECANISMO_AUTH == MECANISMO_XMSS
-// xmss-reference (CC0) em src/xmss, SHA-2 via mbedTLS. Verificação
-// confirmada em hardware (docs/viabilidade_falcon_xmss_etapa2.md e
-// _etapa4.md). O ESP32 só VERIFICA: o índice de assinatura (estado do
-// XMSS) pertence ao emissor (emissor/estado_xmss.py).
 extern "C" {
 #include "src/xmss/xmss.h"
 }
@@ -68,7 +58,7 @@ extern "C" {
 // Preencha com os dados da sua rede e do seu broker antes de gravar --
 // de preferência em wifi_secrets.h (ignorado pelo git; modelo em
 // wifi_secrets.h.example), para as credenciais não irem para o repositório.
-// Sem esse arquivo, valem os valores vazios abaixo, como antes.
+// Sem esse arquivo, valem os valores vazios abaixo.
 #if __has_include("wifi_secrets.h")
 #include "wifi_secrets.h"
 #endif
@@ -89,10 +79,10 @@ const time_t CERTIFICADO_VALIDO_DESDE = 1795737600;
 
 const char *TOPICO_COMANDOS = "comandos/esp32-teste";
 const char *TOPICO_STATUS = "status/esp32-teste";
-const char *TOPICO_METRICAS = "metricas/esp32-teste";  // Fase 7
+const char *TOPICO_METRICAS = "metricas/esp32-teste";
 const uint8_t LED_PIN = 26;
 // TAMANHO_MAX_COMANDO e TAMANHO_BUFFER_MQTT vêm de limites_mensagem.h
-// (dimensionados por mecanismo; HMAC = 128 B / 256 B, como já validado).
+// (dimensionados por mecanismo; buffer MQTT mínimo de 640 B).
 
 WiFiClientSecure tlsClient;
 PubSubClient mqtt(tlsClient);
@@ -134,12 +124,10 @@ bool verificarAutenticador(const Comando &comando, TemposAuth &t) {
   if (!decodificado) return false;
   inicio = esp_timer_get_time();
 
-  // Formato canônico compartilhado com emissor/protocolo.py e
-  // emissor/autenticacao.py: >IBI (device_id=1, operacao, sequencia),
-  // IDÊNTICO em todos os mecanismos -- é o mesmo bloco de código para
-  // todos, então não existe como um mecanismo acabar autenticando um
-  // campo a mais ou a menos que os outros (risco citado na Fase 5 do
-  // roteiro).
+  // Formato canônico compartilhado com o emissor (matriz_ataques.canonico):
+  // >IBI (device_id=1, operacao, sequencia), IDÊNTICO em todos os
+  // mecanismos -- é o mesmo bloco de código para todos, então nenhum
+  // mecanismo autentica um campo a mais ou a menos que os outros.
   const uint8_t operacao = comando.ligar ? 0x01 : 0x00;
   uint8_t canonico[9] = {
       0, 0, 0, 1, operacao,
@@ -367,13 +355,13 @@ void publicarResultado(const char *resultado, const char *detalhe,
   }
 }
 
-// Fase 7: publica, por comando que chegou a passar pela verificação
+// Publica, por comando que chegou a passar pela verificação
 // criptográfica (aceito ou rejeitado por autenticidade/sequência -- não
 // para "formato-invalido", que nem chega a chamar o verificador), as
-// métricas pedidas pelo roteiro. Publicado DEPOIS de publicarResultado()
+// métricas do experimento. Publicado DEPOIS de publicarResultado()
 // (o emissor só escuta TOPICO_STATUS para medir latência de confirmação,
 // então isso não deveria afetar essa medição) -- mantém também uma saída
-// redundante via Serial, como o roteiro recomenda para depuração.
+// redundante via Serial, para depuração e registro das rodadas.
 void publicarMetricas(uint32_t sequencia, int64_t tempo_verificacao_us,
                       size_t tamanho_msg, const TemposAuth &t, int64_t inicio_callback) {
   const int64_t processamento = esp_timer_get_time() - inicio_callback;
@@ -429,7 +417,7 @@ void callback_mqtt(char *topico, byte *payload, unsigned int tamanho) {
     return;
   }
 
-  // Fase 7: tempo de verificação criptográfica, isolado (esp_timer_get_time,
+  // Tempo de autenticação (decodificação até liberação; esp_timer_get_time,
   // resolução de microssegundos -- mais preciso que millis() para medir
   // operações da ordem de dezenas de ms ou menos, caso do ML-DSA-44).
   const int64_t inicio_verificacao = esp_timer_get_time();
@@ -453,7 +441,7 @@ void callback_mqtt(char *topico, byte *payload, unsigned int tamanho) {
     return;
   }
 
-  // Fase 6: anti-replay conforme o roteiro -- rejeita sequencia <= ultima
+  // Anti-replay: rejeita sequencia <= ultima
   // aceita (nao exige sequencia EXATAMENTE consecutiva, para tolerar uma
   // mensagem legitima perdida no meio do caminho sem travar o sistema).
   if (comando.sequencia <= ultimaSequencia) {

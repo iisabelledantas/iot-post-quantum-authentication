@@ -1,10 +1,10 @@
 """
 gerar_chaves_falcon_xmss.py — Gera as chaves de teste de Falcon-512 e XMSS.
 
-Separado de `gerar_chaves.py` de propósito: aquele script regenera TODAS as
-chaves (HMAC, Ed25519, ML-DSA-44) e reescreve `chaves_para_placa.h` do zero,
-o que invalidaria as chaves já provisionadas e os dados da Sprint 2. Este
-script só mexe em Falcon-512 e XMSS:
+Separado de `gerar_chaves.py` de propósito: aquele script regenera as chaves
+de HMAC, Ed25519 e ML-DSA-44 e reescreve `chaves_para_placa.h`, preservando
+os arrays de Falcon/XMSS. Este script só mexe em Falcon-512 e XMSS (para uma
+geração completa, rode `gerar_chaves.py` e depois este com `--forcar`):
 
   - keys/falcon512_privada.bin (1281 B) e falcon512_publica.bin (897 B)
   - keys/xmss_privada.bin (136 B, contém o índice da próxima assinatura) e

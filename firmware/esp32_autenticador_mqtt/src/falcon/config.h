@@ -201,7 +201,7 @@
  */
 
 /*
- * PATCH (projeto iot-post-quantum-authentication, etapa 2 de viabilidade):
+ * PATCH (projeto iot-post-quantum-authentication):
  * o ESP32 (Xtensa LX6) só tem FPU de precisão simples, e a referência exige
  * binary64 exato no caminho de ponto flutuante (assinatura/keygen). A
  * verificação (vrfy.c) é só inteira, mas a biblioteca inteira é compilada,
