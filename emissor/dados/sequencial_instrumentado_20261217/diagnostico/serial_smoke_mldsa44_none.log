@@ -1,0 +1,32 @@
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:4876
+ho 0 tail 12 room 4
+load:0x40078000,len:16532
+load:0x40080400,len:3500
+entry 0x400805b4
+
+=== Controle de LED por MQTT/TLS (porta 8883) ===
+[experimento] mecanismo=ml-dsa-44 idf=v5.5.5
+[experimento] sha_hw_config=1
+[experimento] instrumentacao=recebimento-v1
+Conectando ao Wi-Fi...[experimento] wifi_ps=none (0)
+
+Wi-Fi conectado.
+IP do ESP32: 172.20.10.6
+Sincronizando horario para validar o certificado...
+Horario sincronizado: 2026-12-18 01:34:23
+Broker: 172.20.10.2:8883
+Conectando ao broker MQTT com TLS... conectado.
+Comando: {"acao":"ligar","seq":1}
+Use sequencias crescentes a partir de 1.
+[mqtt] comando recebido (4873 bytes)
+[mqtt] LED ligado; seq=1
+[metricas] {"mecanismo":"ml-dsa-44","seq":1,"tempo_verificacao_us":14995,"heap_min":113604,"pilha_pico":4876,"tamanho_msg":4873,"parsing_us":679,"decodificacao_us":730,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":14252,"liberacao_us":0,"processamento_ate_ack_us":16925,"recebimento_us":20950,"t_callback_us":6550435,"serial_ant_us":0,"pub_metricas_ant_us":0,"t_fim_ant_us":0}
+[mqtt] comando recebido (4876 bytes)
+[mqtt] LED desligado; seq=2
+[metricas] {"mecanismo":"ml-dsa-44","seq":2,"tempo_verificacao_us":14886,"heap_min":111168,"pilha_pico":4876,"tamanho_msg":4876,"parsing_us":680,"decodificacao_us":725,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":14148,"liberacao_us":0,"processamento_ate_ack_us":16748,"recebimento_us":20960,"t_callback_us":7725784,"serial_ant_us":33141,"pub_metricas_ant_us":1001,"t_fim_ant_us":6602022}

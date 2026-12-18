@@ -3,3 +3,7 @@ smoke_xmss_none.csv,metricas,isolado,1,3,2
 metricas_xmss.csv,metricas,isolado,5,55,50
 e95f38a58dae4495abdecf2d84866067,acumulo,isolado,55,255,200
 1ce0471ff81247ae9b428c5eb6b35788,acumulo,sequencia,255,455,200
+smoke_xmss_none.csv,metricas,isolado,0,2,2
+e4b52d513748415483650b3a8c1483ba,acumulo,sequencia,2,202,200
+57562be7c204494ea1217e82ae6bac73,acumulo,sequencia,202,402,200
+c3a110fedb0844b6aee041b0e724956b,acumulo,sequencia,402,602,200

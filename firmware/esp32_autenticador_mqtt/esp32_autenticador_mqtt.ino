@@ -90,6 +90,18 @@ bool hora_sincronizada = false;
 uint32_t ultimaSequencia = 0;
 bool cryptoPronto = false;
 
+// Instrumentação do fluxo fora da verificação (esp_timer, µs desde o boot).
+// g_inicio_loop_mqtt: início da chamada de mqtt.loop() em curso; a chamada
+// que entrega um comando lê o pacote do socket TLS (recebimento + decifração
+// + análise MQTT) antes de chamar callback_mqtt. As durações da impressão
+// serial e da publicação das métricas de um comando só são conhecidas depois
+// de montado o JSON dele, por isso são publicadas no comando SEGUINTE
+// ("_ant_"), junto com o instante em que o callback anterior terminou.
+int64_t g_inicio_loop_mqtt = 0;
+int64_t g_fim_callback_anterior = 0;
+int64_t g_serial_anterior = 0;
+int64_t g_pub_metricas_anterior = 0;
+
 struct Comando {
   bool ligar;
   uint32_t sequencia;
@@ -363,18 +375,22 @@ void publicarResultado(const char *resultado, const char *detalhe,
 // então isso não deveria afetar essa medição) -- mantém também uma saída
 // redundante via Serial, para depuração e registro das rodadas.
 void publicarMetricas(uint32_t sequencia, int64_t tempo_verificacao_us,
-                      size_t tamanho_msg, const TemposAuth &t, int64_t inicio_callback) {
+                      size_t tamanho_msg, const TemposAuth &t, int64_t inicio_callback,
+                      int64_t inicio_loop) {
   const int64_t processamento = esp_timer_get_time() - inicio_callback;
+  const int64_t recebimento = inicio_callback - inicio_loop;
   const uint32_t heap_min = esp_get_minimum_free_heap_size();
   const uint32_t pilha_pico = static_cast<uint32_t>(uxTaskGetStackHighWaterMark(NULL));
-  static char metricas[512];
+  static char metricas[600];
   const int tamanho = snprintf(
       metricas, sizeof(metricas),
       "{\"mecanismo\":\"%s\",\"seq\":%lu,\"tempo_verificacao_us\":%lld,"
       "\"heap_min\":%lu,\"pilha_pico\":%lu,\"tamanho_msg\":%lu,"
       "\"parsing_us\":%lld,\"decodificacao_us\":%lld,\"canonizacao_us\":%lld,"
       "\"preparacao_us\":%lld,\"criptografico_us\":%lld,\"liberacao_us\":%lld,"
-      "\"processamento_ate_ack_us\":%lld}",
+      "\"processamento_ate_ack_us\":%lld,\"recebimento_us\":%lld,"
+      "\"t_callback_us\":%lld,\"serial_ant_us\":%lld,"
+      "\"pub_metricas_ant_us\":%lld,\"t_fim_ant_us\":%lld}",
       MECANISMO_NOME, static_cast<unsigned long>(sequencia),
       static_cast<long long>(tempo_verificacao_us),
       static_cast<unsigned long>(heap_min),
@@ -382,16 +398,24 @@ void publicarMetricas(uint32_t sequencia, int64_t tempo_verificacao_us,
       static_cast<unsigned long>(tamanho_msg),
       (long long)t.parsing, (long long)t.decodificacao, (long long)t.canonizacao,
       (long long)t.preparacao, (long long)t.criptografico, (long long)t.liberacao,
-      (long long)processamento);
+      (long long)processamento, (long long)recebimento,
+      (long long)inicio_callback, (long long)g_serial_anterior,
+      (long long)g_pub_metricas_anterior, (long long)g_fim_callback_anterior);
   if (tamanho < 0 || static_cast<size_t>(tamanho) >= sizeof(metricas)) {
     Serial.println(F("[metricas] falha ao montar payload"));
     return;
   }
+  int64_t marca = esp_timer_get_time();
   Serial.print(F("[metricas] "));
   Serial.println(metricas);
-  if (!mqtt.publish(TOPICO_METRICAS, metricas)) {
+  g_serial_anterior = esp_timer_get_time() - marca;
+  marca = esp_timer_get_time();
+  const bool publicado = mqtt.publish(TOPICO_METRICAS, metricas);
+  g_pub_metricas_anterior = esp_timer_get_time() - marca;
+  if (!publicado) {
     Serial.println(F("[metricas] falha ao publicar"));
   }
+  g_fim_callback_anterior = esp_timer_get_time();
 }
 
 void callback_mqtt(char *topico, byte *payload, unsigned int tamanho) {
@@ -401,6 +425,7 @@ void callback_mqtt(char *topico, byte *payload, unsigned int tamanho) {
   }
 
   const int64_t inicio_callback = esp_timer_get_time();
+  const int64_t inicio_loop = g_inicio_loop_mqtt;
   TemposAuth tempos;
   // static: com ML-DSA o hex tem ~4,8 KB e não deve ficar na pilha.
   static Comando comando;
@@ -430,14 +455,14 @@ void callback_mqtt(char *topico, byte *payload, unsigned int tamanho) {
     // MECANISMO_AUTH.
     Serial.println(F("[auth] autenticador invalido; comando rejeitado"));
     publicarResultado("rejeitado", "autenticacao-invalida", comando.sequencia);
-    publicarMetricas(comando.sequencia, tempoVerificacaoUs, tamanho, tempos, inicio_callback);
+    publicarMetricas(comando.sequencia, tempoVerificacaoUs, tamanho, tempos, inicio_callback, inicio_loop);
     return;
   }
 
   if (ultimaSequencia == UINT32_MAX) {
     Serial.println(F("[mqtt] limite de sequencia atingido"));
     publicarResultado("rejeitado", "sequencia-esgotada", comando.sequencia);
-    publicarMetricas(comando.sequencia, tempoVerificacaoUs, tamanho, tempos, inicio_callback);
+    publicarMetricas(comando.sequencia, tempoVerificacaoUs, tamanho, tempos, inicio_callback, inicio_loop);
     return;
   }
 
@@ -449,7 +474,7 @@ void callback_mqtt(char *topico, byte *payload, unsigned int tamanho) {
     Serial.print(static_cast<unsigned long>(ultimaSequencia));
     Serial.println(F("); rejeitado (replay ou fora de ordem)"));
     publicarResultado("rejeitado", "sequencia-invalida", comando.sequencia);
-    publicarMetricas(comando.sequencia, tempoVerificacaoUs, tamanho, tempos, inicio_callback);
+    publicarMetricas(comando.sequencia, tempoVerificacaoUs, tamanho, tempos, inicio_callback, inicio_loop);
     return;
   }
 
@@ -461,7 +486,7 @@ void callback_mqtt(char *topico, byte *payload, unsigned int tamanho) {
   Serial.println(static_cast<unsigned long>(ultimaSequencia));
   publicarResultado("aceito", comando.ligar ? "ligar" : "desligar",
                     comando.sequencia);
-  publicarMetricas(comando.sequencia, tempoVerificacaoUs, tamanho, tempos, inicio_callback);
+  publicarMetricas(comando.sequencia, tempoVerificacaoUs, tamanho, tempos, inicio_callback, inicio_loop);
 }
 
 // Diagnostico de latencia: 0 = sem modem-sleep; 1 = modem-sleep minimo.
@@ -602,6 +627,7 @@ void setup() {
 #else
   Serial.println(F("[experimento] sha_hw_config=0"));
 #endif
+  Serial.println(F("[experimento] instrumentacao=recebimento-v1"));
   // Este indicador descreve a configuracao do SDK, nao o uso efetivo do
   // acelerador por uma biblioteca ou por cada chamada criptografica.
 
@@ -657,6 +683,7 @@ void loop() {
   if (!mqtt.connected()) {
     conectar_mqtt();
   }
+  g_inicio_loop_mqtt = esp_timer_get_time();
   mqtt.loop();
   delay(10);
 }

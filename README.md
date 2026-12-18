@@ -80,6 +80,19 @@ ferramentas/coleta_principal.sh hmac ed25519 mldsa44 falcon512 xmss
 python3 ferramentas/analisar_coleta.py emissor/dados/<sessao>      # tabelas do artigo
 ```
 
+**Coleta sequencial complementar (firmware instrumentado `recebimento-v1`).** Esta coleta responde ao feedback de que a fila nas rodadas sequenciais era só uma hipótese. Ela repete apenas a latência sequencial, com 3 rodadas por mecanismo de 200 comandos a cada 50 ms e cauda de 60 s, e usa chaves novas geradas em 2026-12-17. O firmware passa a medir, por comando:
+- o recebimento (`mqtt.loop()` até o callback: leitura TLS, decifragem e parsing MQTT);
+- o print `[metricas]` no serial;
+- o publish das métricas;
+- o início e o fim de cada callback no relógio do ESP32.
+
+```bash
+ferramentas/coleta_sequencial_instrumentada.sh hmac ed25519 mldsa44 falcon512 xmss   # ~45 min
+python3 ferramentas/analisar_sequencial_instrumentado.py emissor/dados/<sessao>/sequencial
+```
+
+A análise decompõe o serviço de cada comando no ESP32 e estima a espera em fila. Ela também compara essa espera com a recorrência de Lindley alimentada pelo serviço medido no ESP32 e pelos intervalos reais do emissor. As definições estão na docstring do script.
+
 
 **Testes offline** (sem placa nem broker, a partir de `emissor/`): `teste_estado_xmss.py` (usa uma chave XMSS descartável), `teste_matriz_ataques.py`, `teste_payload_canonico_multimecanismo.py` e `teste_recoleta_simulada.py`. Os dois do meio precisam das chaves em `keys/`. Eles só testam o XMSS se ele for pedido explicitamente, porque isso consome índices da chave real.
 
@@ -107,7 +120,7 @@ No XMSS, cada índice (folha da árvore) só pode assinar **uma** mensagem. Quem
 - O próximo índice fica dentro de `emissor/keys/xmss_privada.bin` e é gravado no disco (`fsync` + troca atômica) **antes** de cada assinatura. Uma queda pode perder um índice, mas nunca o reutiliza.
 - `emissor/keys/xmss_indices_usados.log` registra cada índice reservado. Se a chave for restaurada de uma cópia antiga, a assinatura é recusada.
 - Uma trava de arquivo impede que dois processos usem o mesmo índice. Só `mecanismos.autenticar()` assina com essa chave.
-- Uma chave de altura 10 rende **1023** assinaturas: o `xmss-reference` gera uma assinatura inválida na última folha. A sessão do artigo consumiu 454 índices; o consumo por rodada fica em `emissor/dados/xmss_consumo_indices.csv`.
+- Uma chave de altura 10 rende **1023** assinaturas: o `xmss-reference` gera uma assinatura inválida na última folha. A sessão do artigo consumiu 454 índices da chave `11a74613901dda46`, já substituída; a coleta complementar usa a chave `e814303a024900d3`. O consumo por rodada fica em `emissor/dados/xmss_consumo_indices.csv`.
 
 Não copie `xmss_privada.bin` para outra máquina nem a restaure de backup.
 

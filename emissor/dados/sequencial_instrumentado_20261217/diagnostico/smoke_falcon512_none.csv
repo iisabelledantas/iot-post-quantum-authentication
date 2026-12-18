@@ -1,0 +1,3 @@
+rodada_id,mecanismo,sequencia,tamanho_msg,tempo_verificacao_us,heap_min,pilha_pico,latencia_ms,resultado,motivo,publicado_monotonic_s,ack_monotonic_s,metricas_monotonic_s,intervalo_real_ms,parsing_us,decodificacao_us,canonizacao_us,preparacao_us,criptografico_us,liberacao_us,processamento_ate_ack_us,recebimento_us,t_callback_us,serial_ant_us,pub_metricas_ant_us,t_fim_ant_us
+978a450720084eca82a53f3093d9c732,falcon512,1,1365,5163,120840,4864,369.506,aceito,ligar,17615.528987192,17615.898493492,17615.938992363,,217,207,4,0,4947,0,6627,5976,8635793,0,0,0
+978a450720084eca82a53f3093d9c732,falcon512,2,1368,5033,120840,4864,182.5,aceito,desligar,17616.942090132,17617.124590178,17617.125235028,1413.1029400014086,212,207,2,0,4819,0,6457,5983,9733666,33140,992,8677070
