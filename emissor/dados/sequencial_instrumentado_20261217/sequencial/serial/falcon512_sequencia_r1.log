@@ -1,0 +1,626 @@
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:4876
+ho 0 tail 12 room 4
+load:0x40078000,len:16532
+load:0x40080400,len:3500
+entry 0x400805b4
+
+=== Controle de LED por MQTT/TLS (porta 8883) ===
+[experimento] mecanismo=falcon-512 idf=v5.5.5
+[experimento] sha_hw_config=1
+[experimento] instrumentacao=recebimento-v1
+Conectando ao Wi-Fi...[experimento] wifi_ps=none (0)
+
+Wi-Fi conectado.
+IP do ESP32: 172.20.10.6
+Sincronizando horario para validar o certificado........
+Horario sincronizado: 2026-12-18 01:39:34
+Broker: 172.20.10.2:8883
+Conectando ao broker MQTT com TLS... conectado.
+Comando: {"acao":"ligar","seq":1}
+Use sequencias crescentes a partir de 1.
+[mqtt] comando recebido (1365 bytes)
+[mqtt] LED ligado; seq=1
+[metricas] {"mecanismo":"falcon-512","seq":1,"tempo_verificacao_us":5054,"heap_min":121228,"pilha_pico":4880,"tamanho_msg":1365,"parsing_us":217,"decodificacao_us":207,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4838,"liberacao_us":0,"processamento_ate_ack_us":6536,"recebimento_us":5965,"t_callback_us":8969786,"serial_ant_us":0,"pub_metricas_ant_us":0,"t_fim_ant_us":0}
+[mqtt] comando recebido (1368 bytes)
+[mqtt] LED desligado; seq=2
+[metricas] {"mecanismo":"falcon-512","seq":2,"tempo_verificacao_us":5044,"heap_min":121228,"pilha_pico":4880,"tamanho_msg":1368,"parsing_us":213,"decodificacao_us":207,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4829,"liberacao_us":0,"processamento_ate_ack_us":6490,"recebimento_us":5982,"t_callback_us":9057676,"serial_ant_us":33193,"pub_metricas_ant_us":1023,"t_fim_ant_us":9011072}
+[mqtt] comando recebido (1365 bytes)
+[mqtt] LED ligado; seq=3
+[metricas] {"mecanismo":"falcon-512","seq":3,"tempo_verificacao_us":5042,"heap_min":121228,"pilha_pico":4880,"tamanho_msg":1365,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":2,"preparacao_us":0,"criptografico_us":4828,"liberacao_us":0,"processamento_ate_ack_us":7536,"recebimento_us":5976,"t_callback_us":9115516,"serial_ant_us":33220,"pub_metricas_ant_us":2310,"t_fim_ant_us":9100234}
+[mqtt] comando recebido (1368 bytes)
+[mqtt] LED desligado; seq=4
+[metricas] {"mecanismo":"falcon-512","seq":4,"tempo_verificacao_us":5034,"heap_min":121228,"pilha_pico":4880,"tamanho_msg":1368,"parsing_us":211,"decodificacao_us":207,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4819,"liberacao_us":0,"processamento_ate_ack_us":7811,"recebimento_us":5984,"t_callback_us":9173526,"serial_ant_us":33156,"pub_metricas_ant_us":945,"t_fim_ant_us":9157670}
+[mqtt] comando recebido (1365 bytes)
+[mqtt] LED ligado; seq=5
+[metricas] {"mecanismo":"falcon-512","seq":5,"tempo_verificacao_us":4935,"heap_min":121228,"pilha_pico":4880,"tamanho_msg":1365,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4722,"liberacao_us":0,"processamento_ate_ack_us":7434,"recebimento_us":5969,"t_callback_us":9231511,"serial_ant_us":33157,"pub_metricas_ant_us":927,"t_fim_ant_us":9215963}
+[mqtt] comando recebido (1368 bytes)
+[mqtt] LED desligado; seq=6
+[metricas] {"mecanismo":"falcon-512","seq":6,"tempo_verificacao_us":5036,"heap_min":121228,"pilha_pico":4880,"tamanho_msg":1368,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4822,"liberacao_us":0,"processamento_ate_ack_us":7796,"recebimento_us":5984,"t_callback_us":9289526,"serial_ant_us":33172,"pub_metricas_ant_us":941,"t_fim_ant_us":9273584}
+[mqtt] comando recebido (1365 bytes)
+[mqtt] LED ligado; seq=7
+[metricas] {"mecanismo":"falcon-512","seq":7,"tempo_verificacao_us":5060,"heap_min":121228,"pilha_pico":4880,"tamanho_msg":1365,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4843,"liberacao_us":0,"processamento_ate_ack_us":7550,"recebimento_us":5974,"t_callback_us":9347516,"serial_ant_us":33157,"pub_metricas_ant_us":924,"t_fim_ant_us":9331926}
+[mqtt] comando recebido (1368 bytes)
+[mqtt] LED desligado; seq=8
+[metricas] {"mecanismo":"falcon-512","seq":8,"tempo_verificacao_us":5033,"heap_min":121228,"pilha_pico":4880,"tamanho_msg":1368,"parsing_us":210,"decodificacao_us":205,"canonizacao_us":2,"preparacao_us":0,"criptografico_us":4821,"liberacao_us":0,"processamento_ate_ack_us":7776,"recebimento_us":5984,"t_callback_us":9405526,"serial_ant_us":33158,"pub_metricas_ant_us":939,"t_fim_ant_us":9389710}
+[mqtt] comando recebido (1365 bytes)
+[mqtt] LED ligado; seq=9
+[metricas] {"mecanismo":"falcon-512","seq":9,"tempo_verificacao_us":5041,"heap_min":121228,"pilha_pico":4880,"tamanho_msg":1365,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4827,"liberacao_us":0,"processamento_ate_ack_us":7537,"recebimento_us":5984,"t_callback_us":9463526,"serial_ant_us":33158,"pub_metricas_ant_us":926,"t_fim_ant_us":9447909}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=10
+[metricas] {"mecanismo":"falcon-512","seq":10,"tempo_verificacao_us":4928,"heap_min":121228,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4712,"liberacao_us":0,"processamento_ate_ack_us":7691,"recebimento_us":5988,"t_callback_us":9521530,"serial_ant_us":33157,"pub_metricas_ant_us":950,"t_fim_ant_us":9505719}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=11
+[metricas] {"mecanismo":"falcon-512","seq":11,"tempo_verificacao_us":5037,"heap_min":120112,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4822,"liberacao_us":0,"processamento_ate_ack_us":7544,"recebimento_us":5975,"t_callback_us":9579518,"serial_ant_us":33167,"pub_metricas_ant_us":932,"t_fim_ant_us":9563852}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=12
+[metricas] {"mecanismo":"falcon-512","seq":12,"tempo_verificacao_us":4926,"heap_min":120112,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":205,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4712,"liberacao_us":0,"processamento_ate_ack_us":7675,"recebimento_us":5988,"t_callback_us":9637530,"serial_ant_us":33159,"pub_metricas_ant_us":940,"t_fim_ant_us":9621688}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=13
+[metricas] {"mecanismo":"falcon-512","seq":13,"tempo_verificacao_us":4936,"heap_min":120112,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":205,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4721,"liberacao_us":0,"processamento_ate_ack_us":7440,"recebimento_us":5975,"t_callback_us":9695518,"serial_ant_us":33178,"pub_metricas_ant_us":926,"t_fim_ant_us":9679842}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=14
+[metricas] {"mecanismo":"falcon-512","seq":14,"tempo_verificacao_us":5043,"heap_min":120112,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":210,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4828,"liberacao_us":0,"processamento_ate_ack_us":7822,"recebimento_us":5991,"t_callback_us":9753533,"serial_ant_us":33173,"pub_metricas_ant_us":940,"t_fim_ant_us":9737596}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=15
+[metricas] {"mecanismo":"falcon-512","seq":15,"tempo_verificacao_us":5048,"heap_min":120112,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":205,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4834,"liberacao_us":0,"processamento_ate_ack_us":7547,"recebimento_us":5975,"t_callback_us":9811518,"serial_ant_us":33157,"pub_metricas_ant_us":924,"t_fim_ant_us":9795965}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=16
+[metricas] {"mecanismo":"falcon-512","seq":16,"tempo_verificacao_us":5036,"heap_min":118444,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":205,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4821,"liberacao_us":0,"processamento_ate_ack_us":7793,"recebimento_us":5995,"t_callback_us":9869537,"serial_ant_us":33157,"pub_metricas_ant_us":949,"t_fim_ant_us":9853699}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=17
+[metricas] {"mecanismo":"falcon-512","seq":17,"tempo_verificacao_us":4941,"heap_min":118444,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4726,"liberacao_us":0,"processamento_ate_ack_us":7523,"recebimento_us":5985,"t_callback_us":9927528,"serial_ant_us":33158,"pub_metricas_ant_us":925,"t_fim_ant_us":9911930}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=18
+[metricas] {"mecanismo":"falcon-512","seq":18,"tempo_verificacao_us":4929,"heap_min":118444,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4714,"liberacao_us":0,"processamento_ate_ack_us":7709,"recebimento_us":5988,"t_callback_us":9985530,"serial_ant_us":33169,"pub_metricas_ant_us":940,"t_fim_ant_us":9969721}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=19
+[metricas] {"mecanismo":"falcon-512","seq":19,"tempo_verificacao_us":4933,"heap_min":118444,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":2,"preparacao_us":0,"criptografico_us":4719,"liberacao_us":0,"processamento_ate_ack_us":7433,"recebimento_us":5975,"t_callback_us":10043518,"serial_ant_us":33159,"pub_metricas_ant_us":924,"t_fim_ant_us":10027857}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=20
+[metricas] {"mecanismo":"falcon-512","seq":20,"tempo_verificacao_us":4927,"heap_min":118444,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4712,"liberacao_us":0,"processamento_ate_ack_us":7672,"recebimento_us":5988,"t_callback_us":10101530,"serial_ant_us":33175,"pub_metricas_ant_us":944,"t_fim_ant_us":10085598}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=21
+[metricas] {"mecanismo":"falcon-512","seq":21,"tempo_verificacao_us":5045,"heap_min":118444,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4830,"liberacao_us":0,"processamento_ate_ack_us":7544,"recebimento_us":5975,"t_callback_us":10159518,"serial_ant_us":33158,"pub_metricas_ant_us":928,"t_fim_ant_us":10143848}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=22
+[metricas] {"mecanismo":"falcon-512","seq":22,"tempo_verificacao_us":4929,"heap_min":118444,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":210,"decodificacao_us":205,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4714,"liberacao_us":0,"processamento_ate_ack_us":7699,"recebimento_us":6001,"t_callback_us":10217543,"serial_ant_us":33182,"pub_metricas_ant_us":952,"t_fim_ant_us":10201788}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=23
+[metricas] {"mecanismo":"falcon-512","seq":23,"tempo_verificacao_us":5045,"heap_min":116776,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4830,"liberacao_us":0,"processamento_ate_ack_us":7546,"recebimento_us":5991,"t_callback_us":10275534,"serial_ant_us":33163,"pub_metricas_ant_us":934,"t_fim_ant_us":10259873}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=24
+[metricas] {"mecanismo":"falcon-512","seq":24,"tempo_verificacao_us":4927,"heap_min":116776,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4712,"liberacao_us":0,"processamento_ate_ack_us":7699,"recebimento_us":5988,"t_callback_us":10333530,"serial_ant_us":33157,"pub_metricas_ant_us":948,"t_fim_ant_us":10317753}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=25
+[metricas] {"mecanismo":"falcon-512","seq":25,"tempo_verificacao_us":4934,"heap_min":116776,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":211,"decodificacao_us":207,"canonizacao_us":2,"preparacao_us":0,"criptografico_us":4720,"liberacao_us":0,"processamento_ate_ack_us":7433,"recebimento_us":5975,"t_callback_us":10391518,"serial_ant_us":33158,"pub_metricas_ant_us":924,"t_fim_ant_us":10375854}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=26
+[metricas] {"mecanismo":"falcon-512","seq":26,"tempo_verificacao_us":5035,"heap_min":116776,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4820,"liberacao_us":0,"processamento_ate_ack_us":7789,"recebimento_us":5988,"t_callback_us":10449530,"serial_ant_us":33177,"pub_metricas_ant_us":942,"t_fim_ant_us":10433598}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=27
+[metricas] {"mecanismo":"falcon-512","seq":27,"tempo_verificacao_us":4938,"heap_min":116776,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4724,"liberacao_us":0,"processamento_ate_ack_us":7444,"recebimento_us":5979,"t_callback_us":10507522,"serial_ant_us":33157,"pub_metricas_ant_us":923,"t_fim_ant_us":10491926}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=28
+[metricas] {"mecanismo":"falcon-512","seq":28,"tempo_verificacao_us":4931,"heap_min":116776,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4716,"liberacao_us":0,"processamento_ate_ack_us":7752,"recebimento_us":5988,"t_callback_us":10565530,"serial_ant_us":33170,"pub_metricas_ant_us":941,"t_fim_ant_us":10549637}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=29
+[metricas] {"mecanismo":"falcon-512","seq":29,"tempo_verificacao_us":5046,"heap_min":116520,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4831,"liberacao_us":0,"processamento_ate_ack_us":7544,"recebimento_us":5975,"t_callback_us":10623518,"serial_ant_us":33157,"pub_metricas_ant_us":932,"t_fim_ant_us":10607917}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=30
+[metricas] {"mecanismo":"falcon-512","seq":30,"tempo_verificacao_us":4930,"heap_min":116520,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4714,"liberacao_us":0,"processamento_ate_ack_us":7636,"recebimento_us":5992,"t_callback_us":10681534,"serial_ant_us":33157,"pub_metricas_ant_us":948,"t_fim_ant_us":10665696}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=31
+[metricas] {"mecanismo":"falcon-512","seq":31,"tempo_verificacao_us":4933,"heap_min":114724,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":207,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4718,"liberacao_us":0,"processamento_ate_ack_us":7432,"recebimento_us":5973,"t_callback_us":10739516,"serial_ant_us":33156,"pub_metricas_ant_us":935,"t_fim_ant_us":10723796}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=32
+[metricas] {"mecanismo":"falcon-512","seq":32,"tempo_verificacao_us":5034,"heap_min":114724,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4820,"liberacao_us":0,"processamento_ate_ack_us":7824,"recebimento_us":5990,"t_callback_us":10797532,"serial_ant_us":33157,"pub_metricas_ant_us":948,"t_fim_ant_us":10781575}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=33
+[metricas] {"mecanismo":"falcon-512","seq":33,"tempo_verificacao_us":4934,"heap_min":114724,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4719,"liberacao_us":0,"processamento_ate_ack_us":7378,"recebimento_us":5975,"t_callback_us":10855518,"serial_ant_us":33158,"pub_metricas_ant_us":924,"t_fim_ant_us":10839959}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=34
+[metricas] {"mecanismo":"falcon-512","seq":34,"tempo_verificacao_us":5032,"heap_min":114724,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4817,"liberacao_us":0,"processamento_ate_ack_us":7852,"recebimento_us":5988,"t_callback_us":10913530,"serial_ant_us":33177,"pub_metricas_ant_us":947,"t_fim_ant_us":10897543}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=35
+[metricas] {"mecanismo":"falcon-512","seq":35,"tempo_verificacao_us":4934,"heap_min":114724,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4719,"liberacao_us":0,"processamento_ate_ack_us":7376,"recebimento_us":5975,"t_callback_us":10971518,"serial_ant_us":33172,"pub_metricas_ant_us":933,"t_fim_ant_us":10956018}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=36
+[metricas] {"mecanismo":"falcon-512","seq":36,"tempo_verificacao_us":5034,"heap_min":114724,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4819,"liberacao_us":0,"processamento_ate_ack_us":7801,"recebimento_us":5988,"t_callback_us":11029530,"serial_ant_us":33173,"pub_metricas_ant_us":949,"t_fim_ant_us":11013538}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=37
+[metricas] {"mecanismo":"falcon-512","seq":37,"tempo_verificacao_us":4935,"heap_min":114596,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4720,"liberacao_us":0,"processamento_ate_ack_us":7433,"recebimento_us":5979,"t_callback_us":11087522,"serial_ant_us":33171,"pub_metricas_ant_us":932,"t_fim_ant_us":11071963}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=38
+[metricas] {"mecanismo":"falcon-512","seq":38,"tempo_verificacao_us":4929,"heap_min":114596,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4714,"liberacao_us":0,"processamento_ate_ack_us":7696,"recebimento_us":5988,"t_callback_us":11145530,"serial_ant_us":33188,"pub_metricas_ant_us":950,"t_fim_ant_us":11129616}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=39
+[metricas] {"mecanismo":"falcon-512","seq":39,"tempo_verificacao_us":4933,"heap_min":114596,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4718,"liberacao_us":0,"processamento_ate_ack_us":7433,"recebimento_us":5975,"t_callback_us":11203518,"serial_ant_us":33172,"pub_metricas_ant_us":932,"t_fim_ant_us":11187864}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=40
+[metricas] {"mecanismo":"falcon-512","seq":40,"tempo_verificacao_us":5032,"heap_min":114596,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4817,"liberacao_us":0,"processamento_ate_ack_us":7788,"recebimento_us":5988,"t_callback_us":11261530,"serial_ant_us":33157,"pub_metricas_ant_us":950,"t_fim_ant_us":11245579}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=41
+[metricas] {"mecanismo":"falcon-512","seq":41,"tempo_verificacao_us":4936,"heap_min":114596,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4721,"liberacao_us":0,"processamento_ate_ack_us":7437,"recebimento_us":5975,"t_callback_us":11319518,"serial_ant_us":33176,"pub_metricas_ant_us":930,"t_fim_ant_us":11303958}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=42
+[metricas] {"mecanismo":"falcon-512","seq":42,"tempo_verificacao_us":5036,"heap_min":114596,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":205,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4821,"liberacao_us":0,"processamento_ate_ack_us":7826,"recebimento_us":5988,"t_callback_us":11377530,"serial_ant_us":33169,"pub_metricas_ant_us":949,"t_fim_ant_us":11361599}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=43
+[metricas] {"mecanismo":"falcon-512","seq":43,"tempo_verificacao_us":5045,"heap_min":114596,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4831,"liberacao_us":0,"processamento_ate_ack_us":7546,"recebimento_us":6004,"t_callback_us":11435566,"serial_ant_us":33163,"pub_metricas_ant_us":1002,"t_fim_ant_us":11420043}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=44
+[metricas] {"mecanismo":"falcon-512","seq":44,"tempo_verificacao_us":5032,"heap_min":114596,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4817,"liberacao_us":0,"processamento_ate_ack_us":7831,"recebimento_us":5991,"t_callback_us":11493533,"serial_ant_us":33158,"pub_metricas_ant_us":948,"t_fim_ant_us":11477746}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=45
+[metricas] {"mecanismo":"falcon-512","seq":45,"tempo_verificacao_us":5040,"heap_min":114084,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4825,"liberacao_us":0,"processamento_ate_ack_us":7542,"recebimento_us":5975,"t_callback_us":11551518,"serial_ant_us":33157,"pub_metricas_ant_us":933,"t_fim_ant_us":11535989}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=46
+[metricas] {"mecanismo":"falcon-512","seq":46,"tempo_verificacao_us":5038,"heap_min":114084,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4822,"liberacao_us":0,"processamento_ate_ack_us":7802,"recebimento_us":5988,"t_callback_us":11609530,"serial_ant_us":33158,"pub_metricas_ant_us":949,"t_fim_ant_us":11593701}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=47
+[metricas] {"mecanismo":"falcon-512","seq":47,"tempo_verificacao_us":4934,"heap_min":114084,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4718,"liberacao_us":0,"processamento_ate_ack_us":7433,"recebimento_us":5975,"t_callback_us":11667518,"serial_ant_us":33158,"pub_metricas_ant_us":933,"t_fim_ant_us":11651953}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=48
+[metricas] {"mecanismo":"falcon-512","seq":48,"tempo_verificacao_us":4926,"heap_min":114084,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4711,"liberacao_us":0,"processamento_ate_ack_us":7692,"recebimento_us":6005,"t_callback_us":11725573,"serial_ant_us":33164,"pub_metricas_ant_us":950,"t_fim_ant_us":11709596}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=49
+[metricas] {"mecanismo":"falcon-512","seq":49,"tempo_verificacao_us":5041,"heap_min":114084,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4826,"liberacao_us":0,"processamento_ate_ack_us":7546,"recebimento_us":5986,"t_callback_us":11783529,"serial_ant_us":33158,"pub_metricas_ant_us":932,"t_fim_ant_us":11767887}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=50
+[metricas] {"mecanismo":"falcon-512","seq":50,"tempo_verificacao_us":4929,"heap_min":114084,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4715,"liberacao_us":0,"processamento_ate_ack_us":7697,"recebimento_us":5988,"t_callback_us":11841530,"serial_ant_us":33167,"pub_metricas_ant_us":949,"t_fim_ant_us":11825725}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=51
+[metricas] {"mecanismo":"falcon-512","seq":51,"tempo_verificacao_us":4938,"heap_min":114084,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4724,"liberacao_us":0,"processamento_ate_ack_us":7437,"recebimento_us":5975,"t_callback_us":11899518,"serial_ant_us":33160,"pub_metricas_ant_us":934,"t_fim_ant_us":11883858}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=52
+[metricas] {"mecanismo":"falcon-512","seq":52,"tempo_verificacao_us":5033,"heap_min":114084,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4818,"liberacao_us":0,"processamento_ate_ack_us":7810,"recebimento_us":5988,"t_callback_us":11957530,"serial_ant_us":33162,"pub_metricas_ant_us":949,"t_fim_ant_us":11941586}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=53
+[metricas] {"mecanismo":"falcon-512","seq":53,"tempo_verificacao_us":5043,"heap_min":114084,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4828,"liberacao_us":0,"processamento_ate_ack_us":7552,"recebimento_us":5982,"t_callback_us":12015525,"serial_ant_us":33157,"pub_metricas_ant_us":932,"t_fim_ant_us":11999959}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=54
+[metricas] {"mecanismo":"falcon-512","seq":54,"tempo_verificacao_us":4925,"heap_min":112416,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4710,"liberacao_us":0,"processamento_ate_ack_us":7678,"recebimento_us":5988,"t_callback_us":12073530,"serial_ant_us":33157,"pub_metricas_ant_us":943,"t_fim_ant_us":12057706}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=55
+[metricas] {"mecanismo":"falcon-512","seq":55,"tempo_verificacao_us":4934,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4719,"liberacao_us":0,"processamento_ate_ack_us":7432,"recebimento_us":5975,"t_callback_us":12131518,"serial_ant_us":33162,"pub_metricas_ant_us":923,"t_fim_ant_us":12115832}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=56
+[metricas] {"mecanismo":"falcon-512","seq":56,"tempo_verificacao_us":5036,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4821,"liberacao_us":0,"processamento_ate_ack_us":7806,"recebimento_us":5988,"t_callback_us":12189530,"serial_ant_us":33161,"pub_metricas_ant_us":952,"t_fim_ant_us":12173592}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=57
+[metricas] {"mecanismo":"falcon-512","seq":57,"tempo_verificacao_us":5040,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4824,"liberacao_us":0,"processamento_ate_ack_us":7542,"recebimento_us":5975,"t_callback_us":12247518,"serial_ant_us":33170,"pub_metricas_ant_us":930,"t_fim_ant_us":12231964}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=58
+[metricas] {"mecanismo":"falcon-512","seq":58,"tempo_verificacao_us":4930,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":207,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4715,"liberacao_us":0,"processamento_ate_ack_us":7702,"recebimento_us":5996,"t_callback_us":12305547,"serial_ant_us":33169,"pub_metricas_ant_us":949,"t_fim_ant_us":12289710}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=59
+[metricas] {"mecanismo":"falcon-512","seq":59,"tempo_verificacao_us":5046,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4832,"liberacao_us":0,"processamento_ate_ack_us":7550,"recebimento_us":5988,"t_callback_us":12363548,"serial_ant_us":33157,"pub_metricas_ant_us":935,"t_fim_ant_us":12347867}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=60
+[metricas] {"mecanismo":"falcon-512","seq":60,"tempo_verificacao_us":5035,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4821,"liberacao_us":0,"processamento_ate_ack_us":7812,"recebimento_us":5993,"t_callback_us":12421535,"serial_ant_us":33175,"pub_metricas_ant_us":948,"t_fim_ant_us":12405751}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=61
+[metricas] {"mecanismo":"falcon-512","seq":61,"tempo_verificacao_us":4936,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4721,"liberacao_us":0,"processamento_ate_ack_us":7436,"recebimento_us":5975,"t_callback_us":12479518,"serial_ant_us":33175,"pub_metricas_ant_us":943,"t_fim_ant_us":12464000}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=62
+[metricas] {"mecanismo":"falcon-512","seq":62,"tempo_verificacao_us":4925,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4710,"liberacao_us":0,"processamento_ate_ack_us":7715,"recebimento_us":5992,"t_callback_us":12537534,"serial_ant_us":33162,"pub_metricas_ant_us":950,"t_fim_ant_us":12521588}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=63
+[metricas] {"mecanismo":"falcon-512","seq":63,"tempo_verificacao_us":4935,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4721,"liberacao_us":0,"processamento_ate_ack_us":7445,"recebimento_us":5975,"t_callback_us":12595518,"serial_ant_us":33157,"pub_metricas_ant_us":941,"t_fim_ant_us":12579899}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=64
+[metricas] {"mecanismo":"falcon-512","seq":64,"tempo_verificacao_us":4929,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4714,"liberacao_us":0,"processamento_ate_ack_us":7698,"recebimento_us":5988,"t_callback_us":12653530,"serial_ant_us":33173,"pub_metricas_ant_us":942,"t_fim_ant_us":12637603}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=65
+[metricas] {"mecanismo":"falcon-512","seq":65,"tempo_verificacao_us":4930,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4716,"liberacao_us":0,"processamento_ate_ack_us":7431,"recebimento_us":5975,"t_callback_us":12711518,"serial_ant_us":33166,"pub_metricas_ant_us":933,"t_fim_ant_us":12695862}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=66
+[metricas] {"mecanismo":"falcon-512","seq":66,"tempo_verificacao_us":5036,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":205,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4821,"liberacao_us":0,"processamento_ate_ack_us":7836,"recebimento_us":5988,"t_callback_us":12769530,"serial_ant_us":33179,"pub_metricas_ant_us":947,"t_fim_ant_us":12753600}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=67
+[metricas] {"mecanismo":"falcon-512","seq":67,"tempo_verificacao_us":5048,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4833,"liberacao_us":0,"processamento_ate_ack_us":7552,"recebimento_us":5978,"t_callback_us":12827521,"serial_ant_us":33171,"pub_metricas_ant_us":932,"t_fim_ant_us":12812003}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=68
+[metricas] {"mecanismo":"falcon-512","seq":68,"tempo_verificacao_us":4928,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4713,"liberacao_us":0,"processamento_ate_ack_us":7725,"recebimento_us":5988,"t_callback_us":12885530,"serial_ant_us":33157,"pub_metricas_ant_us":951,"t_fim_ant_us":12869717}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=69
+[metricas] {"mecanismo":"falcon-512","seq":69,"tempo_verificacao_us":4933,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4719,"liberacao_us":0,"processamento_ate_ack_us":7431,"recebimento_us":5975,"t_callback_us":12943518,"serial_ant_us":33157,"pub_metricas_ant_us":932,"t_fim_ant_us":12927875}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=70
+[metricas] {"mecanismo":"falcon-512","seq":70,"tempo_verificacao_us":4926,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4711,"liberacao_us":0,"processamento_ate_ack_us":7695,"recebimento_us":5991,"t_callback_us":13001533,"serial_ant_us":33167,"pub_metricas_ant_us":949,"t_fim_ant_us":12985593}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=71
+[metricas] {"mecanismo":"falcon-512","seq":71,"tempo_verificacao_us":4934,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4718,"liberacao_us":0,"processamento_ate_ack_us":7432,"recebimento_us":5975,"t_callback_us":13059518,"serial_ant_us":33157,"pub_metricas_ant_us":932,"t_fim_ant_us":13043874}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=72
+[metricas] {"mecanismo":"falcon-512","seq":72,"tempo_verificacao_us":4930,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4715,"liberacao_us":0,"processamento_ate_ack_us":7708,"recebimento_us":5991,"t_callback_us":13117533,"serial_ant_us":33160,"pub_metricas_ant_us":950,"t_fim_ant_us":13101595}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=73
+[metricas] {"mecanismo":"falcon-512","seq":73,"tempo_verificacao_us":4934,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":205,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4720,"liberacao_us":0,"processamento_ate_ack_us":7433,"recebimento_us":5975,"t_callback_us":13175518,"serial_ant_us":33157,"pub_metricas_ant_us":930,"t_fim_ant_us":13159877}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=74
+[metricas] {"mecanismo":"falcon-512","seq":74,"tempo_verificacao_us":5032,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":207,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4818,"liberacao_us":0,"processamento_ate_ack_us":7958,"recebimento_us":5992,"t_callback_us":13233534,"serial_ant_us":33158,"pub_metricas_ant_us":949,"t_fim_ant_us":13217578}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=75
+[metricas] {"mecanismo":"falcon-512","seq":75,"tempo_verificacao_us":5040,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4825,"liberacao_us":0,"processamento_ate_ack_us":7542,"recebimento_us":5975,"t_callback_us":13291518,"serial_ant_us":33158,"pub_metricas_ant_us":932,"t_fim_ant_us":13276126}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=76
+[metricas] {"mecanismo":"falcon-512","seq":76,"tempo_verificacao_us":5034,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4819,"liberacao_us":0,"processamento_ate_ack_us":7813,"recebimento_us":5988,"t_callback_us":13349530,"serial_ant_us":33157,"pub_metricas_ant_us":950,"t_fim_ant_us":13333724}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=77
+[metricas] {"mecanismo":"falcon-512","seq":77,"tempo_verificacao_us":4937,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":205,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4722,"liberacao_us":0,"processamento_ate_ack_us":7437,"recebimento_us":5975,"t_callback_us":13407518,"serial_ant_us":33158,"pub_metricas_ant_us":931,"t_fim_ant_us":13391956}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=78
+[metricas] {"mecanismo":"falcon-512","seq":78,"tempo_verificacao_us":5033,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4817,"liberacao_us":0,"processamento_ate_ack_us":7796,"recebimento_us":5988,"t_callback_us":13465530,"serial_ant_us":33172,"pub_metricas_ant_us":948,"t_fim_ant_us":13449604}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=79
+[metricas] {"mecanismo":"falcon-512","seq":79,"tempo_verificacao_us":5045,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":213,"decodificacao_us":207,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4830,"liberacao_us":0,"processamento_ate_ack_us":7559,"recebimento_us":5986,"t_callback_us":13523529,"serial_ant_us":33158,"pub_metricas_ant_us":932,"t_fim_ant_us":13507958}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=80
+[metricas] {"mecanismo":"falcon-512","seq":80,"tempo_verificacao_us":4928,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4713,"liberacao_us":0,"processamento_ate_ack_us":7675,"recebimento_us":5988,"t_callback_us":13581530,"serial_ant_us":33158,"pub_metricas_ant_us":938,"t_fim_ant_us":13565734}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=81
+[metricas] {"mecanismo":"falcon-512","seq":81,"tempo_verificacao_us":4933,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":205,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4718,"liberacao_us":0,"processamento_ate_ack_us":7435,"recebimento_us":5975,"t_callback_us":13639518,"serial_ant_us":33166,"pub_metricas_ant_us":924,"t_fim_ant_us":13623833}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=82
+[metricas] {"mecanismo":"falcon-512","seq":82,"tempo_verificacao_us":5033,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4818,"liberacao_us":0,"processamento_ate_ack_us":7813,"recebimento_us":5988,"t_callback_us":13697530,"serial_ant_us":33160,"pub_metricas_ant_us":949,"t_fim_ant_us":13681584}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=83
+[metricas] {"mecanismo":"falcon-512","seq":83,"tempo_verificacao_us":4941,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4726,"liberacao_us":0,"processamento_ate_ack_us":7440,"recebimento_us":5986,"t_callback_us":13755529,"serial_ant_us":33157,"pub_metricas_ant_us":931,"t_fim_ant_us":13739958}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=84
+[metricas] {"mecanismo":"falcon-512","seq":84,"tempo_verificacao_us":4936,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4722,"liberacao_us":0,"processamento_ate_ack_us":7695,"recebimento_us":5990,"t_callback_us":13813532,"serial_ant_us":33162,"pub_metricas_ant_us":948,"t_fim_ant_us":13797601}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=85
+[metricas] {"mecanismo":"falcon-512","seq":85,"tempo_verificacao_us":5041,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4826,"liberacao_us":0,"processamento_ate_ack_us":7546,"recebimento_us":5989,"t_callback_us":13871532,"serial_ant_us":33157,"pub_metricas_ant_us":933,"t_fim_ant_us":13855868}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=86
+[metricas] {"mecanismo":"falcon-512","seq":86,"tempo_verificacao_us":4929,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4713,"liberacao_us":0,"processamento_ate_ack_us":7690,"recebimento_us":5988,"t_callback_us":13929530,"serial_ant_us":33157,"pub_metricas_ant_us":950,"t_fim_ant_us":13913729}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=87
+[metricas] {"mecanismo":"falcon-512","seq":87,"tempo_verificacao_us":4934,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4719,"liberacao_us":0,"processamento_ate_ack_us":7434,"recebimento_us":5975,"t_callback_us":13987518,"serial_ant_us":33157,"pub_metricas_ant_us":933,"t_fim_ant_us":13971877}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=88
+[metricas] {"mecanismo":"falcon-512","seq":88,"tempo_verificacao_us":4927,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4712,"liberacao_us":0,"processamento_ate_ack_us":7759,"recebimento_us":5988,"t_callback_us":14045530,"serial_ant_us":33188,"pub_metricas_ant_us":949,"t_fim_ant_us":14029615}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=89
+[metricas] {"mecanismo":"falcon-512","seq":89,"tempo_verificacao_us":5043,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4828,"liberacao_us":0,"processamento_ate_ack_us":7560,"recebimento_us":5987,"t_callback_us":14103530,"serial_ant_us":33158,"pub_metricas_ant_us":931,"t_fim_ant_us":14087917}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=90
+[metricas] {"mecanismo":"falcon-512","seq":90,"tempo_verificacao_us":5032,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":210,"decodificacao_us":205,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4817,"liberacao_us":0,"processamento_ate_ack_us":7787,"recebimento_us":5991,"t_callback_us":14161533,"serial_ant_us":33157,"pub_metricas_ant_us":942,"t_fim_ant_us":14145714}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=91
+[metricas] {"mecanismo":"falcon-512","seq":91,"tempo_verificacao_us":4934,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4718,"liberacao_us":0,"processamento_ate_ack_us":7434,"recebimento_us":5975,"t_callback_us":14219518,"serial_ant_us":33157,"pub_metricas_ant_us":930,"t_fim_ant_us":14203942}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=92
+[metricas] {"mecanismo":"falcon-512","seq":92,"tempo_verificacao_us":5033,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4818,"liberacao_us":0,"processamento_ate_ack_us":7801,"recebimento_us":5988,"t_callback_us":14277530,"serial_ant_us":33171,"pub_metricas_ant_us":949,"t_fim_ant_us":14261598}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=93
+[metricas] {"mecanismo":"falcon-512","seq":93,"tempo_verificacao_us":4934,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4719,"liberacao_us":0,"processamento_ate_ack_us":7432,"recebimento_us":5975,"t_callback_us":14335518,"serial_ant_us":33157,"pub_metricas_ant_us":930,"t_fim_ant_us":14319942}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=94
+[metricas] {"mecanismo":"falcon-512","seq":94,"tempo_verificacao_us":5036,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4821,"liberacao_us":0,"processamento_ate_ack_us":7790,"recebimento_us":5988,"t_callback_us":14393530,"serial_ant_us":33160,"pub_metricas_ant_us":947,"t_fim_ant_us":14377604}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=95
+[metricas] {"mecanismo":"falcon-512","seq":95,"tempo_verificacao_us":4938,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4722,"liberacao_us":0,"processamento_ate_ack_us":7439,"recebimento_us":5975,"t_callback_us":14451518,"serial_ant_us":33157,"pub_metricas_ant_us":923,"t_fim_ant_us":14435911}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=96
+[metricas] {"mecanismo":"falcon-512","seq":96,"tempo_verificacao_us":5036,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4821,"liberacao_us":0,"processamento_ate_ack_us":7811,"recebimento_us":5988,"t_callback_us":14509530,"serial_ant_us":33162,"pub_metricas_ant_us":949,"t_fim_ant_us":14493593}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=97
+[metricas] {"mecanismo":"falcon-512","seq":97,"tempo_verificacao_us":4938,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4723,"liberacao_us":0,"processamento_ate_ack_us":7438,"recebimento_us":5977,"t_callback_us":14567520,"serial_ant_us":33157,"pub_metricas_ant_us":932,"t_fim_ant_us":14551987}
+[mqtt] comando recebido (1369 bytes)
+[mqtt] LED desligado; seq=98
+[metricas] {"mecanismo":"falcon-512","seq":98,"tempo_verificacao_us":5036,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1369,"parsing_us":211,"decodificacao_us":205,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4822,"liberacao_us":0,"processamento_ate_ack_us":7805,"recebimento_us":5988,"t_callback_us":14625530,"serial_ant_us":33183,"pub_metricas_ant_us":951,"t_fim_ant_us":14609627}
+[mqtt] comando recebido (1366 bytes)
+[mqtt] LED ligado; seq=99
+[metricas] {"mecanismo":"falcon-512","seq":99,"tempo_verificacao_us":5043,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1366,"parsing_us":212,"decodificacao_us":205,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4828,"liberacao_us":0,"processamento_ate_ack_us":7544,"recebimento_us":5975,"t_callback_us":14683518,"serial_ant_us":33166,"pub_metricas_ant_us":937,"t_fim_ant_us":14667979}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=100
+[metricas] {"mecanismo":"falcon-512","seq":100,"tempo_verificacao_us":4924,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4710,"liberacao_us":0,"processamento_ate_ack_us":7680,"recebimento_us":5993,"t_callback_us":14741535,"serial_ant_us":33158,"pub_metricas_ant_us":950,"t_fim_ant_us":14725696}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=101
+[metricas] {"mecanismo":"falcon-512","seq":101,"tempo_verificacao_us":5039,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":212,"decodificacao_us":207,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4824,"liberacao_us":0,"processamento_ate_ack_us":7544,"recebimento_us":5997,"t_callback_us":14799567,"serial_ant_us":33175,"pub_metricas_ant_us":933,"t_fim_ant_us":14783859}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=102
+[metricas] {"mecanismo":"falcon-512","seq":102,"tempo_verificacao_us":5040,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":222,"decodificacao_us":209,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4823,"liberacao_us":0,"processamento_ate_ack_us":7857,"recebimento_us":5999,"t_callback_us":14857541,"serial_ant_us":33157,"pub_metricas_ant_us":947,"t_fim_ant_us":14841751}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=103
+[metricas] {"mecanismo":"falcon-512","seq":103,"tempo_verificacao_us":4932,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4716,"liberacao_us":0,"processamento_ate_ack_us":7432,"recebimento_us":5980,"t_callback_us":14915523,"serial_ant_us":33172,"pub_metricas_ant_us":932,"t_fim_ant_us":14900038}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=104
+[metricas] {"mecanismo":"falcon-512","seq":104,"tempo_verificacao_us":4951,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4736,"liberacao_us":0,"processamento_ate_ack_us":7850,"recebimento_us":5993,"t_callback_us":14973535,"serial_ant_us":33161,"pub_metricas_ant_us":948,"t_fim_ant_us":14957601}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=105
+[metricas] {"mecanismo":"falcon-512","seq":105,"tempo_verificacao_us":5052,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":212,"decodificacao_us":205,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4837,"liberacao_us":0,"processamento_ate_ack_us":7565,"recebimento_us":6014,"t_callback_us":15031557,"serial_ant_us":33165,"pub_metricas_ant_us":934,"t_fim_ant_us":15016010}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=106
+[metricas] {"mecanismo":"falcon-512","seq":106,"tempo_verificacao_us":4926,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4711,"liberacao_us":0,"processamento_ate_ack_us":7692,"recebimento_us":6008,"t_callback_us":15089550,"serial_ant_us":33157,"pub_metricas_ant_us":939,"t_fim_ant_us":15073748}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=107
+[metricas] {"mecanismo":"falcon-512","seq":107,"tempo_verificacao_us":5042,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4827,"liberacao_us":0,"processamento_ate_ack_us":7545,"recebimento_us":5980,"t_callback_us":15147523,"serial_ant_us":33170,"pub_metricas_ant_us":931,"t_fim_ant_us":15131877}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=108
+[metricas] {"mecanismo":"falcon-512","seq":108,"tempo_verificacao_us":4925,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4711,"liberacao_us":0,"processamento_ate_ack_us":7693,"recebimento_us":5992,"t_callback_us":15205534,"serial_ant_us":33157,"pub_metricas_ant_us":949,"t_fim_ant_us":15189724}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=109
+[metricas] {"mecanismo":"falcon-512","seq":109,"tempo_verificacao_us":5045,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4829,"liberacao_us":0,"processamento_ate_ack_us":7552,"recebimento_us":5980,"t_callback_us":15263523,"serial_ant_us":33180,"pub_metricas_ant_us":934,"t_fim_ant_us":15247872}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=110
+[metricas] {"mecanismo":"falcon-512","seq":110,"tempo_verificacao_us":5033,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4818,"liberacao_us":0,"processamento_ate_ack_us":7810,"recebimento_us":6005,"t_callback_us":15321547,"serial_ant_us":33157,"pub_metricas_ant_us":948,"t_fim_ant_us":15305743}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=111
+[metricas] {"mecanismo":"falcon-512","seq":111,"tempo_verificacao_us":4938,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4723,"liberacao_us":0,"processamento_ate_ack_us":7440,"recebimento_us":5980,"t_callback_us":15379523,"serial_ant_us":33157,"pub_metricas_ant_us":933,"t_fim_ant_us":15364022}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=112
+[metricas] {"mecanismo":"falcon-512","seq":112,"tempo_verificacao_us":5031,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4817,"liberacao_us":0,"processamento_ate_ack_us":7807,"recebimento_us":5993,"t_callback_us":15437535,"serial_ant_us":33160,"pub_metricas_ant_us":952,"t_fim_ant_us":15421598}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=113
+[metricas] {"mecanismo":"falcon-512","seq":113,"tempo_verificacao_us":5042,"heap_min":111648,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4827,"liberacao_us":0,"processamento_ate_ack_us":7556,"recebimento_us":5983,"t_callback_us":15495526,"serial_ant_us":33157,"pub_metricas_ant_us":932,"t_fim_ant_us":15479981}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=114
+[metricas] {"mecanismo":"falcon-512","seq":114,"tempo_verificacao_us":5033,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":207,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4818,"liberacao_us":0,"processamento_ate_ack_us":7785,"recebimento_us":5993,"t_callback_us":15553535,"serial_ant_us":33158,"pub_metricas_ant_us":940,"t_fim_ant_us":15537728}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=115
+[metricas] {"mecanismo":"falcon-512","seq":115,"tempo_verificacao_us":5047,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":218,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4833,"liberacao_us":0,"processamento_ate_ack_us":8045,"recebimento_us":5987,"t_callback_us":15611530,"serial_ant_us":33169,"pub_metricas_ant_us":925,"t_fim_ant_us":15595946}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=116
+[metricas] {"mecanismo":"falcon-512","seq":116,"tempo_verificacao_us":5031,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":209,"decodificacao_us":206,"canonizacao_us":2,"preparacao_us":0,"criptografico_us":4816,"liberacao_us":0,"processamento_ate_ack_us":7783,"recebimento_us":5993,"t_callback_us":15669535,"serial_ant_us":33158,"pub_metricas_ant_us":940,"t_fim_ant_us":15654192}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=117
+[metricas] {"mecanismo":"falcon-512","seq":117,"tempo_verificacao_us":4935,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":205,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4720,"liberacao_us":0,"processamento_ate_ack_us":7436,"recebimento_us":5980,"t_callback_us":15727523,"serial_ant_us":33174,"pub_metricas_ant_us":931,"t_fim_ant_us":15711957}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=118
+[metricas] {"mecanismo":"falcon-512","seq":118,"tempo_verificacao_us":4930,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4715,"liberacao_us":0,"processamento_ate_ack_us":7695,"recebimento_us":5993,"t_callback_us":15785535,"serial_ant_us":33185,"pub_metricas_ant_us":950,"t_fim_ant_us":15769618}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=119
+[metricas] {"mecanismo":"falcon-512","seq":119,"tempo_verificacao_us":4933,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4718,"liberacao_us":0,"processamento_ate_ack_us":7433,"recebimento_us":5980,"t_callback_us":15843523,"serial_ant_us":33185,"pub_metricas_ant_us":931,"t_fim_ant_us":15827935}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=120
+[metricas] {"mecanismo":"falcon-512","seq":120,"tempo_verificacao_us":5033,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4818,"liberacao_us":0,"processamento_ate_ack_us":7798,"recebimento_us":5997,"t_callback_us":15901539,"serial_ant_us":33168,"pub_metricas_ant_us":953,"t_fim_ant_us":15885599}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=121
+[metricas] {"mecanismo":"falcon-512","seq":121,"tempo_verificacao_us":4935,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4720,"liberacao_us":0,"processamento_ate_ack_us":7434,"recebimento_us":5980,"t_callback_us":15959523,"serial_ant_us":33157,"pub_metricas_ant_us":923,"t_fim_ant_us":15943932}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=122
+[metricas] {"mecanismo":"falcon-512","seq":122,"tempo_verificacao_us":4928,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4714,"liberacao_us":0,"processamento_ate_ack_us":7709,"recebimento_us":5993,"t_callback_us":16017535,"serial_ant_us":33164,"pub_metricas_ant_us":951,"t_fim_ant_us":16001593}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=123
+[metricas] {"mecanismo":"falcon-512","seq":123,"tempo_verificacao_us":5041,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4826,"liberacao_us":0,"processamento_ate_ack_us":7543,"recebimento_us":5980,"t_callback_us":16075523,"serial_ant_us":33157,"pub_metricas_ant_us":933,"t_fim_ant_us":16059910}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=124
+[metricas] {"mecanismo":"falcon-512","seq":124,"tempo_verificacao_us":5031,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4818,"liberacao_us":0,"processamento_ate_ack_us":7820,"recebimento_us":5993,"t_callback_us":16133535,"serial_ant_us":33157,"pub_metricas_ant_us":949,"t_fim_ant_us":16117702}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=125
+[metricas] {"mecanismo":"falcon-512","seq":125,"tempo_verificacao_us":4934,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4720,"liberacao_us":0,"processamento_ate_ack_us":7440,"recebimento_us":5980,"t_callback_us":16191523,"serial_ant_us":33157,"pub_metricas_ant_us":931,"t_fim_ant_us":16175965}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=126
+[metricas] {"mecanismo":"falcon-512","seq":126,"tempo_verificacao_us":4928,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4713,"liberacao_us":0,"processamento_ate_ack_us":7705,"recebimento_us":5993,"t_callback_us":16249535,"serial_ant_us":33164,"pub_metricas_ant_us":942,"t_fim_ant_us":16233635}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=127
+[metricas] {"mecanismo":"falcon-512","seq":127,"tempo_verificacao_us":5053,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4839,"liberacao_us":0,"processamento_ate_ack_us":7562,"recebimento_us":5987,"t_callback_us":16307530,"serial_ant_us":33158,"pub_metricas_ant_us":934,"t_fim_ant_us":16291859}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=128
+[metricas] {"mecanismo":"falcon-512","seq":128,"tempo_verificacao_us":5034,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4820,"liberacao_us":0,"processamento_ate_ack_us":7793,"recebimento_us":5993,"t_callback_us":16365535,"serial_ant_us":33157,"pub_metricas_ant_us":950,"t_fim_ant_us":16349779}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=129
+[metricas] {"mecanismo":"falcon-512","seq":129,"tempo_verificacao_us":5040,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":207,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4825,"liberacao_us":0,"processamento_ate_ack_us":7544,"recebimento_us":5987,"t_callback_us":16423530,"serial_ant_us":33158,"pub_metricas_ant_us":984,"t_fim_ant_us":16407997}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=130
+[metricas] {"mecanismo":"falcon-512","seq":130,"tempo_verificacao_us":5037,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4824,"liberacao_us":0,"processamento_ate_ack_us":7807,"recebimento_us":5993,"t_callback_us":16481535,"serial_ant_us":33157,"pub_metricas_ant_us":948,"t_fim_ant_us":16465734}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=131
+[metricas] {"mecanismo":"falcon-512","seq":131,"tempo_verificacao_us":5040,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":207,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4826,"liberacao_us":0,"processamento_ate_ack_us":7544,"recebimento_us":5979,"t_callback_us":16539531,"serial_ant_us":33185,"pub_metricas_ant_us":941,"t_fim_ant_us":16523992}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=132
+[metricas] {"mecanismo":"falcon-512","seq":132,"tempo_verificacao_us":5031,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4817,"liberacao_us":0,"processamento_ate_ack_us":7815,"recebimento_us":5993,"t_callback_us":16597535,"serial_ant_us":33158,"pub_metricas_ant_us":951,"t_fim_ant_us":16581713}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=133
+[metricas] {"mecanismo":"falcon-512","seq":133,"tempo_verificacao_us":4936,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4721,"liberacao_us":0,"processamento_ate_ack_us":7433,"recebimento_us":5980,"t_callback_us":16655523,"serial_ant_us":33157,"pub_metricas_ant_us":932,"t_fim_ant_us":16640013}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=134
+[metricas] {"mecanismo":"falcon-512","seq":134,"tempo_verificacao_us":4930,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4716,"liberacao_us":0,"processamento_ate_ack_us":7697,"recebimento_us":5993,"t_callback_us":16713535,"serial_ant_us":33171,"pub_metricas_ant_us":949,"t_fim_ant_us":16697605}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=135
+[metricas] {"mecanismo":"falcon-512","seq":135,"tempo_verificacao_us":5045,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4829,"liberacao_us":0,"processamento_ate_ack_us":7554,"recebimento_us":5980,"t_callback_us":16771523,"serial_ant_us":33183,"pub_metricas_ant_us":934,"t_fim_ant_us":16755946}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=136
+[metricas] {"mecanismo":"falcon-512","seq":136,"tempo_verificacao_us":4927,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4712,"liberacao_us":0,"processamento_ate_ack_us":7715,"recebimento_us":6009,"t_callback_us":16829577,"serial_ant_us":33181,"pub_metricas_ant_us":949,"t_fim_ant_us":16813736}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=137
+[metricas] {"mecanismo":"falcon-512","seq":137,"tempo_verificacao_us":4936,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4721,"liberacao_us":0,"processamento_ate_ack_us":7435,"recebimento_us":5980,"t_callback_us":16887523,"serial_ant_us":33158,"pub_metricas_ant_us":932,"t_fim_ant_us":16871926}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=138
+[metricas] {"mecanismo":"falcon-512","seq":138,"tempo_verificacao_us":4927,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4712,"liberacao_us":0,"processamento_ate_ack_us":7696,"recebimento_us":5993,"t_callback_us":16945535,"serial_ant_us":33178,"pub_metricas_ant_us":949,"t_fim_ant_us":16929613}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=139
+[metricas] {"mecanismo":"falcon-512","seq":139,"tempo_verificacao_us":5041,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4826,"liberacao_us":0,"processamento_ate_ack_us":7543,"recebimento_us":5980,"t_callback_us":17003523,"serial_ant_us":33157,"pub_metricas_ant_us":933,"t_fim_ant_us":16987859}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=140
+[metricas] {"mecanismo":"falcon-512","seq":140,"tempo_verificacao_us":4923,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4708,"liberacao_us":0,"processamento_ate_ack_us":7737,"recebimento_us":5993,"t_callback_us":17061535,"serial_ant_us":33181,"pub_metricas_ant_us":949,"t_fim_ant_us":17045725}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=141
+[metricas] {"mecanismo":"falcon-512","seq":141,"tempo_verificacao_us":5040,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":212,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4826,"liberacao_us":0,"processamento_ate_ack_us":7547,"recebimento_us":6005,"t_callback_us":17119548,"serial_ant_us":33157,"pub_metricas_ant_us":933,"t_fim_ant_us":17103911}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=142
+[metricas] {"mecanismo":"falcon-512","seq":142,"tempo_verificacao_us":5031,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4817,"liberacao_us":0,"processamento_ate_ack_us":7795,"recebimento_us":6000,"t_callback_us":17177542,"serial_ant_us":33158,"pub_metricas_ant_us":949,"t_fim_ant_us":17161734}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=143
+[metricas] {"mecanismo":"falcon-512","seq":143,"tempo_verificacao_us":5039,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4824,"liberacao_us":0,"processamento_ate_ack_us":7547,"recebimento_us":5987,"t_callback_us":17235530,"serial_ant_us":33157,"pub_metricas_ant_us":931,"t_fim_ant_us":17219958}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=144
+[metricas] {"mecanismo":"falcon-512","seq":144,"tempo_verificacao_us":4927,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4713,"liberacao_us":0,"processamento_ate_ack_us":7686,"recebimento_us":5993,"t_callback_us":17293535,"serial_ant_us":33157,"pub_metricas_ant_us":947,"t_fim_ant_us":17277747}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=145
+[metricas] {"mecanismo":"falcon-512","seq":145,"tempo_verificacao_us":5040,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":205,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4825,"liberacao_us":0,"processamento_ate_ack_us":7540,"recebimento_us":5980,"t_callback_us":17351523,"serial_ant_us":33158,"pub_metricas_ant_us":1095,"t_fim_ant_us":17336056}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=146
+[metricas] {"mecanismo":"falcon-512","seq":146,"tempo_verificacao_us":5041,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4826,"liberacao_us":0,"processamento_ate_ack_us":7882,"recebimento_us":6005,"t_callback_us":17409547,"serial_ant_us":33184,"pub_metricas_ant_us":949,"t_fim_ant_us":17393728}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=147
+[metricas] {"mecanismo":"falcon-512","seq":147,"tempo_verificacao_us":5040,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":207,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4824,"liberacao_us":0,"processamento_ate_ack_us":7541,"recebimento_us":5980,"t_callback_us":17467523,"serial_ant_us":33160,"pub_metricas_ant_us":932,"t_fim_ant_us":17452075}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=148
+[metricas] {"mecanismo":"falcon-512","seq":148,"tempo_verificacao_us":5038,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4823,"liberacao_us":0,"processamento_ate_ack_us":7774,"recebimento_us":5993,"t_callback_us":17525535,"serial_ant_us":33180,"pub_metricas_ant_us":950,"t_fim_ant_us":17509724}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=149
+[metricas] {"mecanismo":"falcon-512","seq":149,"tempo_verificacao_us":5044,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":225,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4825,"liberacao_us":0,"processamento_ate_ack_us":7594,"recebimento_us":5988,"t_callback_us":17583531,"serial_ant_us":33157,"pub_metricas_ant_us":932,"t_fim_ant_us":17567957}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=150
+[metricas] {"mecanismo":"falcon-512","seq":150,"tempo_verificacao_us":4932,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4717,"liberacao_us":0,"processamento_ate_ack_us":7694,"recebimento_us":5996,"t_callback_us":17641538,"serial_ant_us":33162,"pub_metricas_ant_us":949,"t_fim_ant_us":17625763}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=151
+[metricas] {"mecanismo":"falcon-512","seq":151,"tempo_verificacao_us":5048,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4834,"liberacao_us":0,"processamento_ate_ack_us":7566,"recebimento_us":5983,"t_callback_us":17699526,"serial_ant_us":33157,"pub_metricas_ant_us":933,"t_fim_ant_us":17683857}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=152
+[metricas] {"mecanismo":"falcon-512","seq":152,"tempo_verificacao_us":5035,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4820,"liberacao_us":0,"processamento_ate_ack_us":7863,"recebimento_us":5993,"t_callback_us":17757535,"serial_ant_us":33157,"pub_metricas_ant_us":944,"t_fim_ant_us":17741719}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=153
+[metricas] {"mecanismo":"falcon-512","seq":153,"tempo_verificacao_us":5043,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":205,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4828,"liberacao_us":0,"processamento_ate_ack_us":7543,"recebimento_us":5980,"t_callback_us":17815523,"serial_ant_us":33157,"pub_metricas_ant_us":933,"t_fim_ant_us":17800030}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=154
+[metricas] {"mecanismo":"falcon-512","seq":154,"tempo_verificacao_us":5034,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":210,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4819,"liberacao_us":0,"processamento_ate_ack_us":7831,"recebimento_us":5993,"t_callback_us":17873535,"serial_ant_us":33181,"pub_metricas_ant_us":948,"t_fim_ant_us":17857725}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=155
+[metricas] {"mecanismo":"falcon-512","seq":155,"tempo_verificacao_us":5039,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4824,"liberacao_us":0,"processamento_ate_ack_us":7539,"recebimento_us":5980,"t_callback_us":17931523,"serial_ant_us":33157,"pub_metricas_ant_us":932,"t_fim_ant_us":17916003}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=156
+[metricas] {"mecanismo":"falcon-512","seq":156,"tempo_verificacao_us":5035,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4821,"liberacao_us":0,"processamento_ate_ack_us":7797,"recebimento_us":5993,"t_callback_us":17989535,"serial_ant_us":33182,"pub_metricas_ant_us":948,"t_fim_ant_us":17973724}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=157
+[metricas] {"mecanismo":"falcon-512","seq":157,"tempo_verificacao_us":5043,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4828,"liberacao_us":0,"processamento_ate_ack_us":7582,"recebimento_us":5983,"t_callback_us":18047526,"serial_ant_us":33157,"pub_metricas_ant_us":924,"t_fim_ant_us":18031952}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=158
+[metricas] {"mecanismo":"falcon-512","seq":158,"tempo_verificacao_us":5038,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4823,"liberacao_us":0,"processamento_ate_ack_us":7805,"recebimento_us":5993,"t_callback_us":18105535,"serial_ant_us":33157,"pub_metricas_ant_us":949,"t_fim_ant_us":18089778}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=159
+[metricas] {"mecanismo":"falcon-512","seq":159,"tempo_verificacao_us":4937,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4722,"liberacao_us":0,"processamento_ate_ack_us":7441,"recebimento_us":5993,"t_callback_us":18163536,"serial_ant_us":33158,"pub_metricas_ant_us":931,"t_fim_ant_us":18147969}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=160
+[metricas] {"mecanismo":"falcon-512","seq":160,"tempo_verificacao_us":4927,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":209,"decodificacao_us":206,"canonizacao_us":2,"preparacao_us":0,"criptografico_us":4714,"liberacao_us":0,"processamento_ate_ack_us":7710,"recebimento_us":5993,"t_callback_us":18221535,"serial_ant_us":33157,"pub_metricas_ant_us":941,"t_fim_ant_us":18205642}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=161
+[metricas] {"mecanismo":"falcon-512","seq":161,"tempo_verificacao_us":5041,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4826,"liberacao_us":0,"processamento_ate_ack_us":7543,"recebimento_us":5980,"t_callback_us":18279523,"serial_ant_us":33157,"pub_metricas_ant_us":931,"t_fim_ant_us":18263906}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=162
+[metricas] {"mecanismo":"falcon-512","seq":162,"tempo_verificacao_us":5031,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":205,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4818,"liberacao_us":0,"processamento_ate_ack_us":7823,"recebimento_us":5993,"t_callback_us":18337535,"serial_ant_us":33185,"pub_metricas_ant_us":949,"t_fim_ant_us":18321729}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=163
+[metricas] {"mecanismo":"falcon-512","seq":163,"tempo_verificacao_us":4935,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4719,"liberacao_us":0,"processamento_ate_ack_us":7434,"recebimento_us":5980,"t_callback_us":18395523,"serial_ant_us":33177,"pub_metricas_ant_us":931,"t_fim_ant_us":18379997}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=164
+[metricas] {"mecanismo":"falcon-512","seq":164,"tempo_verificacao_us":5039,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4824,"liberacao_us":0,"processamento_ate_ack_us":7795,"recebimento_us":5993,"t_callback_us":18453535,"serial_ant_us":33177,"pub_metricas_ant_us":950,"t_fim_ant_us":18437612}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=165
+[metricas] {"mecanismo":"falcon-512","seq":165,"tempo_verificacao_us":4934,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4718,"liberacao_us":0,"processamento_ate_ack_us":7433,"recebimento_us":5980,"t_callback_us":18511523,"serial_ant_us":33157,"pub_metricas_ant_us":933,"t_fim_ant_us":18495934}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=166
+[metricas] {"mecanismo":"falcon-512","seq":166,"tempo_verificacao_us":5039,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":210,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4824,"liberacao_us":0,"processamento_ate_ack_us":7809,"recebimento_us":5994,"t_callback_us":18569536,"serial_ant_us":33178,"pub_metricas_ant_us":948,"t_fim_ant_us":18553606}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=167
+[metricas] {"mecanismo":"falcon-512","seq":167,"tempo_verificacao_us":5040,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":205,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4825,"liberacao_us":0,"processamento_ate_ack_us":7553,"recebimento_us":5980,"t_callback_us":18627523,"serial_ant_us":33158,"pub_metricas_ant_us":932,"t_fim_ant_us":18611995}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=168
+[metricas] {"mecanismo":"falcon-512","seq":168,"tempo_verificacao_us":5031,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4816,"liberacao_us":0,"processamento_ate_ack_us":7788,"recebimento_us":5993,"t_callback_us":18685535,"serial_ant_us":33158,"pub_metricas_ant_us":939,"t_fim_ant_us":18669720}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=169
+[metricas] {"mecanismo":"falcon-512","seq":169,"tempo_verificacao_us":5044,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4828,"liberacao_us":0,"processamento_ate_ack_us":7546,"recebimento_us":5980,"t_callback_us":18743523,"serial_ant_us":33171,"pub_metricas_ant_us":924,"t_fim_ant_us":18727947}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=170
+[metricas] {"mecanismo":"falcon-512","seq":170,"tempo_verificacao_us":4926,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4712,"liberacao_us":0,"processamento_ate_ack_us":7681,"recebimento_us":5993,"t_callback_us":18801535,"serial_ant_us":33162,"pub_metricas_ant_us":950,"t_fim_ant_us":18785718}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=171
+[metricas] {"mecanismo":"falcon-512","seq":171,"tempo_verificacao_us":4943,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":229,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4728,"liberacao_us":0,"processamento_ate_ack_us":7536,"recebimento_us":5998,"t_callback_us":18859541,"serial_ant_us":33157,"pub_metricas_ant_us":934,"t_fim_ant_us":18843870}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=172
+[metricas] {"mecanismo":"falcon-512","seq":172,"tempo_verificacao_us":5032,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4816,"liberacao_us":0,"processamento_ate_ack_us":7803,"recebimento_us":6008,"t_callback_us":18917550,"serial_ant_us":33177,"pub_metricas_ant_us":947,"t_fim_ant_us":18901744}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=173
+[metricas] {"mecanismo":"falcon-512","seq":173,"tempo_verificacao_us":5042,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4826,"liberacao_us":0,"processamento_ate_ack_us":7546,"recebimento_us":5983,"t_callback_us":18975526,"serial_ant_us":33157,"pub_metricas_ant_us":933,"t_fim_ant_us":18959984}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=174
+[metricas] {"mecanismo":"falcon-512","seq":174,"tempo_verificacao_us":5039,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4823,"liberacao_us":0,"processamento_ate_ack_us":7833,"recebimento_us":5993,"t_callback_us":19033535,"serial_ant_us":33158,"pub_metricas_ant_us":948,"t_fim_ant_us":19017750}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=175
+[metricas] {"mecanismo":"falcon-512","seq":175,"tempo_verificacao_us":4936,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4721,"liberacao_us":0,"processamento_ate_ack_us":7437,"recebimento_us":5980,"t_callback_us":19091523,"serial_ant_us":33158,"pub_metricas_ant_us":932,"t_fim_ant_us":19076024}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=176
+[metricas] {"mecanismo":"falcon-512","seq":176,"tempo_verificacao_us":4929,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4715,"liberacao_us":0,"processamento_ate_ack_us":7702,"recebimento_us":5993,"t_callback_us":19149535,"serial_ant_us":33161,"pub_metricas_ant_us":947,"t_fim_ant_us":19133607}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=177
+[metricas] {"mecanismo":"falcon-512","seq":177,"tempo_verificacao_us":5045,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4830,"liberacao_us":0,"processamento_ate_ack_us":7557,"recebimento_us":5983,"t_callback_us":19207526,"serial_ant_us":33157,"pub_metricas_ant_us":931,"t_fim_ant_us":19191897}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=178
+[metricas] {"mecanismo":"falcon-512","seq":178,"tempo_verificacao_us":5034,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4820,"liberacao_us":0,"processamento_ate_ack_us":7791,"recebimento_us":5993,"t_callback_us":19265535,"serial_ant_us":33166,"pub_metricas_ant_us":941,"t_fim_ant_us":19249716}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=179
+[metricas] {"mecanismo":"falcon-512","seq":179,"tempo_verificacao_us":5045,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4830,"liberacao_us":0,"processamento_ate_ack_us":7545,"recebimento_us":5980,"t_callback_us":19323523,"serial_ant_us":33157,"pub_metricas_ant_us":931,"t_fim_ant_us":19307943}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=180
+[metricas] {"mecanismo":"falcon-512","seq":180,"tempo_verificacao_us":5046,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4831,"liberacao_us":0,"processamento_ate_ack_us":7841,"recebimento_us":5996,"t_callback_us":19381538,"serial_ant_us":33168,"pub_metricas_ant_us":951,"t_fim_ant_us":19365721}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=181
+[metricas] {"mecanismo":"falcon-512","seq":181,"tempo_verificacao_us":5040,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":205,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4825,"liberacao_us":0,"processamento_ate_ack_us":7542,"recebimento_us":5980,"t_callback_us":19439523,"serial_ant_us":33157,"pub_metricas_ant_us":932,"t_fim_ant_us":19424024}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=182
+[metricas] {"mecanismo":"falcon-512","seq":182,"tempo_verificacao_us":5041,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":207,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4826,"liberacao_us":0,"processamento_ate_ack_us":7803,"recebimento_us":6003,"t_callback_us":19497545,"serial_ant_us":33165,"pub_metricas_ant_us":948,"t_fim_ant_us":19481707}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=183
+[metricas] {"mecanismo":"falcon-512","seq":183,"tempo_verificacao_us":5044,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4829,"liberacao_us":0,"processamento_ate_ack_us":7551,"recebimento_us":5980,"t_callback_us":19555523,"serial_ant_us":33157,"pub_metricas_ant_us":923,"t_fim_ant_us":19539951}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=184
+[metricas] {"mecanismo":"falcon-512","seq":184,"tempo_verificacao_us":4927,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4712,"liberacao_us":0,"processamento_ate_ack_us":7702,"recebimento_us":5993,"t_callback_us":19613535,"serial_ant_us":33172,"pub_metricas_ant_us":947,"t_fim_ant_us":19597728}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=185
+[metricas] {"mecanismo":"falcon-512","seq":185,"tempo_verificacao_us":5043,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4828,"liberacao_us":0,"processamento_ate_ack_us":7545,"recebimento_us":5980,"t_callback_us":19671523,"serial_ant_us":33157,"pub_metricas_ant_us":931,"t_fim_ant_us":19655887}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=186
+[metricas] {"mecanismo":"falcon-512","seq":186,"tempo_verificacao_us":5033,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4820,"liberacao_us":0,"processamento_ate_ack_us":7814,"recebimento_us":5993,"t_callback_us":19729535,"serial_ant_us":33182,"pub_metricas_ant_us":948,"t_fim_ant_us":19713729}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=187
+[metricas] {"mecanismo":"falcon-512","seq":187,"tempo_verificacao_us":4934,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":207,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4719,"liberacao_us":0,"processamento_ate_ack_us":7437,"recebimento_us":5983,"t_callback_us":19787526,"serial_ant_us":33157,"pub_metricas_ant_us":933,"t_fim_ant_us":19772000}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=188
+[metricas] {"mecanismo":"falcon-512","seq":188,"tempo_verificacao_us":4932,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4718,"liberacao_us":0,"processamento_ate_ack_us":7701,"recebimento_us":5993,"t_callback_us":19845535,"serial_ant_us":33161,"pub_metricas_ant_us":952,"t_fim_ant_us":19829599}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=189
+[metricas] {"mecanismo":"falcon-512","seq":189,"tempo_verificacao_us":4933,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4719,"liberacao_us":0,"processamento_ate_ack_us":7435,"recebimento_us":5980,"t_callback_us":19903523,"serial_ant_us":33157,"pub_metricas_ant_us":931,"t_fim_ant_us":19887897}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=190
+[metricas] {"mecanismo":"falcon-512","seq":190,"tempo_verificacao_us":4929,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4714,"liberacao_us":0,"processamento_ate_ack_us":7684,"recebimento_us":5993,"t_callback_us":19961535,"serial_ant_us":33157,"pub_metricas_ant_us":987,"t_fim_ant_us":19945660}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=191
+[metricas] {"mecanismo":"falcon-512","seq":191,"tempo_verificacao_us":4935,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4721,"liberacao_us":0,"processamento_ate_ack_us":7437,"recebimento_us":5980,"t_callback_us":20019523,"serial_ant_us":33157,"pub_metricas_ant_us":932,"t_fim_ant_us":20003875}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=192
+[metricas] {"mecanismo":"falcon-512","seq":192,"tempo_verificacao_us":4926,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4713,"liberacao_us":0,"processamento_ate_ack_us":7716,"recebimento_us":5993,"t_callback_us":20077535,"serial_ant_us":33187,"pub_metricas_ant_us":949,"t_fim_ant_us":20061621}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=193
+[metricas] {"mecanismo":"falcon-512","seq":193,"tempo_verificacao_us":4944,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4729,"liberacao_us":0,"processamento_ate_ack_us":7483,"recebimento_us":5990,"t_callback_us":20135533,"serial_ant_us":33158,"pub_metricas_ant_us":1012,"t_fim_ant_us":20119952}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=194
+[metricas] {"mecanismo":"falcon-512","seq":194,"tempo_verificacao_us":4927,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4713,"liberacao_us":0,"processamento_ate_ack_us":7681,"recebimento_us":5993,"t_callback_us":20193535,"serial_ant_us":33157,"pub_metricas_ant_us":944,"t_fim_ant_us":20177644}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=195
+[metricas] {"mecanismo":"falcon-512","seq":195,"tempo_verificacao_us":5044,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4828,"liberacao_us":0,"processamento_ate_ack_us":7547,"recebimento_us":5980,"t_callback_us":20251523,"serial_ant_us":33157,"pub_metricas_ant_us":934,"t_fim_ant_us":20235831}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=196
+[metricas] {"mecanismo":"falcon-512","seq":196,"tempo_verificacao_us":4930,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4714,"liberacao_us":0,"processamento_ate_ack_us":7721,"recebimento_us":5996,"t_callback_us":20309538,"serial_ant_us":33170,"pub_metricas_ant_us":952,"t_fim_ant_us":20293721}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=197
+[metricas] {"mecanismo":"falcon-512","seq":197,"tempo_verificacao_us":4932,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":213,"decodificacao_us":206,"canonizacao_us":3,"preparacao_us":0,"criptografico_us":4718,"liberacao_us":0,"processamento_ate_ack_us":7432,"recebimento_us":5980,"t_callback_us":20367523,"serial_ant_us":33158,"pub_metricas_ant_us":932,"t_fim_ant_us":20351878}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=198
+[metricas] {"mecanismo":"falcon-512","seq":198,"tempo_verificacao_us":4925,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":211,"decodificacao_us":207,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4710,"liberacao_us":0,"processamento_ate_ack_us":7703,"recebimento_us":6015,"t_callback_us":20425561,"serial_ant_us":33174,"pub_metricas_ant_us":949,"t_fim_ant_us":20409604}
+[mqtt] comando recebido (1367 bytes)
+[mqtt] LED ligado; seq=199
+[metricas] {"mecanismo":"falcon-512","seq":199,"tempo_verificacao_us":5038,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1367,"parsing_us":211,"decodificacao_us":207,"canonizacao_us":2,"preparacao_us":0,"criptografico_us":4824,"liberacao_us":0,"processamento_ate_ack_us":7561,"recebimento_us":5980,"t_callback_us":20483523,"serial_ant_us":33157,"pub_metricas_ant_us":925,"t_fim_ant_us":20467907}
+[mqtt] comando recebido (1370 bytes)
+[mqtt] LED desligado; seq=200
+[metricas] {"mecanismo":"falcon-512","seq":200,"tempo_verificacao_us":4925,"heap_min":109212,"pilha_pico":4880,"tamanho_msg":1370,"parsing_us":209,"decodificacao_us":206,"canonizacao_us":2,"preparacao_us":0,"criptografico_us":4712,"liberacao_us":0,"processamento_ate_ack_us":6386,"recebimento_us":5993,"t_callback_us":20541535,"serial_ant_us":33162,"pub_metricas_ant_us":940,"t_fim_ant_us":20525715}

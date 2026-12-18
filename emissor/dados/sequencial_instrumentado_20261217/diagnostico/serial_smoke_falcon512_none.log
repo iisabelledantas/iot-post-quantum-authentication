@@ -1,0 +1,32 @@
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:1
+load:0x3fff0030,len:4876
+ho 0 tail 12 room 4
+load:0x40078000,len:16532
+load:0x40080400,len:3500
+entry 0x400805b4
+
+=== Controle de LED por MQTT/TLS (porta 8883) ===
+[experimento] mecanismo=falcon-512 idf=v5.5.5
+[experimento] sha_hw_config=1
+[experimento] instrumentacao=recebimento-v1
+Conectando ao Wi-Fi...[experimento] wifi_ps=none (0)
+
+Wi-Fi conectado.
+IP do ESP32: 172.20.10.6
+Sincronizando horario para validar o certificado.......
+Horario sincronizado: 2026-12-18 01:39:20
+Broker: 172.20.10.2:8883
+Conectando ao broker MQTT com TLS... conectado.
+Comando: {"acao":"ligar","seq":1}
+Use sequencias crescentes a partir de 1.
+[mqtt] comando recebido (1365 bytes)
+[mqtt] LED ligado; seq=1
+[metricas] {"mecanismo":"falcon-512","seq":1,"tempo_verificacao_us":5163,"heap_min":120840,"pilha_pico":4864,"tamanho_msg":1365,"parsing_us":217,"decodificacao_us":207,"canonizacao_us":4,"preparacao_us":0,"criptografico_us":4947,"liberacao_us":0,"processamento_ate_ack_us":6627,"recebimento_us":5976,"t_callback_us":8635793,"serial_ant_us":0,"pub_metricas_ant_us":0,"t_fim_ant_us":0}
+[mqtt] comando recebido (1368 bytes)
+[mqtt] LED desligado; seq=2
+[metricas] {"mecanismo":"falcon-512","seq":2,"tempo_verificacao_us":5033,"heap_min":120840,"pilha_pico":4864,"tamanho_msg":1368,"parsing_us":212,"decodificacao_us":207,"canonizacao_us":2,"preparacao_us":0,"criptografico_us":4819,"liberacao_us":0,"processamento_ate_ack_us":6457,"recebimento_us":5983,"t_callback_us":9733666,"serial_ant_us":33140,"pub_metricas_ant_us":992,"t_fim_ant_us":8677070}

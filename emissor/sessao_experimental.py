@@ -7,7 +7,16 @@ from datetime import datetime, timezone
 from importlib.metadata import version, PackageNotFoundError
 
 CAMPOS_TEMPOS = ['parsing_us','decodificacao_us','canonizacao_us','preparacao_us',
-                 'criptografico_us','liberacao_us','processamento_ate_ack_us']
+                 'criptografico_us','liberacao_us','processamento_ate_ack_us',
+                 # Instrumentacao "recebimento-v1" (coleta sequencial complementar).
+                 # recebimento_us: inicio de mqtt.loop() ate a entrada no callback
+                 # (leitura TLS + decifragem + parsing MQTT). t_callback_us: relogio
+                 # absoluto do ESP na entrada do callback. Os campos *_ant_us
+                 # descrevem o comando ANTERIOR (print serial e publish das metricas
+                 # so terminam depois que as metricas dele ja foram montadas).
+                 # Firmwares anteriores nao enviam esses campos (colunas vazias).
+                 'recebimento_us','t_callback_us','serial_ant_us',
+                 'pub_metricas_ant_us','t_fim_ant_us']
 
 class Inscricoes:
     def __init__(self, cliente, topicos):

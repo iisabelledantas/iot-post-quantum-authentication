@@ -1,0 +1,246 @@
+Sessão sequencial_instrumentado_20261217 — firmware 6cef2106762a4dc53fde58ad189b3469aae3fe53-dirty — 2026-12-17T22:25:08-03:00
+
+################ hmac (MECANISMO_AUTH=1, PS=0, bin 47002b6e1b2e8e03) — 2026-12-17T22:25:08-03:00
+
+### hmac / smoke (2026-12-17T22:25:13-03:00)
+serial: [experimento] mecanismo=hmac-sha256 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] instrumentacao=recebimento-v1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-17T22:25:28-0300
+seq=1     resultado=aceito     latencia_ms=16.787 tempo_verificacao_us=837 heap_min=124584 pilha_pico=3916
+seq=2     resultado=aceito     latencia_ms=26.37 tempo_verificacao_us=732 heap_min=124584 pilha_pico=3916
+
+CSV por comando: dados/sequencial_instrumentado_20261217/diagnostico/smoke_hmac_none.csv
+Rodada (hmac, 2 comandos): mediana=21.578 ms  p95=34.516 ms  sem_resposta=0/2 (0.0)
+Agregado também anexado em: dados/sequencial_instrumentado_20261217/diagnostico/metricas_agregadas.csv
+comando terminou em 2026-12-17T22:25:31-0300, rc=0
+serial: 33 linhas -> dados/sequencial_instrumentado_20261217/diagnostico/serial_smoke_hmac_none.log; eventos de métrica: 2; linhas de falha/desconexão: 1
+    Conectando ao broker MQTT com TLS... falhou, rc=-2; nova tentativa em 2 s
+
+### hmac / sequencia 1/3 (2026-12-17T22:25:33-03:00)
+serial: [experimento] mecanismo=hmac-sha256 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] instrumentacao=recebimento-v1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-17T22:25:41-0300
+CSV por comando: dados/sequencial_instrumentado_20261217/sequencial/acumulo_hmac_sequencia_1797557211.csv
+Rodada (hmac/sequencia, intervalo=50.0ms, 200 comandos): mediana=44.657 ms  p95=51.201 ms  sem_resposta=0/200 (0.0)
+Acúmulo? mediana 1º terço=43.897 ms  vs. mediana último terço=43.993 ms (se o último terço for bem maior, é sinal de acúmulo de espera)
+Condições anexadas em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-17T22:26:51-0300, rc=0
+serial: 626 linhas -> dados/sequencial_instrumentado_20261217/sequencial/serial/hmac_sequencia_r1.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+
+### hmac / sequencia 2/3 (2026-12-17T22:26:53-03:00)
+serial: [experimento] mecanismo=hmac-sha256 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] instrumentacao=recebimento-v1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-17T22:27:01-0300
+CSV por comando: dados/sequencial_instrumentado_20261217/sequencial/acumulo_hmac_sequencia_1797557292.csv
+Rodada (hmac/sequencia, intervalo=50.0ms, 200 comandos): mediana=44.737 ms  p95=192.917 ms  sem_resposta=0/200 (0.0)
+Acúmulo? mediana 1º terço=42.194 ms  vs. mediana último terço=106.856 ms (se o último terço for bem maior, é sinal de acúmulo de espera)
+Condições anexadas em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-17T22:28:12-0300, rc=0
+serial: 626 linhas -> dados/sequencial_instrumentado_20261217/sequencial/serial/hmac_sequencia_r2.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+
+### hmac / sequencia 3/3 (2026-12-17T22:28:14-03:00)
+serial: [experimento] mecanismo=hmac-sha256 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] instrumentacao=recebimento-v1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-17T22:28:23-0300
+CSV por comando: dados/sequencial_instrumentado_20261217/sequencial/acumulo_hmac_sequencia_1797557374.csv
+Rodada (hmac/sequencia, intervalo=50.0ms, 200 comandos): mediana=42.641 ms  p95=99.442 ms  sem_resposta=0/200 (0.0)
+Acúmulo? mediana 1º terço=42.157 ms  vs. mediana último terço=43.255 ms (se o último terço for bem maior, é sinal de acúmulo de espera)
+Condições anexadas em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-17T22:29:34-0300, rc=0
+serial: 626 linhas -> dados/sequencial_instrumentado_20261217/sequencial/serial/hmac_sequencia_r3.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+################ hmac concluído — 2026-12-17T22:29:36-03:00
+
+################ ed25519 (MECANISMO_AUTH=2, PS=0, bin 1ee58a731a3f5544) — 2026-12-17T22:29:36-03:00
+
+### ed25519 / smoke (2026-12-17T22:29:53-03:00)
+serial: [experimento] mecanismo=ed25519 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] instrumentacao=recebimento-v1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-17T22:29:59-0300
+seq=1     resultado=aceito     latencia_ms=42.5 tempo_verificacao_us=24058 heap_min=127148 pilha_pico=4864
+seq=2     resultado=aceito     latencia_ms=43.419 tempo_verificacao_us=23496 heap_min=127148 pilha_pico=4864
+
+CSV por comando: dados/sequencial_instrumentado_20261217/diagnostico/smoke_ed25519_none.csv
+Rodada (ed25519, 2 comandos): mediana=42.959 ms  p95=44.2 ms  sem_resposta=0/2 (0.0)
+Agregado também anexado em: dados/sequencial_instrumentado_20261217/diagnostico/metricas_agregadas.csv
+comando terminou em 2026-12-17T22:30:01-0300, rc=0
+serial: 32 linhas -> dados/sequencial_instrumentado_20261217/diagnostico/serial_smoke_ed25519_none.log; eventos de métrica: 2; linhas de falha/desconexão: 0
+
+### ed25519 / sequencia 1/3 (2026-12-17T22:30:03-03:00)
+serial: [experimento] mecanismo=ed25519 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] instrumentacao=recebimento-v1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-17T22:30:10-0300
+CSV por comando: dados/sequencial_instrumentado_20261217/sequencial/acumulo_ed25519_sequencia_1797557481.csv
+Rodada (ed25519/sequencia, intervalo=50.0ms, 200 comandos): mediana=2118.343 ms  p95=4011.208 ms  sem_resposta=0/200 (0.0)
+Acúmulo? mediana 1º terço=717.168 ms  vs. mediana último terço=3556.26 ms (se o último terço for bem maior, é sinal de acúmulo de espera)
+Condições anexadas em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-17T22:31:21-0300, rc=0
+serial: 626 linhas -> dados/sequencial_instrumentado_20261217/sequencial/serial/ed25519_sequencia_r1.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+
+### ed25519 / sequencia 2/3 (2026-12-17T22:31:23-03:00)
+serial: [experimento] mecanismo=ed25519 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] instrumentacao=recebimento-v1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-17T22:31:31-0300
+CSV por comando: dados/sequencial_instrumentado_20261217/sequencial/acumulo_ed25519_sequencia_1797557561.csv
+Rodada (ed25519/sequencia, intervalo=50.0ms, 200 comandos): mediana=2183.404 ms  p95=4006.252 ms  sem_resposta=0/200 (0.0)
+Acúmulo? mediana 1º terço=726.371 ms  vs. mediana último terço=3516.718 ms (se o último terço for bem maior, é sinal de acúmulo de espera)
+Condições anexadas em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-17T22:32:42-0300, rc=0
+serial: 626 linhas -> dados/sequencial_instrumentado_20261217/sequencial/serial/ed25519_sequencia_r2.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+
+### ed25519 / sequencia 3/3 (2026-12-17T22:32:44-03:00)
+serial: [experimento] mecanismo=ed25519 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] instrumentacao=recebimento-v1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-17T22:32:49-0300
+CSV por comando: dados/sequencial_instrumentado_20261217/sequencial/acumulo_ed25519_sequencia_1797557640.csv
+Rodada (ed25519/sequencia, intervalo=50.0ms, 200 comandos): mediana=2119.569 ms  p95=4006.709 ms  sem_resposta=0/200 (0.0)
+Acúmulo? mediana 1º terço=716.948 ms  vs. mediana último terço=3514.517 ms (se o último terço for bem maior, é sinal de acúmulo de espera)
+Condições anexadas em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-17T22:34:00-0300, rc=0
+serial: 626 linhas -> dados/sequencial_instrumentado_20261217/sequencial/serial/ed25519_sequencia_r3.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+################ ed25519 concluído — 2026-12-17T22:34:02-03:00
+
+################ mldsa44 (MECANISMO_AUTH=3, PS=0, bin acadc36d23f0eff0) — 2026-12-17T22:34:02-03:00
+
+### mldsa44 / smoke (2026-12-17T22:34:18-03:00)
+serial: [experimento] mecanismo=ml-dsa-44 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] instrumentacao=recebimento-v1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-17T22:34:25-0300
+seq=1     resultado=aceito     latencia_ms=78.497 tempo_verificacao_us=14995 heap_min=113604 pilha_pico=4876
+seq=2     resultado=aceito     latencia_ms=1577.162 tempo_verificacao_us=14886 heap_min=111168 pilha_pico=4876
+
+CSV por comando: dados/sequencial_instrumentado_20261217/diagnostico/smoke_mldsa44_none.csv
+Rodada (mldsa44, 2 comandos): mediana=827.83 ms  p95=2851.027 ms  sem_resposta=0/2 (0.0)
+Agregado também anexado em: dados/sequencial_instrumentado_20261217/diagnostico/metricas_agregadas.csv
+comando terminou em 2026-12-17T22:34:29-0300, rc=0
+serial: 32 linhas -> dados/sequencial_instrumentado_20261217/diagnostico/serial_smoke_mldsa44_none.log; eventos de métrica: 2; linhas de falha/desconexão: 0
+
+### mldsa44 / sequencia 1/3 (2026-12-17T22:34:31-03:00)
+serial: [experimento] mecanismo=ml-dsa-44 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] instrumentacao=recebimento-v1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-17T22:34:41-0300
+CSV por comando: dados/sequencial_instrumentado_20261217/sequencial/acumulo_mldsa44_sequencia_1797557759.csv
+Rodada (mldsa44/sequencia, intervalo=50.0ms, 200 comandos): mediana=4308.652 ms  p95=7768.521 ms  sem_resposta=0/200 (0.0)
+Acúmulo? mediana 1º terço=1487.731 ms  vs. mediana último terço=6910.733 ms (se o último terço for bem maior, é sinal de acúmulo de espera)
+Condições anexadas em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-17T22:35:59-0300, rc=0
+serial: 626 linhas -> dados/sequencial_instrumentado_20261217/sequencial/serial/mldsa44_sequencia_r1.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+
+### mldsa44 / sequencia 2/3 (2026-12-17T22:36:01-03:00)
+serial: [experimento] mecanismo=ml-dsa-44 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] instrumentacao=recebimento-v1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-17T22:36:11-0300
+CSV por comando: dados/sequencial_instrumentado_20261217/sequencial/acumulo_mldsa44_sequencia_1797557848.csv
+Rodada (mldsa44/sequencia, intervalo=50.0ms, 200 comandos): mediana=3673.191 ms  p95=6920.251 ms  sem_resposta=0/200 (0.0)
+Acúmulo? mediana 1º terço=1260.114 ms  vs. mediana último terço=6080.922 ms (se o último terço for bem maior, é sinal de acúmulo de espera)
+Condições anexadas em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-17T22:37:28-0300, rc=0
+serial: 626 linhas -> dados/sequencial_instrumentado_20261217/sequencial/serial/mldsa44_sequencia_r2.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+
+### mldsa44 / sequencia 3/3 (2026-12-17T22:37:30-03:00)
+serial: [experimento] mecanismo=ml-dsa-44 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] instrumentacao=recebimento-v1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-17T22:37:38-0300
+CSV por comando: dados/sequencial_instrumentado_20261217/sequencial/acumulo_mldsa44_sequencia_1797557935.csv
+Rodada (mldsa44/sequencia, intervalo=50.0ms, 200 comandos): mediana=3636.753 ms  p95=6887.885 ms  sem_resposta=0/200 (0.0)
+Acúmulo? mediana 1º terço=1238.265 ms  vs. mediana último terço=6050.001 ms (se o último terço for bem maior, é sinal de acúmulo de espera)
+Condições anexadas em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-17T22:38:55-0300, rc=0
+serial: 626 linhas -> dados/sequencial_instrumentado_20261217/sequencial/serial/mldsa44_sequencia_r3.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+################ mldsa44 concluído — 2026-12-17T22:38:58-03:00
+
+################ falcon512 (MECANISMO_AUTH=4, PS=0, bin d4de7d60cfb9840c) — 2026-12-17T22:38:58-03:00
+
+### falcon512 / smoke (2026-12-17T22:39:14-03:00)
+serial: [experimento] mecanismo=falcon-512 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] instrumentacao=recebimento-v1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-17T22:39:22-0300
+seq=1     resultado=aceito     latencia_ms=369.506 tempo_verificacao_us=5163 heap_min=120840 pilha_pico=4864
+seq=2     resultado=aceito     latencia_ms=182.5 tempo_verificacao_us=5033 heap_min=120840 pilha_pico=4864
+
+CSV por comando: dados/sequencial_instrumentado_20261217/diagnostico/smoke_falcon512_none.csv
+Rodada (falcon512, 2 comandos): mediana=276.003 ms  p95=528.461 ms  sem_resposta=0/2 (0.0)
+Agregado também anexado em: dados/sequencial_instrumentado_20261217/diagnostico/metricas_agregadas.csv
+comando terminou em 2026-12-17T22:39:25-0300, rc=0
+serial: 32 linhas -> dados/sequencial_instrumentado_20261217/diagnostico/serial_smoke_falcon512_none.log; eventos de métrica: 2; linhas de falha/desconexão: 0
+
+### falcon512 / sequencia 1/3 (2026-12-17T22:39:27-03:00)
+serial: [experimento] mecanismo=falcon-512 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] instrumentacao=recebimento-v1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-17T22:39:37-0300
+CSV por comando: dados/sequencial_instrumentado_20261217/sequencial/acumulo_falcon512_sequencia_1797558048.csv
+Rodada (falcon512/sequencia, intervalo=50.0ms, 200 comandos): mediana=852.646 ms  p95=1570.18 ms  sem_resposta=0/200 (0.0)
+Acúmulo? mediana 1º terço=328.608 ms  vs. mediana último terço=1396.011 ms (se o último terço for bem maior, é sinal de acúmulo de espera)
+Condições anexadas em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-17T22:40:48-0300, rc=0
+serial: 626 linhas -> dados/sequencial_instrumentado_20261217/sequencial/serial/falcon512_sequencia_r1.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+
+### falcon512 / sequencia 2/3 (2026-12-17T22:40:50-03:00)
+serial: [experimento] mecanismo=falcon-512 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] instrumentacao=recebimento-v1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-17T22:41:01-0300
+CSV por comando: dados/sequencial_instrumentado_20261217/sequencial/acumulo_falcon512_sequencia_1797558131.csv
+Rodada (falcon512/sequencia, intervalo=50.0ms, 200 comandos): mediana=893.452 ms  p95=2216.623 ms  sem_resposta=0/200 (0.0)
+Acúmulo? mediana 1º terço=350.755 ms  vs. mediana último terço=1628.355 ms (se o último terço for bem maior, é sinal de acúmulo de espera)
+Condições anexadas em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-17T22:42:11-0300, rc=0
+serial: 626 linhas -> dados/sequencial_instrumentado_20261217/sequencial/serial/falcon512_sequencia_r2.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+
+### falcon512 / sequencia 3/3 (2026-12-17T22:42:13-03:00)
+serial: [experimento] mecanismo=falcon-512 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] instrumentacao=recebimento-v1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-17T22:42:22-0300
+CSV por comando: dados/sequencial_instrumentado_20261217/sequencial/acumulo_falcon512_sequencia_1797558213.csv
+Rodada (falcon512/sequencia, intervalo=50.0ms, 200 comandos): mediana=851.061 ms  p95=1582.214 ms  sem_resposta=0/200 (0.0)
+Acúmulo? mediana 1º terço=311.029 ms  vs. mediana último terço=1396.081 ms (se o último terço for bem maior, é sinal de acúmulo de espera)
+Condições anexadas em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-17T22:43:33-0300, rc=0
+serial: 626 linhas -> dados/sequencial_instrumentado_20261217/sequencial/serial/falcon512_sequencia_r3.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+################ falcon512 concluído — 2026-12-17T22:43:35-03:00
+
+################ xmss (MECANISMO_AUTH=5, PS=0, bin 727833e4f594a20a) — 2026-12-17T22:43:35-03:00
+XMSS e814303a024900d3: proximo_indice=0 restantes=1023
+
+### xmss / smoke (2026-12-17T22:43:51-03:00)
+serial: [experimento] mecanismo=xmss-sha2_10_256 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] instrumentacao=recebimento-v1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-17T22:43:57-0300
+seq=1     resultado=aceito     latencia_ms=282.154 tempo_verificacao_us=107811 heap_min=111200 pilha_pico=3520
+seq=2     resultado=aceito     latencia_ms=163.819 tempo_verificacao_us=107795 heap_min=111200 pilha_pico=3520
+
+CSV por comando: dados/sequencial_instrumentado_20261217/diagnostico/smoke_xmss_none.csv
+Rodada (xmss, 2 comandos): mediana=222.986 ms  p95=382.739 ms  sem_resposta=0/2 (0.0)
+Agregado também anexado em: dados/sequencial_instrumentado_20261217/diagnostico/metricas_agregadas.csv
+comando terminou em 2026-12-17T22:44:04-0300, rc=0
+serial: 32 linhas -> dados/sequencial_instrumentado_20261217/diagnostico/serial_smoke_xmss_none.log; eventos de métrica: 2; linhas de falha/desconexão: 0
+
+### xmss / sequencia 1/3 (2026-12-17T22:44:07-03:00)
+serial: [experimento] mecanismo=xmss-sha2_10_256 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] instrumentacao=recebimento-v1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-17T22:44:15-0300
+CSV por comando: dados/sequencial_instrumentado_20261217/sequencial/acumulo_xmss_sequencia_1797558752.csv
+Rodada (xmss/sequencia, intervalo=50.0ms, 200 comandos): mediana=12940.306 ms  p95=24804.689 ms  sem_resposta=0/200 (0.0)
+Acúmulo? mediana 1º terço=4329.998 ms  vs. mediana último terço=21708.634 ms (se o último terço for bem maior, é sinal de acúmulo de espera)
+Condições anexadas em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-17T22:52:32-0300, rc=0
+serial: 626 linhas -> dados/sequencial_instrumentado_20261217/sequencial/serial/xmss_sequencia_r1.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+
+### xmss / sequencia 2/3 (2026-12-17T22:52:35-03:00)
+serial: [experimento] mecanismo=xmss-sha2_10_256 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] instrumentacao=recebimento-v1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-17T22:52:45-0300
+CSV por comando: dados/sequencial_instrumentado_20261217/sequencial/acumulo_xmss_sequencia_1797559262.csv
+Rodada (xmss/sequencia, intervalo=50.0ms, 200 comandos): mediana=12937.889 ms  p95=24679.043 ms  sem_resposta=0/200 (0.0)
+Acúmulo? mediana 1º terço=4409.816 ms  vs. mediana último terço=21729.141 ms (se o último terço for bem maior, é sinal de acúmulo de espera)
+Condições anexadas em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-17T23:01:02-0300, rc=0
+serial: 626 linhas -> dados/sequencial_instrumentado_20261217/sequencial/serial/xmss_sequencia_r2.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+
+### xmss / sequencia 3/3 (2026-12-17T23:01:04-03:00)
+serial: [experimento] mecanismo=xmss-sha2_10_256 idf=v5.5.5 | [experimento] sha_hw_config=1 | [experimento] instrumentacao=recebimento-v1 | [experimento] wifi_ps=none (0)
+comando iniciado em 2026-12-17T23:01:11-0300
+CSV por comando: dados/sequencial_instrumentado_20261217/sequencial/acumulo_xmss_sequencia_1797559775.csv
+Rodada (xmss/sequencia, intervalo=50.0ms, 200 comandos): mediana=12801.654 ms  p95=24492.314 ms  sem_resposta=0/200 (0.0)
+Acúmulo? mediana 1º terço=4408.831 ms  vs. mediana último terço=21379.445 ms (se o último terço for bem maior, é sinal de acúmulo de espera)
+Condições anexadas em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_condicoes_rodadas.csv
+Agregado anexado em: dados/sequencial_instrumentado_20261217/sequencial/acumulo_resultados_agregados.csv
+comando terminou em 2026-12-17T23:09:35-0300, rc=0
+serial: 626 linhas -> dados/sequencial_instrumentado_20261217/sequencial/serial/xmss_sequencia_r3.log; eventos de métrica: 200; linhas de falha/desconexão: 0
+XMSS e814303a024900d3: proximo_indice=602 restantes=421
+################ xmss concluído — 2026-12-17T23:09:37-03:00
+
+Coleta concluída — 2026-12-17T23:09:37-03:00. Análise: /home/inteli/Documents/iot-post-quantum-authentication/emissor/.venv/bin/python /home/inteli/Documents/iot-post-quantum-authentication/ferramentas/analisar_sequencial_instrumentado.py /home/inteli/Documents/iot-post-quantum-authentication/emissor/dados/sequencial_instrumentado_20261217/sequencial
